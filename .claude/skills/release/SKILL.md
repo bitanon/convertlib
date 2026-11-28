@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a convertlib release end to end - version choice, CHANGELOG, pubspec bump, atomic release commit, vX.Y.Z tag, push, CI watch, pub.dev verification, and the follow-up dependency bump in ~/projects/hashlib. Use when asked to release, publish, ship, cut a version, or tag. Prevents the tag/pubspec-mismatch failure that killed v3.1.1.
+description: Cut a convertlib release end to end - version choice, CHANGELOG, pubspec bump, atomic release commit, vX.Y.Z tag, push, CI watch, pub.dev verification, and the follow-up dependency bump in the hashlib checkout (usually ../hashlib). Use when asked to release, publish, ship, cut a version, or tag. Prevents the tag/pubspec-mismatch failure that killed v3.1.1.
 ---
 
 # Release — tag-driven publish to pub.dev
@@ -84,7 +84,7 @@ CI will reject. **Never run `dart pub publish` locally** (only `--dry-run`).
    curl -s https://pub.dev/api/packages/convertlib | python3 -c 'import json,sys; print(json.load(sys.stdin)["latest"]["version"])'
    ```
 
-9. **Bump the dependent.** In `~/projects/hashlib`:
+9. **Bump the dependent.** In the hashlib checkout (usually `../hashlib`; locate it first):
    - `pubspec.yaml`: `convertlib: ^X.Y.Z`
    - bump hashlib's own patch version in the same edit, add its CHANGELOG entry
    - commit in hashlib's style, e.g.

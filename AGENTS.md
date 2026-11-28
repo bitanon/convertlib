@@ -18,13 +18,16 @@ dart pub get                       # once per checkout
 dart test                          # FULL suite: runs BOTH vm and node (dart_test.yaml)
 dart test -p vm                    # quick iteration (VM only)
 dart test -p node                  # web/JS semantics (node is installed via nvm)
+dart test -P wasm                  # dart2wasm on Chrome (release CI runs this)
 dart format .                      # 80-col; CI fails on any diff
 dart analyze --fatal-infos         # CI fails on ANY info, not just errors/warnings
 cd test_integration && dart pub get && dart run main.dart   # public-API smoke test
 bash scripts/globals.sh            # one-time: activate coverage/cobertura/junitreport/pana
 bash scripts/coverage.sh           # lcov + cobertura into coverage/ (gitignored)
 dart run benchmark/<file>.dart     # perf comparisons vs other packages
-dart run tool/alphabet_maker.dart # generates alphabet tables (edit script, run, paste)
+sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README embed (M3 Pro only)
+dart run tool/sync_benchmark_readme.dart  # re-splice BENCHMARK.md into README markers
+dart run tool/alphabet_maker.dart  # generates alphabet tables (edit script, run, paste)
 ```
 
 There is no build step. `master` is the only branch; commits land on it directly.
@@ -35,7 +38,7 @@ publish locally.
 
 Data flows through exactly three layers. Put new code in the right one:
 
-1. **`lib/src/core/`** — generic bit machinery. `HashlibConverter` declares
+1. **`lib/src/core/`** — generic bit machinery. `BitConverter` (named `CipherlibConverter` before 3.6.0) declares
    `source`/`target` bit widths; `BitEncoder`/`BitDecoder` implement generic
    bit-regrouping between any 2–64 bit words; `ByteEncoder`/`ByteDecoder` pin one
    side to 8 bits; `AlphabetEncoder`/`AlphabetDecoder` add table lookup + padding;
@@ -147,8 +150,9 @@ frozen release history.
 bump (+ the change itself if small). Tag that commit `vX.Y.Z` and push commit
 and tag. CI: verifies tag == pubspec version → full release-test matrix
 (stable/2.19/beta × 3 OS × vm/node + pana) → `dart pub publish` → GitHub
-release. After a release, bump the dependency in `~/projects/hashlib`
-(`convertlib: ^X.Y.Z`) as its own commit there. Use the `release` skill.
+release. After a release, bump the dependency in the hashlib checkout
+(usually `../hashlib`; locate it, don't assume) (`convertlib: ^X.Y.Z`) as its
+own commit there. Use the `release` skill.
 
 **Conventions added by this manual** (owner may veto; follow until then):
 
