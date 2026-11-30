@@ -198,7 +198,6 @@ Future<void> measureTable(
   }
   dump('</tbody>');
   dump('</table>');
-  dump('');
 }
 
 Future<void> measureSection(

@@ -1,82 +1,63 @@
 ---
 name: preflight
-description: Run the exact checks convertlib CI runs, locally, before any commit or release. Use before committing, when asked "is this ready", "run the checks", or as the first step of a release. Catches format drift, analyzer infos, vm/node test failures, and integration breakage without waiting 20 minutes for the GitHub Actions matrix.
+description: Run the exact checks convertlib CI runs, locally, before any commit or release. Use before committing, when asked "is this ready", "run the checks", "fuzz" or "cross-check the codecs", or as the first step of a release. Catches format drift, analyzer infos, vm/node/wasm failures, integration breakage, coverage gaps, and codec disagreements with dart:convert/base_codecs/base32.
 ---
 
-# Preflight — mirror CI locally
+# Preflight: mirror CI locally
 
-CI for this repo is strict in ways local habits miss: format must produce zero
-diffs, `analyze` runs with `--fatal-infos`, tests run on **node as well as vm**,
-and an integration script exercises the public API from a consumer's point of
-view. Run all of it locally, in the same order as CI, and report one table.
+Run from the repo root, in this order. **Don't stop at the first failure.**
+Collect every result, fix, and re-run until all green. Each `scripts/*.sh` has
+a `.bat` twin; on Windows use either the `.bat` or Git Bash.
 
-## Steps
+| # | Gate | Command | When |
+|---|---|---|---|
+| 0 | deps | `dart pub get` | if `pubspec.yaml` changed or first run |
+| 1 | format | `dart format --output=none --set-exit-if-changed .` | always |
+| 2 | analyze | `dart analyze --fatal-infos` | always |
+| 3 | test | `dart test` (vm **and** node, per `dart_test.yaml`) | always |
+| 4 | wasm | `dart test -P wasm` | always if Chrome is installed; else say so |
+| 5 | integration | `(cd test_integration && dart pub get && dart run main.dart)` | always |
+| 6 | coverage | `scripts/coverage.sh` (first run: `scripts/globals.sh`) | if `lib/` changed |
+| 7 | fuzz | multi-seed differential sweep (below) | codec or table changed; releases |
+| 8 | publish | `dart pub publish --dry-run` | release only |
+| 9 | pana | `dart pub global activate pana && pana --exit-code-threshold 0` | release only |
 
-Run from the repo root. Do not stop at the first failure — collect all results,
-then fix, then re-run until everything passes.
+## Fuzz gate
 
-1. **Dependencies** (skip if `.dart_tool/package_config.json` is fresh):
-   ```sh
-   dart pub get
-   ```
+`test/differential_test.dart` checks every codec that has an outside reference
+against it and asserts every documented alphabet string. CI runs it with one
+seed. The sweep reruns it with more seeds and rounds:
 
-2. **Format gate** (CI: `dart format --output=none --set-exit-if-changed .`):
-   ```sh
-   dart format --output=none --set-exit-if-changed .
-   ```
-   On failure, run `dart format .` and inspect the diff — if formatting mangled
-   an alphabet table, add a trailing `//` after the first row to pin the layout,
-   then re-format.
+```sh
+for s in 2 3 5 7 11; do
+  sed -e "s/^const int seed = 1;/const int seed = $s;/" \
+      -e "s/^const int rounds = 500;/const int rounds = 3000;/" \
+      test/differential_test.dart > test/tmp_fuzz_${s}_test.dart
+done
+grep -h '^const int' test/tmp_fuzz_*_test.dart   # must show the new values
+dart test test/tmp_fuzz_*_test.dart
+rm test/tmp_fuzz_*_test.dart
+```
 
-3. **Analyzer gate** (the flag matters — infos are fatal in CI):
-   ```sh
-   dart analyze --fatal-infos
-   ```
+A mismatch is a **finding, not a fix**. Changing shipped output needs the
+owner. Minimize the input and report the input bytes, our output, the
+reference output and the seed, with a proposed regression test. A codec with no
+reference package is covered only by spec vectors; say so.
 
-4. **Unit tests, both platforms** (plain `dart test` runs vm AND node per
-   `dart_test.yaml`; node is available via nvm):
-   ```sh
-   dart test
-   ```
-   If node fails where vm passed, suspect JS int semantics (53-bit ints, shift
-   behavior). Either fix the code or, if genuinely VM-only, tag the test
-   `@Tags(['vm-only'])`.
+## On failure
 
-5. **Integration smoke test** (CI job `integration` — runs the example program
-   against the local package):
-   ```sh
-   cd test_integration && dart pub get && dart run main.dart && cd ..
-   ```
-   It must exit 0. Also eyeball the output: it prints every codec's result, so
-   a wrong-looking line here is a real finding even with exit code 0.
+- **format:** run `dart format .` and check the diff. If an alphabet table got
+  reflowed, its first row lost the trailing `//`.
+- **test:** passes on vm but fails on node or wasm → suspect JS int semantics
+  (53-bit ints, 32-bit shifts). Fix the code, or tag the test
+  `@Tags(['vm-only'])` only if it is genuinely VM-only.
+- **integration:** exit 0 isn't enough. It prints every codec's output, so read
+  it. A wrong-looking line is a finding.
+- **coverage:** `lib/` must stay at **100%** line coverage (an AGENTS.md hard
+  gate that CI doesn't enforce). Name any uncovered line.
 
-6. **Publish dry-run + pana — only when preparing a release** (release CI runs
-   `pana --exit-code-threshold 0`, i.e. a perfect score is required):
-   ```sh
-   dart pub publish --dry-run
-   dart pub global activate pana && pana --exit-code-threshold 0
-   ```
+## Report
 
-7. **Coverage — only when the task touched `lib/`** and you need to prove new
-   lines are covered:
-   ```sh
-   bash scripts/globals.sh    # one-time activation of tools
-   bash scripts/coverage.sh   # writes coverage/lcov.info + cobertura.xml
-   ```
-   New/changed files should be at ~100% line coverage; the codecov gate fails
-   CI on upload errors and the owner tracks the badge.
-
-## Report format
-
-End with a single table, one row per gate, PASS/FAIL plus a one-line detail for
-failures. If anything failed and you fixed it, say what you changed and show
-the final all-green run. Never report "tests pass" from a `-p vm`-only run —
-that is not what CI runs.
-
-| Gate | Command | Result |
-|---|---|---|
-| format | `dart format --set-exit-if-changed` | PASS |
-| analyze | `dart analyze --fatal-infos` | PASS |
-| test (vm+node) | `dart test` | PASS (366) |
-| integration | `test_integration/main.dart` | PASS |
-| pana (release only) | `pana --exit-code-threshold 0` | — |
+End with one table: gate, PASS/FAIL/SKIPPED (with reason), and a one-line
+detail on failures. If you fixed anything, say what and show the final green
+run. Never report "tests pass" from a `-p vm`-only run.

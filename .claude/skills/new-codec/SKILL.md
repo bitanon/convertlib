@@ -1,57 +1,59 @@
 ---
 name: new-codec
-description: Scaffold a new codec or a new alphabet variant for convertlib the house way - generated alphabet tables, codec class with static const instances, top-level to/from functions, the six standard test groups with differential checks, README/CHANGELOG/example updates, and exports. Use when adding any new encoding (a new baseN, a new alphabet like base58/base85/z85, or a new format codec).
+description: Scaffold a new codec or alphabet variant for convertlib the house way - generated alphabet tables, codec class with static const instances, top-level to/from functions, the six standard test groups with differential checks, README/CHANGELOG/example updates, and exports. Use when adding any new encoding (a new baseN, an alphabet like base58/base85/z85, or a format codec).
 ---
 
-# New codec — the full checklist, in order
+# New codec: nine places, one pass
 
-Adding an encoding here touches **nine** places. History shows the recurring
-unit of work in this repo is exactly this (base8 → bigint → base32 alphabets →
-bcrypt → PHC/crypt → utf8 → ByteCollector), so do all nine in one pass; a codec
-missing its README table, its export line, or its differential test is not done.
+A codec missing its export, README entry or differential test is not done.
+First read one complete example top to bottom and copy its structure:
 
-Before writing anything, read one complete existing example top to bottom and
-imitate it structurally: `lib/src/codecs/base32.dart` + `lib/src/base32.dart` +
-`test/base32_test.dart` for alphabet codecs; the `codecs/crypt/` folder for
-structured formats.
+- **alphabet codecs:** `lib/src/codecs/base32.dart`, `lib/src/base32.dart`,
+  `test/base32_test.dart`;
+- **structured formats:** `lib/src/codecs/crypt/`;
+- **non-bit codecs:** `BigIntCodec`, which extends `Codec` directly.
 
-## 1. Find the spec and a reference implementation — first, not last
+## 1. Spec and reference: before writing code
 
-Locate the RFC/Wikipedia/spec page (it goes in the dartdoc) and a reference
-implementation to test against: `dart:convert` if it has one, else a pub.dev
-package added to **dev_dependencies only** (`dependencies:` stays empty,
-always), else the spec's own test vectors. If you cannot find any external
-source of expected values, stop and ask the owner — a codec validated only
-against itself is how this repo got the wordSafe bug.
+Find the spec (RFC, Wikipedia or spec page; it goes in the dartdoc) and an
+external source of expected values. In order of preference:
 
-## 2. Generate the alphabet tables — never type them
+- `dart:convert`;
+- a pub.dev package under **dev_dependencies only**;
+- the spec's own test vectors.
 
-Edit `tool/alphabet_maker.dart`: add the alphabet as a string literal, print
-with `fwd()` (forward table) and `rev()` (reverse table; pass multiple
-alphabets to one `rev()` call to make a case-insensitive decoder, and an
-optional alias map for substitutions like Crockford's `I/L -> 1`). Run
-`dart run tool/alphabet_maker.dart` and paste the output. Leave the new section
-in the script (commented like the others) so the table is regenerable. Keep the
-trailing `//` after the first row of each table so `dart format` preserves the
-grid layout.
+**If none exists, stop and ask the owner.** A codec checked only against itself
+is how `wordSafe` shipped the z-base-32 alphabet.
 
-## 3. Codec class — `lib/src/codecs/<name>.dart`
+## 2. Alphabet tables: generated, never typed
 
-Follow the house pattern exactly:
+In `tool/alphabet_maker.dart`, add a section to `main()`:
+
+- `fwd("<alphabet>")` prints the forward table.
+- `rev([...alphabets], {aliases})` prints the reverse table. Several alphabets
+  make it case-insensitive; aliases give substitutions like Crockford's
+  `{"I": 1, "L": 1}`.
+
+Run `dart run tool/alphabet_maker.dart` and paste the output. Then comment the
+section out like the others, so the table stays regenerable. Keep the trailing
+`//` after each table's first row so `dart format` keeps the grid.
+
+## 3. Codec class: `lib/src/codecs/<name>.dart`
 
 ```dart
 // Copyright (c) 2026, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
-import 'package:convertlib/src/core/alphabet.dart';
-import 'package:convertlib/src/core/codec.dart';
+import '../core/alphabet.dart';
+import '../core/codec.dart';
 
 const int _padding = 0x3d;
 // ignore: constant_identifier_names
 const int __ = -1;
 
-// <generated tables here, private const>
+// <generated tables>
 
+/// <summary + spec link>
 class BaseNCodec extends IterableCodec {
   @override
   final AlphabetEncoder encoder;
@@ -67,79 +69,70 @@ class BaseNCodec extends IterableCodec {
   /// <the alphabet, literally>
   /// ```
   ///
-  /// It is padded with `=` / It is not padded.
-  static const BaseNCodec standard = BaseNCodec._(...);
+  /// It is padded with `=`. / It is not padded.
+  static const BaseNCodec standard = BaseNCodec._(/* ... */);
 }
 ```
 
-Rules: private constructor; one `static const` instance per variant with names
-matching the family (`standard`, `standardNoPadding`, `lowercase`, `hex`, …);
-dartdoc on every instance showing the alphabet in a code block and linking the
-spec. If the generic `AlphabetEncoder/Decoder` path is too slow (only prove
-this with `benchmark/`, don't assume it), hand-specialize private
-`_<Name>Encoder/_<Name>Decoder` classes like `codecs/base16.dart` does —
-preallocated `Uint8List`, up-front `int` locals, no closures, no `sync*`.
-Non-power-of-2 or structured codecs extend the right base (`Codec<A, B>`
-directly, like `BigIntCodec`/`CryptFormat`) instead of forcing the bit path.
+- Private constructor.
+- One documented `static const` per variant, with family names (`standard`,
+  `standardNoPadding`, `lowercase`, `hex`, …).
+- Hand-specialize private `_<Name>Encoder`/`_<Name>Decoder` (like
+  `codecs/base16.dart`) **only if the `perf-compare` skill proves** the
+  generic path slow.
 
-## 4. Top-level functions — `lib/src/<name>.dart`
+## 4. Public API: `lib/src/<name>.dart`
 
-`to<Name>()` and `from<Name>()` with: bool convenience flags, an always-present
-`codec:` override, a private `_codecFromParameters()` mapping flags to the
-`static const` instances, `String` out / `Uint8List` in for encoders and the
-reverse for decoders. Dartdoc with `Parameters:` and `Throws:` sections —
-written fresh, not pasted (re-read every parameter line against the code;
-polarity drift is a known failure mode here).
+- `to<Name>()` and `from<Name>()` with bool flags, an always-present `codec:`
+  override, and a private `_codecFromParameters()` that maps flags to the
+  instances.
+- Match the existing families: `to<Name>Bytes()` and a non-throwing
+  `tryFrom<Name>()`.
+- Write the dartdoc (`Parameters:`, `Throws:`) fresh, and check every parameter
+  line against the code.
 
-## 5. Export — `lib/src/codecs_base.dart`
+## 5. Export: `lib/src/codecs_base.dart`
 
-Add both new files, **alphabetically ordered**. Without this the API doesn't
-exist for users.
+Add both files in **alphabetical** order. Tests import
+`package:convertlib/convertlib.dart` so a missing export fails them.
 
-## 6. Tests — `test/<name>_test.dart`, all six groups
+## 6. Tests: `test/<name>_test.dart`
 
-1. **parameter overrides** — `codec:` wins over bool flags;
-2. **encoding <-> decoding** — random roundtrips, every length 0..99, per
-   variant (`randomBytes` from `test/utils.dart` for byte inputs,
-   `randomCodePoints`/`randomNumbers` for wider domains — never store wide
-   values in a `Uint8List`, it clips to bytes);
-3. **encoding** known-answer vectors from the spec (the RFC 4648 set is
-   `""`,`f`,`fo`,`foo`,`foob`,`fooba`,`foobar` where applicable);
-4. **decoding** known-answer vectors, including alternate-case input if the
-   decoder is case-insensitive;
-5. **invalid input** — invalid characters and invalid lengths, each
-   `throwsFormatException`;
-6. **differential** — every variant against the reference implementation from
-   step 1, plus one test that encodes each of the N alphabet values once and
-   asserts the resulting **full alphabet string** equals the documented one.
+1. **parameter overrides:** `codec:` beats the flags;
+2. **encoding <-> decoding:** random roundtrips at lengths 0..99 per variant
+   (`randomBytes`; `randomCodePoints`/`randomNumbers` for wider domains, never
+   `Uint8List`);
+3. **encoding** known answers from the spec (RFC 4648 set: `""`, `f`, `fo`,
+   `foo`, `foob`, `fooba`, `foobar`);
+4. **decoding** known answers, including alternate case if accepted;
+5. **invalid input:** bad chars and bad lengths each `throwsFormatException`;
+6. **differential:** every variant against the step 1 reference.
 
-Roundtrip-only coverage is explicitly insufficient in this repo (see AGENTS.md
-failure mode #1).
+Also add to `test/differential_test.dart`:
 
-## 7. Docs — README.md
+- each variant's **full alphabet string** to its "alphabet strings" group;
+- the reference comparison to its random group.
 
-Add the feature section in the established shape: heading, optional blockquote
-note, the Type/Class/Methods table, and the "Available codecs:" list with the
-literal alphabet per variant (copy the string your alphabet-string test
-asserts — they must agree).
+That way the preflight fuzz gate covers the new codec.
+
+## 7. README.md
+
+Add a feature section in the established shape (heading, Type/Class/Methods
+table, "Available codecs:" list with each literal alphabet, matching the
+assertion). Also add a row to "Supported codecs".
 
 ## 8. CHANGELOG.md
 
-Bullet(s) under the `# _next_` heading at the top (add it if absent; the owner
-renames it to the real version at release), house style:
-`- Adds Base-N codec support` with sub-bullets for `New class:`/`New methods:`.
+Bullets under `# _next_` (create it if missing), e.g. ``- Add Base-N codec
+(`BaseNCodec`, `toBaseN`, `fromBaseN`)``.
 
-## 9. Showcase — `example/convertlib_example.dart` and `test_integration/main.dart`
+## 9. Showcase
 
-Add a couple of representative calls to each. The integration program is CI's
-public-API smoke test; a codec absent from it is a codec CI never imports.
+Add representative calls to `example/convertlib_example.dart` and
+`test_integration/main.dart`. The latter is CI's public-API smoke test.
 
 ## Finish
 
-Run the `preflight` skill (format, analyze --fatal-infos, `dart test` on
-vm+node, integration). Then run `bash scripts/coverage.sh` and confirm the new
-files are ~100% line-covered. Leave everything uncommitted and propose a
-commit message in house style (`Adds Base-N codec support` — imperative,
-backticks for identifiers); commit only if the owner's current message asks
-for it. Never bump the version or tag — that's the `release` skill, on the
-owner's request.
+Run the `preflight` skill, including the coverage and fuzz gates. The new files
+must be at 100% line coverage. Leave the work uncommitted, propose a commit
+message (`Add Base-N codec`), and never bump the version or tag.

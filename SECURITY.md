@@ -30,7 +30,7 @@ Reports we want to see include:
 - Incorrect encode/decode behavior with a security impact, such as a decoder accepting malformed input as valid, or wrong-alphabet / masking errors that silently corrupt or confuse data.
 - Memory-safety or denial-of-service issues when handling untrusted or malformed input — for example unbounded allocation, crashes, or pathological slowdowns while decoding a Base-N string, a BigInt, or a PHC/Modular Crypt Format string.
 - Timing or side-channel weaknesses in the constant-time comparison helper (`ByteCollector.isEqual`) that could leak information about the bytes being compared.
-- **Downstream integration**: convertlib is the base of the [`hashlib`](https://pub.dev/packages/hashlib) and [`cipherlib`](https://pub.dev/packages/cipherlib) packages. Issues in how those packages *consume* convertlib should be reported to that project; report it here if you believe the flaw is in convertlib itself.
+- **Downstream integration**: convertlib is the base of the [`hashlib`](https://pub.dev/packages/hashlib) and [`cipherlib`](https://pub.dev/packages/cipherlib) packages. Issues in how those packages _consume_ convertlib should be reported to that project; report it here if you believe the flaw is in convertlib itself.
 
 ## Scope (out of scope or lower priority)
 

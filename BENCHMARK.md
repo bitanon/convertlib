@@ -97,7 +97,6 @@
 </tbody>
 </table>
 
-
 ### Decoding
 
 <table>
@@ -186,7 +185,6 @@
 </tbody>
 </table>
 
-
 ### BigInt
 
 <table>
@@ -216,7 +214,6 @@
   </tr>
 </tbody>
 </table>
-
 
 > All benchmarks are done on 36GB _Apple M3 Pro_ using compiled _exe_
 >

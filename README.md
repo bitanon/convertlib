@@ -15,7 +15,6 @@
   <a href="https://pub.dev/packages/convertlib/score"><img src="https://img.shields.io/pub/points/convertlib?logo=dart&amp;color=teal" alt="pub points"></a>
   <a href="https://codecov.io/gh/bitanon/convertlib"><img src="https://codecov.io/gh/bitanon/convertlib/graph/badge.svg?token=ISIYJ8MNI0" alt="codecov"></a>
   <a href="https://github.com/bitanon/convertlib/actions/workflows/test.yml"><img src="https://github.com/bitanon/convertlib/actions/workflows/test.yml/badge.svg?branch=master" alt="test"></a>
-  <a href="https://deepwiki.com/bitanon/convertlib"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 </p>
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
@@ -38,16 +37,16 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                              | What you get                                                                                                                                    |
-| :-: | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🌍  | **Runs on every platform**           | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm). |
-| 📦  | **Zero dependencies**                | Nothing is pulled into your dependency tree.                                                                                                     |
-| 🔡  | **Broad coverage**                   | Base-2, Base-8, Base-16, Base-32, Base-64, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair.          |
-| 🎛️  | **Many alphabet variants**           | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                   |
-| ✳️  | **Optional padding**                 | Encode and decode with or without `=` padding.                                                                                                  |
-| 🛡️  | **Error resilient**                  | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                   |
-| 🧩  | **Convenient output**                | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                    |
-| ⚙️  | **Bytes or strings, throwing or not**| Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus a top-level `constantTimeEquals`. |
+|     | Feature                               | What you get                                                                                                                                                            |
+| :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
+| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-64, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair.                                 |
+| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                                          |
+| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
+| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
+| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                           |
+| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus a top-level `constantTimeEquals`. |
 
 ## 📦 Install
 
@@ -99,16 +98,16 @@ Every snippet in this README is also a runnable program in the
 
 ## 🧬 Supported codecs
 
-| Encoding              | Class         | Encode                        | Decode                          |          Source          |
-| --------------------- | ------------- | ----------------------------- | ------------------------------- | :----------------------: |
-| Binary (Base-2)       | `Base2Codec`  | `toBinary`, `toBinaryBytes`   | `fromBinary`, `tryFromBinary`   |            —             |
-| Octal (Base-8)        | `Base8Codec`  | `toOctal`, `toOctalBytes`     | `fromOctal`, `tryFromOctal`     |            —             |
-| Hexadecimal (Base-16) | `Base16Codec` | `toHex`, `toHexBytes`         | `fromHex`, `tryFromHex`         |     [RFC-4648][rfc4648]      |
-| Base-32               | `Base32Codec` | `toBase32`, `toBase32Bytes`   | `fromBase32`, `tryFromBase32`   |     [RFC-4648][rfc4648]      |
-| Base-64               | `Base64Codec` | `toBase64`, `toBase64Bytes`   | `fromBase64`, `tryFromBase64`   |     [RFC-4648][rfc4648]      |
-| BigInt                | `BigIntCodec` | `toBigInt`                    | `fromBigInt`, `tryFromBigInt`   |            —             |
-| UTF-8                 | `UTF8Codec`   | `toUtf8`                      | `fromUtf8`, `tryFromUtf8`       |     [RFC-3629][rfc3629]      |
-| Modular Crypt Format  | `CryptFormat` | `toCrypt`                     | `fromCrypt`                     | [PHC string format][phc] |
+| Encoding              | Class         | Encode                      | Decode                        |          Source          |
+| --------------------- | ------------- | --------------------------- | ----------------------------- | :----------------------: |
+| Binary (Base-2)       | `Base2Codec`  | `toBinary`, `toBinaryBytes` | `fromBinary`, `tryFromBinary` |            —             |
+| Octal (Base-8)        | `Base8Codec`  | `toOctal`, `toOctalBytes`   | `fromOctal`, `tryFromOctal`   |            —             |
+| Hexadecimal (Base-16) | `Base16Codec` | `toHex`, `toHexBytes`       | `fromHex`, `tryFromHex`       |   [RFC-4648][rfc4648]    |
+| Base-32               | `Base32Codec` | `toBase32`, `toBase32Bytes` | `fromBase32`, `tryFromBase32` |   [RFC-4648][rfc4648]    |
+| Base-64               | `Base64Codec` | `toBase64`, `toBase64Bytes` | `fromBase64`, `tryFromBase64` |   [RFC-4648][rfc4648]    |
+| BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
+| UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
+| Modular Crypt Format  | `CryptFormat` | `toCrypt`                   | `fromCrypt`                   | [PHC string format][phc] |
 
 [rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
@@ -328,6 +327,7 @@ your input and the expected output.
 [open an issue]: https://github.com/bitanon/convertlib/issues
 
 <!-- file: BENCHMARK.md -->
+
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -427,7 +427,6 @@ your input and the expected output.
 </tbody>
 </table>
 
-
 ### Decoding
 
 <table>
@@ -516,7 +515,6 @@ your input and the expected output.
 </tbody>
 </table>
 
-
 ### BigInt
 
 <table>
@@ -547,10 +545,10 @@ your input and the expected output.
 </tbody>
 </table>
 
-
 > All benchmarks are done on 36GB _Apple M3 Pro_ using compiled _exe_
 >
 > Dart SDK version: 3.12.2 (stable) (Tue Jun 9 01:11:39 2026 -0700) on "macos_arm64"
+
 <!-- end BENCHMARK.md -->
 
 ## 📄 License

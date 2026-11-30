@@ -3,96 +3,82 @@ name: release
 description: Cut a convertlib release end to end - version choice, CHANGELOG, pubspec bump, atomic release commit, vX.Y.Z tag, push, CI watch, pub.dev verification, and the follow-up dependency bump in the hashlib checkout (usually ../hashlib). Use when asked to release, publish, ship, cut a version, or tag. Prevents the tag/pubspec-mismatch failure that killed v3.1.1.
 ---
 
-# Release — tag-driven publish to pub.dev
+# Release: tag-driven publish to pub.dev
 
-Releases here are fully automated from a tag push: the `Release` workflow
-verifies `tag == pubspec version`, runs the big matrix (stable/2.19/beta × 3 OS
-× vm/node), runs pana at a perfect-score threshold, publishes via OIDC, and
-creates a GitHub release from the **top CHANGELOG section**. Your job is to make
-the tag, the pubspec, and the CHANGELOG agree, and to never push a tag that
-CI will reject. **Never run `dart pub publish` locally** (only `--dry-run`).
+Pushing tag `vX.Y.Z` runs `release.yml`, which does these steps in order:
+
+1. checks that the tag equals `pubspec.yaml`'s version;
+2. runs `test.yml` with `release: true`: stable + 2.19 on 3 OS × vm/node, beta
+   on Linux, wasm, integration, and pana at threshold 0;
+3. publishes via OIDC;
+4. creates a GitHub release whose notes are the **top CHANGELOG section**.
+
+Your job is to make tag, pubspec and CHANGELOG agree, then push nothing CI
+will reject. **Never run `dart pub publish` locally** (only `--dry-run`).
 
 ## Hard rules
 
-- Version number choice is the **owner's call**. Propose one with reasoning
-  (see step 2) and get explicit confirmation before creating the tag.
-- Tag, `pubspec.yaml` `version:`, and the top `# X.Y.Z` CHANGELOG heading must
-  be **identical** and on the **same commit**. v3.1.1 was tagged with a
-  mismatched state, never published, and had to be re-released as 3.1.2.
-- Never move, reuse, or delete a tag. A botched release gets a new patch
-  version, not a re-tag.
-- Do not release with uncommitted changes or from any branch but `master`.
+- **The owner picks the version.** Propose one and wait for confirmation.
+- **Tag, `version:` and the top `# X.Y.Z` heading are identical and on one
+  commit.** `v3.1.1` broke this rule, never published, and was re-released as
+  3.1.2.
+- **Never move, reuse or delete a tag.** A botched release gets a new patch
+  version.
+- Release only from a clean `master`.
+- **Commit, tag and push only on the owner's explicit go-ahead in the current
+  message.** Ask once before tagging, covering commit + tag + push together.
 
 ## Steps
 
-1. **Preflight.** Run the `preflight` skill including the release-only steps
-   (`dart pub publish --dry-run` and pana). All gates green before proceeding.
-
-2. **Determine the version.** List what shipped since the last tag:
+1. **Preflight** with the release-only gates (publish dry-run, pana). All
+   gates must be green.
+2. **Propose the version.** List what changed since the last tag:
    ```sh
-   git describe --tags --abbrev=0        # last release
-   git log --oneline $(git describe --tags --abbrev=0)..HEAD
-   git diff $(git describe --tags --abbrev=0)..HEAD --stat -- lib/
+   last=$(git describe --tags --abbrev=0)
+   git log --oneline $last..HEAD
+   git diff --stat $last..HEAD -- lib/
    ```
-   Semver mapping for this package:
-   - removed/renamed public symbol, changed output of an existing codec,
-     SDK floor change → **major**
-   - new codec, new alphabet, new public method/class/parameter → **minor**
-   - bug fix with no observable-output change, docs, perf → **patch**
+   - **major:** a removed or renamed public symbol, changed codec output, or an
+     SDK floor change.
+   - **minor:** a new codec, alphabet, public method, class or parameter.
+   - **patch:** a fix with unchanged output, docs, or perf.
 
-   Propose the number to the owner with a one-line justification. **Wait for
-   confirmation.**
-
-3. **Finalize the CHANGELOG entry.** Unreleased changes already sit under a
-   `# _next_` heading at the top of `CHANGELOG.md` — rename that heading to
-   `# X.Y.Z` (if there is no `_next_` section, add one). Match house style: `-`
-   bullets, backticks around identifiers, breaking changes led by
-   `**Breaking Changes**:` with `` `old` -> `new` `` rename lists. This text
-   becomes the GitHub release notes verbatim (CI extracts the top section), so
-   write it for readers, not for git.
-
-4. **Bump `pubspec.yaml`** `version:` to the same X.Y.Z.
-
-5. **Release commit + tag** (one atomic unit):
+   Give a one-line justification, then **wait**.
+3. **CHANGELOG:** rename `# _next_` to `# X.Y.Z` (create the section if
+   missing). Use house style: `-` bullets, backticked identifiers, and
+   `**Breaking Changes**` first with `` `old` -> `new` `` renames. Readers see
+   this verbatim as the release notes.
+4. **`pubspec.yaml`:** set `version: X.Y.Z`. Update the README install snippet
+   if it shows a version.
+5. **Commit and tag, after verifying:**
    ```sh
-   git add CHANGELOG.md pubspec.yaml
-   git commit -m "Version X.Y.Z"
+   grep '^version:' pubspec.yaml; head -1 CHANGELOG.md   # both say X.Y.Z
+   git add CHANGELOG.md pubspec.yaml README.md
+   git commit -m "Release X.Y.Z: <one-line summary>"
    git tag vX.Y.Z
-   ```
-   Before pushing, verify all three agree:
-   ```sh
-   grep '^version:' pubspec.yaml && head -1 CHANGELOG.md && git tag --points-at HEAD
-   ```
-
-6. **Push — after owner confirmation** that they want it live now:
-   ```sh
    git push origin master vX.Y.Z
    ```
-
-7. **Watch CI to completion.** The publish is not done until the workflow is:
+6. **Watch CI to completion:**
    ```sh
-   gh run list --workflow=release.yml --limit 1
-   gh run watch <run-id> --exit-status
+   gh run watch "$(gh run list --workflow=release.yml --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status
    ```
-   If the release workflow fails **before** the publish job, fix the problem on
-   master and release as a new patch version (do not re-tag). If it fails
-   **after** publish succeeded (e.g. the changelog job), the release is live;
-   fix quietly and note it.
-
-8. **Verify on pub.dev:**
+   - It fails **before** publish → fix on master and release a new patch.
+     Don't re-tag.
+   - It fails **after** publish → the release is live. Fix the leftover
+     (e.g. the GitHub release) and note it.
+7. **Verify pub.dev:**
    ```sh
-   curl -s https://pub.dev/api/packages/convertlib | python3 -c 'import json,sys; print(json.load(sys.stdin)["latest"]["version"])'
+   curl -s https://pub.dev/api/packages/convertlib | python -c "import json,sys; print(json.load(sys.stdin)['latest']['version'])"
    ```
-
-9. **Bump the dependent.** In the hashlib checkout (usually `../hashlib`; locate it first):
-   - `pubspec.yaml`: `convertlib: ^X.Y.Z`
-   - bump hashlib's own patch version in the same edit, add its CHANGELOG entry
-   - commit in hashlib's style, e.g.
-     `Bump version to A.B.C and update convertlib dependency to X.Y.Z`
-   - run `dart pub get && dart test -p vm` there before committing; push only
-     with the owner's go-ahead (hashlib has its own release cadence).
+8. **Bump hashlib** (usually `../hashlib`; locate it, don't assume):
+   - set `convertlib: ^X.Y.Z`;
+   - bump hashlib's patch version and add its CHANGELOG entry;
+   - run `dart pub get && dart test`;
+   - commit in its style (`Bump version to A.B.C and update convertlib
+     dependency to X.Y.Z`);
+   - push only with the owner's go-ahead.
 
 ## Report
 
-End with: released version, workflow run URL/status, pub.dev latest version,
-and the hashlib bump commit (or the reason it was skipped).
+Released version, workflow run URL and status, the pub.dev latest version, and
+the hashlib commit (or why it was skipped).

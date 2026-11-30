@@ -3,7 +3,7 @@ description: Fast and error resilient codecs. Supports Base2, Base8, Base16,
   Base32, Base64, BigInt, UTF-8, and the PHC/crypt string format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
-version: 3.6.1
+version: 3.7.0
 
 topics:
   - codec
@@ -13,7 +13,7 @@ topics:
   - hex
 
 environment:
-  sdk: ">=2.19.0 <4.0.0"
+  sdk: '>=2.19.0 <4.0.0'
 
 platforms:
   android:
@@ -23,11 +23,14 @@ platforms:
   web:
   windows:
 
+# Ranges span the newest release usable on the 2.19 SDK floor up to the
+# current major, so CI on 2.19 still resolves and a new major can't land
+# unannounced (a new `lints` major would trip `--fatal-infos`).
 dev_dependencies:
-  lints: any
-  test: any
-  base_codecs: any
-  base32: any
+  lints: '>=2.0.0 <7.0.0'
+  test: '>=1.23.0 <2.0.0'
+  base_codecs: ^1.0.0
+  base32: '>=2.1.0 <3.0.0'
 
 funding:
   - https://paypal.me/bitan0n
