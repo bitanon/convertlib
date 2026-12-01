@@ -1,0 +1,57 @@
+---
+name: add-benchmark
+description: Add a convertlib benchmark for a codec or a competing package - the benchmark/<codec>.dart classes, its standalone main(), and the rows in benchmark/benchmark.dart's tables. Use when adding a codec (the new-codec skill's benchmark step), comparing against another pub.dev package, or when asked to "add benchmarks". For before/after numbers on a speed change, use perf-compare instead.
+---
+
+# Add a benchmark: one file, one registration
+
+A benchmark is done when it runs on its own **and** appears in the suite that
+generates BENCHMARK.md. Copy the shape of `benchmark/base32.dart` (several
+libraries) or `benchmark/bigint.dart` (a non-alphabet conversion).
+
+## 1. `benchmark/<codec>.dart`
+
+- Header: the `// Copyright (c) <year>, Sudipto Chandra` lines.
+- Imports: `package:convertlib/convertlib.dart`, each compared package with a
+  short prefix (`as bc`), and `'_base.dart'`.
+- One `SyncBenchmark` subclass per (library, direction), named
+  `Convertlib<Codec>Encode`, `<Library><Codec>Encode`, and the same with
+  `Decode`. The name passed to `super` is the library as it appears in the
+  table: `'convertlib'`, `'base_codecs'`, `'dart:convert'`.
+- The input is built in the constructor; the existing files use
+  `Uint8List.fromList(List.filled(size, 0x3f))` for bytes. Decode benchmarks
+  encode it in `setup()`, with convertlib, so every library decodes the same
+  string, and `run()` returns the result so it is not optimized away.
+- `main()` loops over the sizes (`[1 << 20, 1 << 10, 1 << 5]`), printing a
+  `---- encode: ${formatSize(size)} ----` heading and calling
+  `Convertlib...(size).measureDiff([...others])`.
+
+**Superlinear codecs** (Base-58, BigInt) cannot run at 1 MB: one conversion
+takes minutes. Cap the payload in the constructors, pass the capped size to
+`super` so throughput stays honest, and add a `dump("> ...")` note in
+`dumpHeaders()` in `benchmark.dart` (see `base58MaxSize`).
+
+## 2. Register it in `benchmark/benchmark.dart`
+
+- `import '<codec>.dart' as <codec>;` in alphabetical order.
+- Add a `"<Codec name>": [...]` group to **both** `buildEncoders` and
+  `buildDecoders`, in the same position as the README codec table.
+  **convertlib is listed first**; it is the baseline for every ratio.
+- Use a separate section (`buildBigInt`, `buildCrypt`) only when the columns
+  are not payload sizes.
+- A new package needs a `- **Name** : https://pub.dev/packages/...` line in
+  `dumpHeaders()` and an entry under `dev_dependencies` only (never
+  `dependencies`).
+
+## 3. Check
+
+```sh
+dart analyze --fatal-infos            # benchmark/ is analyzed too
+dart run benchmark/<codec>.dart       # the new file on its own
+```
+
+Read the output: every library should produce a speed, and the ratios should
+be plausible. Benchmark on the VM only (AOT and JIT); skip node.
+
+**Never commit a regenerated BENCHMARK.md** from anything but the owner's
+M3 Pro (`sh scripts/benchmark.sh`). Leave BENCHMARK.md for the owner.

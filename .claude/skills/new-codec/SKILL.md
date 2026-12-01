@@ -3,13 +3,16 @@ name: new-codec
 description: Scaffold a new codec or alphabet variant for convertlib the house way - generated alphabet tables, codec class with static const instances, top-level to/from functions, the six standard test groups with differential checks, README/CHANGELOG/example updates, and exports. Use when adding any new encoding (a new baseN, an alphabet like base58/base85/z85, or a format codec).
 ---
 
-# New codec: nine places, one pass
+# New codec: ten places, one pass
 
 A codec missing its export, README entry or differential test is not done.
 First read one complete example top to bottom and copy its structure:
 
 - **alphabet codecs:** `lib/src/codecs/base32.dart`, `lib/src/base32.dart`,
   `test/base32_test.dart`;
+- **whole-number radix codecs** (Base-58, Base-62, Base-36):
+  `lib/src/codecs/base58.dart`, which only supplies tables to
+  `RadixEncoder`/`RadixDecoder` in `lib/src/core/radix.dart`;
 - **structured formats:** `lib/src/codecs/crypt/`;
 - **non-bit codecs:** `BigIntCodec`, which extends `Codec` directly.
 
@@ -131,6 +134,11 @@ Bullets under `# _next_` (create it if missing), e.g. ``- Add Base-N codec
 
 Add representative calls to `example/convertlib_example.dart` and
 `test_integration/main.dart`. The latter is CI's public-API smoke test.
+
+## 10. Benchmark
+
+Follow the `add-benchmark` skill: a `benchmark/<name>.dart` against the step 1
+reference package, and its rows in `benchmark/benchmark.dart`.
 
 ## Finish
 

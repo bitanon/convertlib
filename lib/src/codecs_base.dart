@@ -22,5 +22,6 @@ export 'core/alphabet.dart';
 export 'core/bit.dart';
 export 'core/byte.dart';
 export 'core/codec.dart';
+export 'core/radix.dart';
 export 'crypt.dart';
 export 'utf8.dart';

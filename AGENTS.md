@@ -35,8 +35,9 @@ twin for Windows development. Keep both, and change them together.
 | Skill | Use when |
 |---|---|
 | `preflight` | before any commit or "is this ready?": CI gates, coverage, multi-seed fuzz |
-| `new-codec` | adding a codec or alphabet variant: all nine touch points |
+| `new-codec` | adding a codec or alphabet variant: all ten touch points |
 | `perf-compare` | any speed-motivated change: before/after numbers + identical output |
+| `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
 | `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
 
 ## Architecture
