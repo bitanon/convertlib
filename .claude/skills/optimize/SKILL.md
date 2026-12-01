@@ -45,6 +45,12 @@ Base-58). Re-measure before relying on a number, but start from these.
   the standalone harness inlined them. Base-58 decode fell from 1.6 to
   1.1 Gbps at 32 B until the helpers were written out by hand. Inline the hot
   inner loops yourself.
+- **Shift instead of dividing by a power of 2.** `x >>> k` is one
+  instruction; `x ~/ (1 << k)` also corrects for the sign, since `~/` rounds
+  toward zero. Base-85 decoding got 7-17% faster from `~/ 256` to `>>> 8`
+  alone (Z85 1 MB: 3.08 to 3.59 Gbps). `x * 256` vs `x << 8` made no
+  difference: the VM already shifts for that. Use `x & (2^k - 1)` for the
+  remainder.
 - **Typed data stores truncate.** `uint32list[j] = x` keeps the low 32 bits,
   so it replaces `& 0xFFFFFFFF`, and a `for` loop copy beats `setRange` for
   short runs (calls are costly).
@@ -90,10 +96,32 @@ limit collapsed Base-58 1 KB encoding to 2/3 speed).
 leaves one empty step; schedule it in the first pass, where there are no limbs
 yet, instead of guarding a shift by 64 in the hot loop.
 
+**Don't make a pass just to size the output.** Allocate for the common case
+and fix up the rare one: Ascii85 encoding sizes as if no group were `z` and
+trims with one `sublist` at the end; decoding sizes as if there were no
+whitespace or `z`, and counts the rest exactly only when it meets the first
+one. Dropping the counting passes made Ascii85 decoding 2.1x and encoding
+1.3x faster.
+
+**Shorten fixed-width digit chains.** Five radix-85 digits by repeated
+`~/ 85` is a chain of four dependent divisions. Splitting the value in halves
+(`~/ 7225`, then 3 + 2 digits) and replacing each division by an exact
+multiply-shift made Base-85 encoding 15-40% faster. Find each constant by
+search and verify it exhaustively over its input range (or by the bound
+`v * (m * d - 2^s) < 2^s`), and keep 64-bit products off the web with
+`_web ? v ~/ d : (v * m) >>> s`, which each compiler folds.
+
+**Don't merge a sentinel into the fast path.** A combined range check
+(`(x0 | ... | x4) & ~0x7F`) ranked +20% in the harness but lost 3% in the
+real build, written as `if (ok) { d = table[x]... } else { d = -1; }` before
+the shared validity test. Nesting the whole fast path inside `if (ok)` made
+it +5%.
+
 **Tried and lost** (don't re-try without a new reason): a reciprocal through
 `double` on the VM; a branchless fix-up (the predictable branch wins);
-constant-divisor digit extraction alone; `Uint32List` limbs with more
-operations.
+constant-divisor digit extraction alone, for the radix limbs; `Uint32List`
+limbs with more operations; a sum of products instead of Horner's rule for
+5 digits.
 
 ## 4. Benchmarking traps
 
@@ -113,6 +141,18 @@ operations.
 
 - Integers are doubles: exact below 2^53, bitwise operators truncate to
   32 bits. Use `x * 2^s`, not `x << s`, once a value can pass 2^32.
+- **Below 2^32, shifts are safe on the web too**, so one code path serves
+  every platform: `<<`, `|`, `&` and `>>>` give exact results there, as long
+  as every intermediate stays under 2^32 (a Base-85 group, a byte pair).
+- **dart2js bitwise results are unsigned.** `-1 | x` is 4294967295, not
+  negative, so `(a | b) >= 0` as an "all valid" test for -1 sentinels passes
+  bad input on node while the VM catches it. Test the bit instead:
+  `((a | b) & 0x80000000) == 0`. Only node tests caught this.
+- **dart2js bitwise operators see only the low 32 bits**, so a range check
+  like `(x0 | x1) & ~0x7F` passes a `List<int>` element of 2^32 + 0x30 there.
+  Guard the web with a check that folds away on the VM:
+  `(!_web || x0 * x0 + x1 * x1 < bound)` (squares are exact and catch both
+  signs). Test it with such elements passed to `decoder.convert` directly.
 - `x ~/ d` on operands above 2^31 takes a slow path; `(x / d).floor()` is
   exact for integers `x < 2^53` (the rounding error is under half of `1/d`).
   Neither change, nor the wavefront, beat the existing radix code at all

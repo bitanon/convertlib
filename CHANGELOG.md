@@ -16,6 +16,9 @@
   0-9A-Za-z, `lowerFirst` 0-9a-zA-Z), with `toBase36`, `toBase36Bytes`,
   `fromBase36`, `tryFromBase36` and the same for Base-62. Like Base-58, each
   leading zero byte is written as `0`.
+- Add the Base-85 codec: `Base85Codec` with Ascii85 (`standard`), Z85
+  (`z85`), the git alphabet (`git`), and the RFC 1924 IPv6 form (`ipv6`), and
+  `toBase85`, `toBase85Bytes`, `fromBase85`, and `tryFromBase85`.
 - Add `allowMalformed` to `fromUtf8`/`tryFromUtf8` and `ByteCollector.utf8()`,
   and the `UTF8Codec.lenient` codec: out-of-range values are clipped, and
   ill-formed UTF-8 decodes to `U+FFFD` as in `dart:convert`, instead of

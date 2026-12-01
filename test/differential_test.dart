@@ -188,6 +188,22 @@ void main() {
       }
     });
 
+    test('base85 z85 and ipv6 vs base_codecs', () {
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(17) * 4);
+        var want = bc.base85ZEncode(b);
+        expect(toBase85(b, codec: Base85Codec.z85), want,
+            reason: 'round=$i input=$b');
+        expect(fromBase85(want, codec: Base85Codec.z85), b, reason: 'round=$i');
+        b = rndBytes(16);
+        want = bc.base85IPv6Encode(b);
+        expect(toBase85(b, codec: Base85Codec.ipv6), want,
+            reason: 'round=$i input=$b');
+        expect(fromBase85(want, codec: Base85Codec.ipv6), b,
+            reason: 'round=$i');
+      }
+    });
+
     test('utf8 vs dart:convert over the full code-point range', () {
       for (int i = 0; i < rounds; ++i) {
         var s = String.fromCharCodes(rndCodePoints(rng.nextInt(33)));
@@ -306,6 +322,31 @@ void main() {
     // for Ripple.
     String alpha58(Base58Codec c) => String.fromCharCodes(
         List.generate(58, (v) => c.encoder.convert([v])[0]));
+
+    // The last character of the group 85^4 + v is digit v; the group is never
+    // zero, so Ascii85 does not shorten it to `z`. Expected strings: the
+    // Wikipedia "Ascii85" page, ZeroMQ RFC 32, and RFC 1924.
+    String alpha85(Base85Codec c) =>
+        String.fromCharCodes(List.generate(85, (v) {
+          final n = 52200625 + v; // 85^4 + v
+          final group = [n ~/ 0x1000000, n ~/ 0x10000, n ~/ 0x100, n]
+              .map((x) => x & 0xFF)
+              .toList();
+          return c.encoder.convert(group)[4];
+        }));
+
+    test('base85 ascii85', () {
+      expect(alpha85(Base85Codec.standard),
+          String.fromCharCodes(List.generate(85, (i) => 33 + i)));
+    });
+    test('base85 z85', () {
+      expect(alpha85(Base85Codec.z85),
+          r'0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#');
+    });
+    test('base85 git (RFC 1924 alphabet)', () {
+      expect(alpha85(Base85Codec.git),
+          r'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~');
+    });
 
     test('base58 bitcoin', () {
       expect(alpha58(Base58Codec.standard),

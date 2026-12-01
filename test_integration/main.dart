@@ -29,6 +29,13 @@ void main() {
   print("base64url => ${toBase64(inp, url: true)}");
   print("base64 (no padding) => ${toBase64(inp, padding: false)}");
   print("bcrypt => ${toBase64(inp, codec: Base64Codec.bcrypt)}");
+  print("base85 => ${toBase85(inp)}");
+  print("base85 (git) => ${toBase85(inp, codec: Base85Codec.git)}");
+  print("base85 (z85) => ${toBase85([1, 2, 3, 4], codec: Base85Codec.z85)}");
+  print(
+      "base85 (ipv6) => ${toBase85(List.filled(16, 1), codec: Base85Codec.ipv6)}");
+  print("fromBase85 => ${fromBase85('<~${toBase85(inp)}~>')}");
+  print("tryFromBase85('v') => ${tryFromBase85('v')}");
   print('');
 
   print("base36 => ${toBase36(inp)}");
