@@ -20,6 +20,7 @@ dart analyze --fatal-infos         # CI fails on ANY info
 cd test_integration && dart pub get && dart run main.dart   # public-API smoke test
 bash scripts/globals.sh            # one-time: coverage/cobertura/junitreport/pana
 bash scripts/coverage.sh           # coverage into coverage/ (gitignored)
+dart run tool/check_coverage.dart  # fails, listing lines, unless lib/ is 100%
 dart run benchmark/<file>.dart     # perf vs other packages
 sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README (M3 Pro only)
 dart run tool/sync_benchmark_readme.dart  # re-splice BENCHMARK.md into README
@@ -88,8 +89,9 @@ If a task requires breaking one of these, the task is wrong: stop and say so.
   constructors; converters have `const` constructors.
 - **Perfect pana score, 100% dartdoc, 100% line coverage.** Release CI runs
   `pana --exit-code-threshold 0`. Every public symbol has dartdoc
-  (`public_member_api_docs` enforces it). CI has no coverage gate, so run
-  `bash scripts/coverage.sh` yourself and keep `lib/` at 100% with tests that
+  (`public_member_api_docs` enforces it). CI has no coverage gate, so after
+  every `lib/` change run `bash scripts/coverage.sh`, then
+  `dart run tool/check_coverage.dart`, and keep `lib/` at 100% with tests that
   cover every branch.
 
 ## Conventions
@@ -178,7 +180,8 @@ Afterwards, bump `convertlib: ^X.Y.Z` in the hashlib checkout (usually
 - [ ] `dart analyze --fatal-infos` reports "No issues found!"
 - [ ] `dart test` passes (vm **and** node)
 - [ ] `test_integration` runs without error
-- [ ] `lib/` stays at 100% line coverage; new public symbols are documented
+- [ ] `dart run tool/check_coverage.dart` exits 0 (100% `lib/` line coverage,
+      after regenerating coverage); new public symbols are documented
 
 **Bug fix:** a regression test that fails before and passes after, named for
 the failing value, with its expected value from a cited external source. Check

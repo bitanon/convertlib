@@ -17,7 +17,7 @@ a `.bat` twin; on Windows use either the `.bat` or Git Bash.
 | 3 | test | `dart test` (vm **and** node, per `dart_test.yaml`) | always |
 | 4 | wasm | `dart test -P wasm` | always if Chrome is installed; else say so |
 | 5 | integration | `(cd test_integration && dart pub get && dart run main.dart)` | always |
-| 6 | coverage | `scripts/coverage.sh` (first run: `scripts/globals.sh`) | if `lib/` changed |
+| 6 | coverage | `scripts/coverage.sh` (first run: `scripts/globals.sh`), then `dart run tool/check_coverage.dart` | if `lib/` changed |
 | 7 | fuzz | multi-seed differential sweep (below) | codec or table changed; releases |
 | 8 | publish | `dart pub publish --dry-run` | release only |
 | 9 | pana | `dart pub global activate pana && pana --exit-code-threshold 0` | release only |
@@ -54,7 +54,8 @@ reference package is covered only by spec vectors; say so.
 - **integration:** exit 0 isn't enough. It prints every codec's output, so read
   it. A wrong-looking line is a finding.
 - **coverage:** `lib/` must stay at **100%** line coverage (an AGENTS.md hard
-  gate that CI doesn't enforce). Name any uncovered line.
+  gate that CI doesn't enforce). `tool/check_coverage.dart` exits 1 and lists
+  every uncovered line; add tests until it exits 0.
 
 ## Report
 
