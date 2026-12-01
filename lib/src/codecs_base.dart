@@ -4,6 +4,7 @@
 export 'base16.dart';
 export 'base2.dart';
 export 'base32.dart';
+export 'base58.dart';
 export 'base64.dart';
 export 'base8.dart';
 export 'bigint.dart';
@@ -12,6 +13,7 @@ export 'constant_time.dart';
 export 'codecs/base16.dart';
 export 'codecs/base2.dart';
 export 'codecs/base32.dart';
+export 'codecs/base58.dart';
 export 'codecs/base64.dart';
 export 'codecs/base8.dart';
 export 'codecs/bigint.dart';

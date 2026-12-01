@@ -117,10 +117,11 @@ or `sync*` (removed in 2.4.1; never reintroduce). One-line wrappers get
 `Iterable<int>`) and return `Uint8List` for byte output.
 
 **Alphabet tables are generated, never typed or hand-edited.** Add a section
-to `main()` in `tool/alphabet_maker.dart` using `fwd()`/`rev()` (`rev` takes
-several alphabets for case-insensitive tables and an alias map), run it, and
-paste the output. Leave the section in the script, commented like the others.
-Keep the trailing `//` after the first row so `dart format` keeps the layout.
+to `main()` in `tool/alphabet_maker.dart` using `encoding(name, alphabet)` and
+`decoding(name, [alphabets], aliases)` (several alphabets make a
+case-insensitive table), run it, and paste the output as is; it already ends
+the first row with the `//` that keeps `dart format` from reflowing the grid.
+Leave the section in the script, commented like the others.
 (A hand-pasted table shipped `wordSafe` base32 as
 z-base-32 for years.)
 

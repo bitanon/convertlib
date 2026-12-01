@@ -106,6 +106,25 @@ void main() {
       }
     });
 
+    test('base58 vs base_codecs', () {
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        // Leading zero bytes encode as leading first characters.
+        if (i.isEven) b.fillRange(0, rng.nextInt(b.length + 1), 0);
+        for (final c in [
+          [Base58Codec.standard, bc.base58BitcoinEncode],
+          [Base58Codec.flickr, bc.base58FlickrEncode],
+          [Base58Codec.ripple, bc.base58RippleEncode],
+        ]) {
+          var codec = c[0] as Base58Codec;
+          var expected = (c[1] as String Function(Uint8List))(b);
+          expect(toBase58(b, codec: codec), expected,
+              reason: 'round=$i input=$b');
+          expect(fromBase58(expected, codec: codec), b, reason: 'round=$i');
+        }
+      }
+    });
+
     test('utf8 vs dart:convert over the full code-point range', () {
       for (int i = 0; i < rounds; ++i) {
         var s = String.fromCharCodes(rndCodePoints(rng.nextInt(33)));
@@ -216,6 +235,26 @@ void main() {
           alpha64(Base64Codec.bcrypt),
           './ABCDEFGHIJKLMNOPQRSTUVWXYZ'
           'abcdefghijklmnopqrstuvwxyz0123456789');
+    });
+
+    // A single byte below 58 encodes to the one digit of that value.
+    // Expected strings: draft-msporny-base58-03 for Bitcoin, Wikipedia
+    // "Binary-to-text encoding" for Flickr, and the XRP Ledger documentation
+    // for Ripple.
+    String alpha58(Base58Codec c) => String.fromCharCodes(
+        List.generate(58, (v) => c.encoder.convert([v])[0]));
+
+    test('base58 bitcoin', () {
+      expect(alpha58(Base58Codec.standard),
+          '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz');
+    });
+    test('base58 flickr', () {
+      expect(alpha58(Base58Codec.flickr),
+          '123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ');
+    });
+    test('base58 ripple', () {
+      expect(alpha58(Base58Codec.ripple),
+          'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz');
     });
   });
 

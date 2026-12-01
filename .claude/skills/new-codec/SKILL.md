@@ -29,14 +29,15 @@ is how `wordSafe` shipped the z-base-32 alphabet.
 
 In `tool/alphabet_maker.dart`, add a section to `main()`:
 
-- `fwd("<alphabet>")` prints the forward table.
-- `rev([...alphabets], {aliases})` prints the reverse table. Several alphabets
-  make it case-insensitive; aliases give substitutions like Crockford's
-  `{"I": 1, "L": 1}`.
+- `encoding("_nameEncoding", "<alphabet>")` prints the forward table.
+- `decoding("_nameDecoding", [...alphabets], {aliases})` prints the reverse
+  table. Several alphabets make it case-insensitive; aliases give
+  substitutions like Crockford's `{"I": 1, "L": 1}`.
 
-Run `dart run tool/alphabet_maker.dart` and paste the output. Then comment the
-section out like the others, so the table stays regenerable. Keep the trailing
-`//` after each table's first row so `dart format` keeps the grid.
+Run `dart run tool/alphabet_maker.dart` and paste the output as is: each table
+is a complete `const` declaration, and its first row already ends with the
+`//` that keeps `dart format` from reflowing the grid. Then comment the section
+out like the others, so the table stays regenerable.
 
 ## 3. Codec class: `lib/src/codecs/<name>.dart`
 

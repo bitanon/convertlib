@@ -31,6 +31,14 @@ void main() {
   print("bcrypt => ${toBase64(inp, codec: Base64Codec.bcrypt)}");
   print('');
 
+  print("base58 => ${toBase58(inp)}");
+  print("base58 (flickr) => ${toBase58(inp, codec: Base58Codec.flickr)}");
+  print("base58 (ripple) => ${toBase58(inp, codec: Base58Codec.ripple)}");
+  print("base58 (leading zeros) => ${toBase58([0, 0, ...inp])}");
+  print("fromBase58 => ${fromBase58(toBase58(inp))}");
+  print("tryFromBase58('0OIl') => ${tryFromBase58('0OIl')}");
+  print('');
+
   print("base64 (bytes) => ${toBase64Bytes(inp)}");
   print("tryFromHex('zz') => ${tryFromHex('zz')}");
   print("tryFromBase64(valid) => ${tryFromBase64(toBase64(inp))}");

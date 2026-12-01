@@ -1,20 +1,45 @@
 // Generates the forward (encode) and reverse (decode) alphabet lookup tables
 // used by the codecs.
 //
-// Run with: dart run tool/alphabet_maker.dart
+// Add a section to main(), using encoding() and decoding() for complete
+// declarations, then run: dart run tool/alphabet_maker.dart
+// The output is ready to paste: no trailing spaces, and the first row ends
+// with `//` so that `dart format` keeps one row per line. Afterwards, comment
+// the section out like the others so the table stays regenerable.
 
 import 'dart:io';
 
-void show(List<String> list, int n) {
-  var cc = 0;
-  for (var x in list) {
-    if (cc % n == 0) {
-      stdout.write("\n  ");
+// Prints [items] as the rows of a list literal, [n] per row.
+void show(List<String> items, int n) {
+  for (var i = 0; i < items.length; i += n) {
+    final end = i + n < items.length ? i + n : items.length;
+    stdout.write("\n  ${items.sublist(i, end).join(", ")},");
+    if (i == 0) {
+      stdout.write(" //");
     }
-    stdout.write("$x, ");
-    cc++;
   }
   stdout.write("\n");
+}
+
+// Prints `const <name> = <int>[...];`: the ASCII code of each character of
+// [alphabet], indexed by its value.
+void encoding(String name, String alphabet) {
+  stdout.write("const $name = <int>[");
+  fwd(alphabet);
+  stdout.write("];\n");
+}
+
+// Prints `const <name> = <int>[...];`: the value of each character, indexed
+// by its ASCII code, or `__` (-1) if it is not in any of the [alphabets]. See
+// rev() for [alias].
+void decoding(
+  String name,
+  List<String> alphabets, [
+  Map<String, int> alias = const {},
+]) {
+  stdout.write("const $name = <int>[");
+  rev(alphabets, alias);
+  stdout.write("];\n");
 }
 
 void rev(List<String> merge, [Map<String, int> alias = const {}]) {
@@ -91,10 +116,20 @@ void main() {
   // rev(["23456789CFGHJMPQRVWXcfghjmpqrvwx"]);
   // stdout.write("];\n");
 
-  stdout.write("const _base64EncodingBcrypt = <int>[");
-  fwd("./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
-  stdout.write("];\n");
-  stdout.write("const _base64DecodingBcrypt = <int>[");
-  rev(["./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"]);
-  stdout.write("];\n");
+  // stdout.write("const _base64EncodingBcrypt = <int>[");
+  // fwd("./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789");
+  // stdout.write("];\n");
+  // stdout.write("const _base64DecodingBcrypt = <int>[");
+  // rev(["./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"]);
+  // stdout.write("];\n");
+
+  // const bitcoin = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  // encoding("_base58EncodingBitcoin", bitcoin);
+  // decoding("_base58DecodingBitcoin", [bitcoin]);
+  // const flickr = "123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ";
+  // encoding("_base58EncodingFlickr", flickr);
+  // decoding("_base58DecodingFlickr", [flickr]);
+  // const ripple = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
+  // encoding("_base58EncodingRipple", ripple);
+  // decoding("_base58DecodingRipple", [ripple]);
 }

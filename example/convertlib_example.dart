@@ -25,6 +25,11 @@ void main() {
   print("base32 (word-safe) => ${toBase32(inp, codec: Base32Codec.wordSafe)}");
   print('');
 
+  print("base58 => ${toBase58(inp)}");
+  print("base58 (flickr) => ${toBase58(inp, codec: Base58Codec.flickr)}");
+  print("base58 (ripple) => ${toBase58(inp, codec: Base58Codec.ripple)}");
+  print('');
+
   print("base64 => ${toBase64(inp)}");
   print("base64url => ${toBase64(inp, url: true)}");
   print("base64 (no padding) => ${toBase64(inp, padding: false)}");

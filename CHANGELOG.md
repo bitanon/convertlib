@@ -7,6 +7,9 @@
   - The hex, octal, and UTF-8 decoders now throw a `FormatException` on input
     values outside `0..255` instead of silently clipping them to their low 8
     bits (e.g. `fromUtf8([0x141])` returned `"A"`).
+- Add the Base-58 codec: `Base58Codec` with the Bitcoin (`standard`), Flickr,
+  and Ripple alphabets, and `toBase58`, `toBase58Bytes`, `fromBase58`, and
+  `tryFromBase58`.
 - Add `allowMalformed` to `fromUtf8`/`tryFromUtf8` and `ByteCollector.utf8()`,
   and the `UTF8Codec.lenient` codec: out-of-range values are clipped, and
   ill-formed UTF-8 decodes to `U+FFFD` as in `dart:convert`, instead of
