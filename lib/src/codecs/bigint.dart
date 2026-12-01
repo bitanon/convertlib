@@ -21,30 +21,29 @@ class _BigIntLSBFirstEncoder extends BigIntEncoder {
   const _BigIntLSBFirstEncoder();
 
   @override
+  @pragma('vm:prefer-inline')
   BigInt convert(Iterable<int> input) {
-    int a, b, i, j;
-    List<int> out = <int>[];
-    for (int x in input) {
-      a = (x >>> 4) & 0xF;
-      b = x & 0xF;
-      a += a < 10 ? _zero : _smallA - 10;
-      b += b < 10 ? _zero : _smallA - 10;
-      out.add(b);
-      out.add(a);
-    }
-    if (out.isEmpty) {
+    final bytes = input is List<int> ? input : List<int>.of(input);
+    if (bytes.isEmpty) {
       throw FormatException('Empty input');
     }
-    for (j = out.length - 1; j > 0; j--) {
-      if (out[j] != _zero) break;
+    return _fromLittleEndian(bytes, 0, bytes.length);
+  }
+
+  // Returns the value of the little-endian bytes b[s..e).
+  static BigInt _fromLittleEndian(List<int> b, int s, int e) {
+    int i, m, v, n = e - s;
+    if (n <= 6) {
+      v = 0;
+      for (i = e - 1; i >= s; i--) {
+        v = v * 256 + (b[i] & 0xFF);
+      }
+      return BigInt.from(v);
     }
-    var hex = out.take(j + 1);
-    for (i = 0; i < j; i++, j--) {
-      a = out[i];
-      out[i] = out[j];
-      out[j] = a;
-    }
-    return BigInt.parse(String.fromCharCodes(hex), radix: 16);
+    m = s + (n >>> 1);
+    final x = _fromLittleEndian(b, m, e) << ((m - s) << 3);
+    final y = _fromLittleEndian(b, s, m);
+    return x | y;
   }
 }
 
@@ -61,7 +60,7 @@ class _BigIntLSBFirstDecoder extends BigIntDecoder {
     }
     var hex = input.toRadixString(16).codeUnits;
     int h = hex.length;
-    var out = Uint8List((h + 1) >> 1);
+    var out = Uint8List((h + 1) >>> 1);
     int i, a, b, k = 0;
     for (i = h - 2; i >= 0; i -= 2) {
       a = hex[i];
@@ -87,21 +86,29 @@ class _BigIntMSBFirstEncoder extends BigIntEncoder {
   const _BigIntMSBFirstEncoder();
 
   @override
+  @pragma('vm:prefer-inline')
   BigInt convert(Iterable<int> input) {
-    int a, b;
-    List<int> out = <int>[];
-    for (int x in input) {
-      a = (x >>> 4) & 0xF;
-      b = x & 0xF;
-      a += a < 10 ? _zero : _smallA - 10;
-      b += b < 10 ? _zero : _smallA - 10;
-      out.add(a);
-      out.add(b);
-    }
-    if (out.isEmpty) {
+    final bytes = input is List<int> ? input : List<int>.of(input);
+    if (bytes.isEmpty) {
       throw FormatException('Empty input');
     }
-    return BigInt.parse(String.fromCharCodes(out), radix: 16);
+    return _fromBigEndian(bytes, 0, bytes.length);
+  }
+
+  // Returns the value of the big-endian bytes b[s..e).
+  static BigInt _fromBigEndian(List<int> b, int s, int e) {
+    int i, m, v, n = e - s;
+    if (n <= 6) {
+      v = 0;
+      for (i = s; i < e; i++) {
+        v = v * 256 + (b[i] & 0xFF);
+      }
+      return BigInt.from(v);
+    }
+    m = s + (n >>> 1);
+    final x = _fromBigEndian(b, s, m) << ((e - m) << 3);
+    final y = _fromBigEndian(b, m, e);
+    return x | y;
   }
 }
 
@@ -118,7 +125,7 @@ class _BigIntMSBFirstDecoder extends BigIntDecoder {
     }
     var hex = input.toRadixString(16).codeUnits;
     int n = hex.length;
-    var out = Uint8List((n + 1) >> 1);
+    var out = Uint8List((n + 1) >>> 1);
     int i = 1, a, b, k = 0;
     if (n & 1 == 1) {
       a = hex[0];

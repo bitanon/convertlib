@@ -196,5 +196,52 @@ void main() {
         expect(out2, equals(inp), reason: 'length $i');
       }
     });
+
+    // toBigInt builds the value by splitting the bytes in halves (6-byte
+    // leaves). The expected value comes from BigInt.parse over hex digits
+    // formatted here, independent of the code under test.
+    group('matches BigInt.parse of the hex digits', () {
+      BigInt reference(List<int> bytes, bool msbFirst) {
+        final ordered = msbFirst ? bytes : bytes.reversed.toList();
+        final hex = ordered
+            .map((x) => (x & 0xFF).toRadixString(16).padLeft(2, '0'))
+            .join();
+        return BigInt.parse(hex, radix: 16);
+      }
+
+      final sizes = [for (int n = 1; n <= 64; n++) n, 255, 1000, 4096];
+      for (final msbFirst in [true, false]) {
+        test(msbFirst ? 'msbFirst' : 'lsbFirst', () {
+          for (final n in sizes) {
+            final bytes = randomBytes(n);
+            expect(
+                toBigInt(bytes, msbFirst: msbFirst), reference(bytes, msbFirst),
+                reason: 'length $n');
+          }
+        });
+        test('${msbFirst ? 'msbFirst' : 'lsbFirst'} all 0xFF and all 0', () {
+          for (final n in sizes) {
+            final ff = List<int>.filled(n, 0xFF);
+            expect(toBigInt(ff, msbFirst: msbFirst),
+                (BigInt.one << (8 * n)) - BigInt.one,
+                reason: 'length $n');
+            expect(toBigInt(List<int>.filled(n, 0), msbFirst: msbFirst),
+                BigInt.zero,
+                reason: 'length $n');
+          }
+        });
+      }
+      test('uses only the low 8 bits of each element', () {
+        final wide = [0x1FF, -1, 0x100, 0x12345678, 0x80];
+        for (final msbFirst in [true, false]) {
+          expect(toBigInt(wide, msbFirst: msbFirst), reference(wide, msbFirst));
+        }
+      });
+      test('accepts a non-List Iterable', () {
+        final bytes = randomBytes(20);
+        expect(toBigInt(bytes.map((x) => x), msbFirst: true),
+            reference(bytes, true));
+      });
+    });
   });
 }
