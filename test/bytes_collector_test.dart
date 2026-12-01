@@ -4,7 +4,7 @@
 import 'dart:convert' as cvt;
 import 'dart:typed_data';
 
-import 'package:convertlib/src/bytes_collector.dart';
+import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
 class TestCollector extends ByteCollector {
@@ -51,6 +51,88 @@ void main() {
       expect(c.base64(), '/w==');
       expect(c.base64(padding: false), '/w');
       expect(c.base64(urlSafe: true, padding: false), '_w');
+    });
+
+    test('base36 vs BigInt.toRadixString', () {
+      final c = TestCollector(Uint8List.fromList([0xab, 0xcd, 0xef]));
+      final ref = BigInt.parse('abcdef', radix: 16).toRadixString(36);
+      expect(c.base36(), ref);
+      expect(c.base36(upper: true), ref.toUpperCase());
+    });
+
+    test('base36 writes a leading zero byte as 0', () {
+      final c = TestCollector(Uint8List.fromList([0, 0xff]));
+      expect(c.base36(), '073');
+    });
+
+    test('base45 RFC 9285 "AB" => BB8', () {
+      expect(TestCollector(Uint8List.fromList('AB'.codeUnits)).base45(), 'BB8');
+    });
+
+    test('base58 draft-msporny-base58 known answers', () {
+      final hello = TestCollector(Uint8List.fromList('Hello World!'.codeUnits));
+      expect(hello.base58(), '2NEpo7TZRRrLZSi2U');
+      final zeros =
+          TestCollector(Uint8List.fromList([0, 0, 0x28, 0x7f, 0xb4, 0xcd]));
+      expect(zeros.base58(), '11233QC4');
+    });
+
+    test('base58 codec', () {
+      final c = TestCollector(Uint8List.fromList([0x39]));
+      // A byte below 58 is the one digit of that value: 57 is the last.
+      expect(c.base58(codec: Base58Codec.flickr), 'Z');
+      expect(c.base58(codec: Base58Codec.ripple), 'z');
+    });
+
+    test('base62 0xabcd = 43981 = 11*62^2 + 27*62 + 23', () {
+      final c = TestCollector(Uint8List.fromList([0xab, 0xcd]));
+      expect(c.base62(), 'BRN');
+      expect(c.base62(lowerFirst: true), 'brn');
+    });
+
+    test('base85 Ascii85 "Man " => 9jqo^ (Wikipedia)', () {
+      expect(TestCollector(Uint8List.fromList('Man '.codeUnits)).base85(),
+          '9jqo^');
+    });
+
+    test('base85 Z85 spec "HelloWorld"', () {
+      final c = TestCollector(
+          Uint8List.fromList([0x86, 0x4F, 0xD2, 0x6F, 0xB5, 0x59, 0xF7, 0x5B]));
+      expect(c.base85(codec: Base85Codec.z85), 'HelloWorld');
+    });
+
+    test('base85 Z85 rejects a length not a multiple of 4', () {
+      final c = TestCollector(Uint8List.fromList([1, 2, 3]));
+      expect(() => c.base85(codec: Base85Codec.z85), throwsFormatException);
+    });
+
+    test('bech32 NIP-19 npub known answer', () {
+      final key = Uint8List.fromList(List.generate(
+          32,
+          (i) => int.parse(
+              '7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e'
+                  .substring(2 * i, 2 * i + 2),
+              radix: 16)));
+      expect(
+        TestCollector(key).bech32('npub'),
+        'npub10elfcs4fr0l0r8af98jlmgdh9c8tcxjvz9qkw038js35mp4dma8qzvjptg',
+      );
+    });
+
+    test('bech32 m and codec select the checksum', () {
+      final c = TestCollector(Uint8List.fromList([1, 2, 3]));
+      final m = c.bech32('a', m: true);
+      expect(m, isNot(c.bech32('a')));
+      expect(c.bech32('a', codec: Bech32Codec.bech32m), m);
+      expect(c.bech32('a', m: true, codec: Bech32Codec.bech32), c.bech32('a'));
+    });
+
+    test('bech32 length limit: 51 bytes fit, 52 need lightning', () {
+      final fit = TestCollector(Uint8List(51));
+      expect(fit.bech32('a').length, 90);
+      final long = TestCollector(Uint8List(52));
+      expect(() => long.bech32('a'), throwsArgumentError);
+      expect(long.bech32('a', codec: Bech32Codec.lightning).length, 92);
     });
 
     test('bigInt endian', () {

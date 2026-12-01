@@ -8,16 +8,27 @@ import 'base16.dart' show toHex;
 import 'base16.dart' show tryFromHex;
 import 'base2.dart' show toBinary;
 import 'base32.dart' show toBase32;
+import 'base36.dart' show toBase36;
+import 'base45.dart' show toBase45;
+import 'base58.dart' show toBase58;
+import 'base62.dart' show toBase62;
 import 'base64.dart' show toBase64;
 import 'base8.dart' show toOctal;
+import 'base85.dart' show toBase85;
+import 'bech32.dart' show toBech32;
 import 'bigint.dart' show toBigInt;
+import 'codecs/base58.dart' show Base58Codec;
+import 'codecs/base62.dart' show Base62Codec;
+import 'codecs/base85.dart' show Base85Codec;
+import 'codecs/bech32.dart' show Bech32Codec;
 import 'constant_time.dart' show constantTimeEquals;
 import 'utf8.dart' show fromUtf8;
 
 /// A container for digest bytes produced by a hash or encoding function.
 ///
 /// It provides a rich set of methods to extract the underlying bytes as
-/// different encoded strings (hex, base32, base64, binary, octal),
+/// different encoded strings (hex, binary, octal, Base-32, Base-36, Base-45,
+/// Base-58, Base-62, Base-64, Base-85, Bech32),
 /// `BigInt`, numbers of arbitrary length, or decode them as ASCII or UTF-8.
 ///
 /// It also features convenient equality checks and utilities for converting
@@ -64,6 +75,69 @@ abstract class ByteCollector extends Object {
   /// If [padding] is true, the output will have `=` padding at the end.
   String base64({bool urlSafe = false, bool padding = true}) =>
       toBase64(bytes, padding: padding, url: urlSafe);
+
+  /// The message digest as a Base-36 string.
+  ///
+  /// Parameters:
+  /// - If [upper] is true, the output will have uppercase alphabets.
+  ///
+  /// Each leading zero byte is written as `0`.
+  String base36({bool upper = false}) => toBase36(bytes, upper: upper);
+
+  /// The message digest as a Base-45 string, following [RFC-9285][rfc].
+  ///
+  /// [rfc]: https://datatracker.ietf.org/doc/html/rfc9285
+  String base45() => toBase45(bytes);
+
+  /// The message digest as a Base-58 string.
+  ///
+  /// Parameters:
+  /// - [codec] is the [Base58Codec] to use. Default: [Base58Codec.standard],
+  ///   the Bitcoin alphabet.
+  ///
+  /// Each leading zero byte is written as the first character of the alphabet.
+  String base58({Base58Codec codec = Base58Codec.standard}) =>
+      toBase58(bytes, codec: codec);
+
+  /// The message digest as a Base-62 string.
+  ///
+  /// Parameters:
+  /// - If [lowerFirst] is true, the [Base62Codec.lowerFirst] alphabet
+  ///   (`0-9a-zA-Z`) is used instead of [Base62Codec.standard] (`0-9A-Za-z`).
+  ///
+  /// Each leading zero byte is written as `0`.
+  String base62({bool lowerFirst = false}) =>
+      toBase62(bytes, lowerFirst: lowerFirst);
+
+  /// The message digest as a Base-85 string.
+  ///
+  /// Parameters:
+  /// - [codec] is the [Base85Codec] to use. Default: [Base85Codec.standard],
+  ///   Ascii85.
+  ///
+  /// Throws:
+  /// - [FormatException] if the [codec] limits the input length, and the
+  ///   digest does not fit: [Base85Codec.z85] takes a multiple of 4 bytes,
+  ///   and [Base85Codec.ipv6] exactly 16.
+  String base85({Base85Codec codec = Base85Codec.standard}) =>
+      toBase85(bytes, codec: codec);
+
+  /// The message digest as a Bech32 string with the human-readable part
+  /// [hrp].
+  ///
+  /// Parameters:
+  /// - [hrp] is the human-readable part, such as `npub`.
+  /// - If [m] is true, the checksum is Bech32m ([Bech32Codec.bech32m]) instead
+  ///   of Bech32 ([Bech32Codec.bech32]).
+  /// - [codec] overrides [m] when given.
+  ///
+  /// Throws:
+  /// - [ArgumentError] if [hrp] is empty or has a character outside `!` to `~`,
+  ///   or the result would be longer than the limit of the codec. The limit of
+  ///   90 characters fits a digest of up to 51 bytes with a one-letter [hrp];
+  ///   use [Bech32Codec.lightning] for longer ones.
+  String bech32(String hrp, {bool m = false, Bech32Codec? codec}) =>
+      toBech32(hrp, bytes, m: m, codec: codec);
 
   /// The message digest as a BigInt.
   ///

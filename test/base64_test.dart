@@ -264,5 +264,59 @@ void main() {
         expect(fromBase64('AAAAA'), [0, 0, 0]);
       });
     });
+    group('imap (RFC 3501)', () {
+      // RFC 3501 section 5.1.3 gives the mailbox name
+      // "~peter/mail/&U,BTFw-/&ZeVnLIqe-", whose encoded runs are the UTF-16
+      // code units (big-endian) of U+53F0 U+5317 and U+65E5 U+672C U+8A9E.
+      const taipei = [0x53, 0xF0, 0x53, 0x17];
+      const nihongo = [0x65, 0xE5, 0x67, 0x2C, 0x8A, 0x9E];
+      test('parameter overrides', () {
+        var act = toBase64(
+          taipei,
+          codec: Base64Codec.imap,
+          url: true,
+          padding: true,
+        );
+        expect(act, equals('U,BTFw'));
+      });
+      test('encoding <-> decoding', () {
+        for (int i = 0; i < 100; ++i) {
+          var b = randomBytes(i);
+          var r = toBase64(b, codec: Base64Codec.imap);
+          var a = fromBase64(r, codec: Base64Codec.imap);
+          expect(a, equals(b), reason: 'length $i');
+        }
+      });
+      test('encoding U+53F0 U+5317 => U,BTFw', () {
+        expect(toBase64(taipei, codec: Base64Codec.imap), 'U,BTFw');
+      });
+      test('encoding U+65E5 U+672C U+8A9E => ZeVnLIqe', () {
+        expect(toBase64(nihongo, codec: Base64Codec.imap), 'ZeVnLIqe');
+      });
+      test('decoding U,BTFw => U+53F0 U+5317', () {
+        expect(fromBase64('U,BTFw', codec: Base64Codec.imap), taipei);
+      });
+      test('decoding ZeVnLIqe => U+65E5 U+672C U+8A9E', () {
+        expect(fromBase64('ZeVnLIqe', codec: Base64Codec.imap), nihongo);
+      });
+      test('decoding rejects / in place of ,', () {
+        expect(
+          () => fromBase64('U/BTFw', codec: Base64Codec.imap),
+          throwsFormatException,
+        );
+      });
+      test('decoding rejects = padding', () {
+        expect(
+          () => fromBase64('Zg==', codec: Base64Codec.imap),
+          throwsFormatException,
+        );
+      });
+      test('decoding rejects an invalid length', () {
+        expect(
+          () => fromBase64('B', codec: Base64Codec.imap),
+          throwsFormatException,
+        );
+      });
+    });
   });
 }

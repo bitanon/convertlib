@@ -65,6 +65,26 @@ const _base64DecodingBcrypt = [
   45, 46, 47, 48, 49, 50, 51, 52, 53, __, __, __, __, __, __, __, __, __, __,
 ];
 
+const _base64EncodingImap = <int>[
+  0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, //
+  0x49, 0x4a, 0x4b, 0x4c, 0x4d, 0x4e, 0x4f, 0x50,
+  0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58,
+  0x59, 0x5a, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66,
+  0x67, 0x68, 0x69, 0x6a, 0x6b, 0x6c, 0x6d, 0x6e,
+  0x6f, 0x70, 0x71, 0x72, 0x73, 0x74, 0x75, 0x76,
+  0x77, 0x78, 0x79, 0x7a, 0x30, 0x31, 0x32, 0x33,
+  0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x2b, 0x2c,
+];
+const _base64DecodingImap = <int>[
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, //
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __,
+  __, __, __, __, __, 62, 63, __, __, __, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+  61, __, __, __, __, __, __, __, 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10,
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, __, __, __, __,
+  __, __, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
+  43, 44, 45, 46, 47, 48, 49, 50, 51, __, __, __, __, __, __, __, __, __, __,
+];
+
 // ========================================================
 // Base-64 Encoder
 // ========================================================
@@ -245,8 +265,8 @@ class Base64Decoder extends AlphabetDecoder {
 /// Encodes and decodes 8-bit byte sequences as Base-64 text.
 ///
 /// Several alphabets are available as `static const` instances: [standard] and
-/// [standardNoPadding] (RFC 4648), [urlSafe] and [urlSafeNoPadding], and
-/// [bcrypt].
+/// [standardNoPadding] (RFC 4648), [urlSafe] and [urlSafeNoPadding],
+/// [bcrypt], and [imap] (RFC 3501).
 class Base64Codec extends IterableCodec {
   @override
   final Base64Encoder encoder;
@@ -347,6 +367,29 @@ class Base64Codec extends IterableCodec {
     ),
     decoder: Base64Decoder(
       alphabet: _base64DecodingBcrypt,
+    ),
+  );
+
+  /// Codec instance to encode and decode 8-bit integer sequence to 6-bit
+  /// Base-64 character sequence using the modified Base-64 alphabet of IMAP
+  /// mailbox names, described in [RFC-3501][rfc], with `,` in place of `/`:
+  /// ```
+  /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,
+  /// ```
+  ///
+  /// This codec encodes only the Base-64 part. A mailbox name also needs its
+  /// text as UTF-16 code units in big-endian order, and the `&` and `-` that
+  /// mark where each encoded run starts and ends.
+  ///
+  /// It is not padded.
+  ///
+  /// [rfc]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
+  static const Base64Codec imap = Base64Codec._(
+    encoder: Base64Encoder(
+      alphabet: _base64EncodingImap,
+    ),
+    decoder: Base64Decoder(
+      alphabet: _base64DecodingImap,
     ),
   );
 }

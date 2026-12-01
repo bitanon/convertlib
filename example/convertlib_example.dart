@@ -41,6 +41,7 @@ void main() {
   print("base64url => ${toBase64(inp, url: true)}");
   print("base64 (no padding) => ${toBase64(inp, padding: false)}");
   print("bcrypt => ${toBase64(inp, codec: Base64Codec.bcrypt)}");
+  print("imap => ${toBase64(inp, codec: Base64Codec.imap)}");
   print("base85 => ${toBase85(inp)}");
   print("base85 (git) => ${toBase85(inp, codec: Base85Codec.git)}");
   print("bech32 => ${toBech32('hi', inp)}");

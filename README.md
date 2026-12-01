@@ -43,7 +43,7 @@ text. It carries no runtime dependencies of its own.
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
 | 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
-| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                                          |
+| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, and IMAP.                                                    |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
 | 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                           |
@@ -189,6 +189,7 @@ to drop `=`, or a `codec:`:
 - `Base64Codec.standard` (RFC-4648) — `A-Za-z0-9+/` (default)
 - `Base64Codec.urlSafe` — `A-Za-z0-9-_`
 - `Base64Codec.bcrypt` — `./A-Za-z0-9`
+- `Base64Codec.imap` (RFC-3501) — `A-Za-z0-9+,`
 
 **Base-85** — pass a `codec:` to pick a variant. Each group of 4 bytes is
 written as 5 characters:
@@ -294,6 +295,12 @@ of a hash or encoding function and re-encoding it on demand:
 | `binary()` / `octal()`        | Binary / octal string representation                     |
 | `base32({upper, padding})`    | Base-32 encoding                                         |
 | `base64({urlSafe, padding})`  | Base-64 encoding                                         |
+| `base36({upper})`             | Base-36 encoding                                         |
+| `base45()`                    | Base-45 encoding (RFC 9285)                              |
+| `base58({codec})`             | Base-58 encoding (Bitcoin alphabet default)              |
+| `base62({lowerFirst})`        | Base-62 encoding                                         |
+| `base85({codec})`             | Base-85 encoding (Ascii85 default)                       |
+| `bech32(hrp, {m, codec})`     | Bech32 / Bech32m string with the human-readable `hrp`    |
 | `bigInt({endian})`            | Interprets the bytes as a `BigInt` (big endian default)  |
 | `number([bitLength, endian])` | Reads an unsigned integer of the given bit-length        |
 | `ascii()` / `utf8()`          | Decodes bytes as ASCII / UTF-8 (`allowMalformed`)        |
@@ -348,6 +355,7 @@ void main() {
   print('url-safe    : ${toBase64(data, url: true)}');
   print('no padding  : ${toBase64(data, url: true, padding: false)}');
   print('bcrypt      : ${toBase64(data, codec: Base64Codec.bcrypt)}');
+  print('imap        : ${toBase64(data, codec: Base64Codec.imap)}');
 
   // Decode back to the original bytes
   final back = fromBase64(toBase64(data, url: true));

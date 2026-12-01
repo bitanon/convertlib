@@ -190,4 +190,11 @@ void main() {
   //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
   // decoding("_percentUnreservedStandard", [unreserved]);
   // decoding("_percentUnreservedComponent", ["$unreserved!'()*"]);
+
+  // RFC 3501, section 5.1.3: the modified Base-64 of IMAP mailbox names, with
+  // `,` in place of `/`.
+  // const imap =
+  //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,";
+  // encoding("_base64EncodingImap", imap);
+  // decoding("_base64DecodingImap", [imap]);
 }

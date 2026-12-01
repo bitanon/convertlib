@@ -81,6 +81,17 @@ void main() {
       }
     });
 
+    test('base64 imap vs dart:convert', () {
+      // RFC 3501: standard Base-64 with `,` for `/` and no padding.
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        var ref = cvt.base64.encode(b).replaceAll('/', ',').replaceAll('=', '');
+        expect(toBase64(b, codec: Base64Codec.imap), ref,
+            reason: 'round=$i input=$b');
+        expect(fromBase64(ref, codec: Base64Codec.imap), b, reason: 'round=$i');
+      }
+    });
+
     test('base32 vs base_codecs and package:base32', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(65));
@@ -412,8 +423,8 @@ void main() {
   group('alphabet strings match the governing spec', () {
     // Encoding each word value once yields the alphabet in order. Expected
     // strings: RFC-4648 for standard/hex variants; Wikipedia "Base32" for
-    // crockford, geohash, z-base-32, word-safe; RFC-4648 and the OpenBSD
-    // bcrypt alphabet for Base64. Keep these in sync with README.md.
+    // crockford, geohash, z-base-32, word-safe; RFC-4648, the OpenBSD
+    // bcrypt alphabet, and RFC-3501 (imap) for Base64. Keep these in sync with README.md.
     String alpha32(Base32Codec c) => String.fromCharCodes(
         List.generate(32, (v) => c.encoder.convert([v << 3])[0]));
     String alpha64(Base64Codec c) => String.fromCharCodes(
@@ -462,6 +473,12 @@ void main() {
           alpha64(Base64Codec.bcrypt),
           './ABCDEFGHIJKLMNOPQRSTUVWXYZ'
           'abcdefghijklmnopqrstuvwxyz0123456789');
+    });
+    test('base64 imap', () {
+      expect(
+          alpha64(Base64Codec.imap),
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          'abcdefghijklmnopqrstuvwxyz0123456789+,');
     });
 
     // A single byte below 58 encodes to the one digit of that value.
