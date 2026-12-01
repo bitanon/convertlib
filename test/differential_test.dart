@@ -15,6 +15,7 @@ import 'dart:typed_data';
 
 import 'package:base32/base32.dart' as b32pkg;
 import 'package:base_codecs/base_codecs.dart' as bc;
+import 'package:base_x/base_x.dart' as bx;
 import 'package:convert/convert.dart' as cvtpkg;
 import 'package:convertlib/convertlib.dart';
 import 'package:hex/hex.dart' as hexpkg;
@@ -122,6 +123,68 @@ void main() {
               reason: 'round=$i input=$b');
           expect(fromBase58(expected, codec: codec), b, reason: 'round=$i');
         }
+      }
+    });
+
+    // No package implements Base-36 or Base-62; the reference is BigInt:
+    // the digits of the big-endian number, after one '0' per leading zero
+    // byte. For Base-36 that is BigInt.toRadixString(36) itself.
+    String radixRef(Uint8List b, String alphabet) {
+      int z = 0;
+      while (z < b.length && b[z] == 0) {
+        z++;
+      }
+      var v = BigInt.zero;
+      for (final x in b) {
+        v = (v << 8) | BigInt.from(x);
+      }
+      final r = BigInt.from(alphabet.length);
+      final out = StringBuffer();
+      final digits = <String>[];
+      for (; v > BigInt.zero; v ~/= r) {
+        digits.add(alphabet[(v % r).toInt()]);
+      }
+      out.write('0' * z);
+      out.writeAll(digits.reversed);
+      return out.toString();
+    }
+
+    test('base36 vs BigInt.toRadixString(36)', () {
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        if (i.isEven) b.fillRange(0, rng.nextInt(b.length + 1), 0);
+        int z = 0;
+        while (z < b.length && b[z] == 0) {
+          z++;
+        }
+        var v = BigInt.zero;
+        for (final x in b) {
+          v = (v << 8) | BigInt.from(x);
+        }
+        var expected = '0' * z + (z == b.length ? '' : v.toRadixString(36));
+        expect(toBase36(b), expected, reason: 'round=$i input=$b');
+        expect(toBase36(b, upper: true), expected.toUpperCase(),
+            reason: 'round=$i input=$b');
+        expect(fromBase36(expected), b, reason: 'round=$i');
+        expect(fromBase36(expected.toUpperCase()), b, reason: 'round=$i');
+      }
+    });
+
+    test('base62 vs BigInt and base_x', () {
+      const standard =
+          '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+      const lowerFirst =
+          '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        if (i.isEven) b.fillRange(0, rng.nextInt(b.length + 1), 0);
+        var e1 = radixRef(b, standard), e2 = radixRef(b, lowerFirst);
+        expect(toBase62(b), e1, reason: 'round=$i input=$b');
+        expect(toBase62(b, lowerFirst: true), e2, reason: 'round=$i input=$b');
+        expect(fromBase62(e1), b, reason: 'round=$i');
+        expect(fromBase62(e2, lowerFirst: true), b, reason: 'round=$i');
+        expect(e1, bx.BaseXCodec(standard).encode(b), reason: 'round=$i');
+        expect(e2, bx.BaseXCodec(lowerFirst).encode(b), reason: 'round=$i');
       }
     });
 
@@ -255,6 +318,28 @@ void main() {
     test('base58 ripple', () {
       expect(alpha58(Base58Codec.ripple),
           'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz');
+    });
+
+    // A single byte below the radix encodes to the one digit of that value.
+    // Expected strings: Wikipedia "Base36" and "Base62".
+    String alphaOf(RadixEncoder e, int radix) =>
+        String.fromCharCodes(List.generate(radix, (v) => e.convert([v])[0]));
+
+    test('base36 lowercase', () {
+      expect(alphaOf(Base36Codec.standard.encoder, 36),
+          '0123456789abcdefghijklmnopqrstuvwxyz');
+    });
+    test('base36 uppercase', () {
+      expect(alphaOf(Base36Codec.upper.encoder, 36),
+          '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    });
+    test('base62 standard', () {
+      expect(alphaOf(Base62Codec.standard.encoder, 62),
+          '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz');
+    });
+    test('base62 lower-first', () {
+      expect(alphaOf(Base62Codec.lowerFirst.encoder, 62),
+          '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ');
     });
   });
 

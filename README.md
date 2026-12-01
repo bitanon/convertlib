@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -18,7 +18,8 @@
 </p>
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
-Base-32, Base-58, Base-64, BigInt, UTF-8, and the PHC / Modular Crypt Format —
+Base-32, Base-36, Base-58, Base-62, Base-64, BigInt, UTF-8, and the PHC /
+Modular Crypt Format —
 with a rich set of alphabet variants, optional padding, and zero dependencies.
 
 `convertlib` is the foundation layer of a three-package family:
@@ -41,7 +42,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-58, Base-64, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair.                        |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-58, Base-62, Base-64, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair.      |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                                          |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -104,7 +105,9 @@ Every snippet in this README is also a runnable program in the
 | Octal (Base-8)        | `Base8Codec`  | `toOctal`, `toOctalBytes`   | `fromOctal`, `tryFromOctal`   |            —             |
 | Hexadecimal (Base-16) | `Base16Codec` | `toHex`, `toHexBytes`       | `fromHex`, `tryFromHex`       |   [RFC-4648][rfc4648]    |
 | Base-32               | `Base32Codec` | `toBase32`, `toBase32Bytes` | `fromBase32`, `tryFromBase32` |   [RFC-4648][rfc4648]    |
+| Base-36               | `Base36Codec` | `toBase36`, `toBase36Bytes` | `fromBase36`, `tryFromBase36` |            —             |
 | Base-58               | `Base58Codec` | `toBase58`, `toBase58Bytes` | `fromBase58`, `tryFromBase58` |     [Draft][base58]      |
+| Base-62               | `Base62Codec` | `toBase62`, `toBase62Bytes` | `fromBase62`, `tryFromBase62` |            —             |
 | Base-64               | `Base64Codec` | `toBase64`, `toBase64Bytes` | `fromBase64`, `tryFromBase64` |   [RFC-4648][rfc4648]    |
 | BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
 | UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
@@ -133,6 +136,13 @@ Every snippet in this README is also a runnable program in the
 - `Base32Codec.z` — z-base-32, `ybndrfg8ejkmcpqxot1uwisza345h769`
 - `Base32Codec.wordSafe` — `23456789CFGHJMPQRVWXcfghjmpqrvwx`
 
+**Base-36** — `toBase36(..., upper: true)` selects the uppercase alphabet.
+Decoding accepts both cases. Each leading zero byte is written as `0`, and
+there is no padding:
+
+- `Base36Codec.standard` — `0123456789abcdefghijklmnopqrstuvwxyz` (default)
+- `Base36Codec.upper` — `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`
+
 **Base-58** — pass a `codec:` to pick an alphabet. Each leading zero byte is
 written as the alphabet's first character, and there is no padding:
 
@@ -142,6 +152,15 @@ written as the alphabet's first character, and there is no padding:
   `123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ`
 - `Base58Codec.ripple` —
   `rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz`
+
+**Base-62** — no standard fixes the letter order, so pass `lowerFirst: true`
+(to encode and to decode) or a `codec:` to match the other side. Each leading
+zero byte is written as `0`, and there is no padding:
+
+- `Base62Codec.standard` —
+  `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz` (default)
+- `Base62Codec.lowerFirst` —
+  `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`
 
 **Base-64** — pass `url: true` for URL/filename-safe output, `padding: false`
 to drop `=`, or a `codec:`:

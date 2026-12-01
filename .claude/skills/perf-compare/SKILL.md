@@ -10,7 +10,7 @@ A perf change ships only with **both numbers** and **identical output**.
 ## 1. Pick the benchmark
 
 Every `benchmark/<codec>.dart` (`base16`, `base2`, `base8`, `base32`,
-`base58`, `base64`, `bigint`, `radix`, `utf8`, `alphabet`, `bit`, `crypt`)
+`base36`, `base58`, `base64`, `bigint`, `utf8`, `alphabet`, `bit`, `crypt`)
 has its own `main()`. Use the
 one for the code you touched. `benchmark/benchmark.dart` is the full suite
 that produces BENCHMARK.md. Don't run it for a single-codec change, and never

@@ -7,12 +7,13 @@ import '_base.dart';
 import 'base16.dart' as base16;
 import 'base2.dart' as base2;
 import 'base32.dart' as base32;
+import 'base36.dart' as base36;
 import 'base58.dart' as base58;
+import 'base62.dart' as base62;
 import 'base64.dart' as base64;
 import 'base8.dart' as base8;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
-import 'radix.dart' as radix;
 import 'utf8.dart' as utf8;
 
 RandomAccessFile? raf;
@@ -47,13 +48,17 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
       base32.BaseCodecsBase32Encode(size),
       base32.Base32PackageEncode(size),
     ],
+    "Base-36": [
+      base36.ConvertlibBase36Encode(size),
+      base36.BigIntBase36Encode(size),
+    ],
     "Base-58": [
       base58.ConvertlibBase58Encode(size),
       base58.BaseCodecsBase58Encode(size),
     ],
-    "Radix-36": [
-      radix.ConvertlibRadix36Encode(size),
-      radix.BigIntRadix36Encode(size),
+    "Base-62": [
+      base62.ConvertlibBase62Encode(size),
+      base62.BaseXBase62Encode(size),
     ],
     "Base-64": [
       base64.ConvertlibBase64Encode(size),
@@ -90,13 +95,17 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
       base32.BaseCodecsBase32Decode(size),
       base32.Base32PackageDecode(size),
     ],
+    "Base-36": [
+      base36.ConvertlibBase36Decode(size),
+      base36.BigIntBase36Decode(size),
+    ],
     "Base-58": [
       base58.ConvertlibBase58Decode(size),
       base58.BaseCodecsBase58Decode(size),
     ],
-    "Radix-36": [
-      radix.ConvertlibRadix36Decode(size),
-      radix.BigIntRadix36Decode(size),
+    "Base-62": [
+      base62.ConvertlibBase62Decode(size),
+      base62.BaseXBase62Decode(size),
     ],
     "Base-64": [
       base64.ConvertlibBase64Decode(size),
@@ -279,6 +288,7 @@ void dumpHeaders() {
   dump("- **Convertlib** : https://pub.dev/packages/convertlib");
   dump("- **Base Codecs** : https://pub.dev/packages/base_codecs");
   dump("- **Base32** : https://pub.dev/packages/base32");
+  dump("- **Base X** : https://pub.dev/packages/base_x");
   dump("- **Convert** : https://pub.dev/packages/convert");
   dump("- **Hex** : https://pub.dev/packages/hex");
   dump("- **PointyCastle** : https://pub.dev/packages/pointycastle");
@@ -287,7 +297,8 @@ void dumpHeaders() {
   dump('');
   dump("> UTF-8 throughput is measured per source code point, not per byte.");
   dump("> Crypt throughput is measured per character of the hash string.");
-  dump("> Base-58 and Radix-36 are quadratic in the input size, so their "
+  dump(
+      "> Base-36, Base-58 and Base-62 are quadratic in the input size, so their "
       "payload is capped at ${formatSize(base58.base58MaxSize)}.");
   dump('');
 }

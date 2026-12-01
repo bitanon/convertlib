@@ -11,6 +11,11 @@
   and Ripple alphabets, and `toBase58`, `toBase58Bytes`, `fromBase58`, and
   `tryFromBase58`. It is built on the new `RadixEncoder` and `RadixDecoder`
   base classes, which convert to and from any radix up to 255.
+- Add the Base-36 and Base-62 codecs: `Base36Codec` (`standard` lowercase,
+  `upper`; decoding accepts both cases) and `Base62Codec` (`standard`
+  0-9A-Za-z, `lowerFirst` 0-9a-zA-Z), with `toBase36`, `toBase36Bytes`,
+  `fromBase36`, `tryFromBase36` and the same for Base-62. Like Base-58, each
+  leading zero byte is written as `0`.
 - Add `allowMalformed` to `fromUtf8`/`tryFromUtf8` and `ByteCollector.utf8()`,
   and the `UTF8Codec.lenient` codec: out-of-range values are clipped, and
   ill-formed UTF-8 decodes to `U+FFFD` as in `dart:convert`, instead of

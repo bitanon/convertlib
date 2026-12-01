@@ -25,9 +25,13 @@ void main() {
   print("base32 (word-safe) => ${toBase32(inp, codec: Base32Codec.wordSafe)}");
   print('');
 
+  print("base36 => ${toBase36(inp)}");
+  print("base36 (upper) => ${toBase36(inp, upper: true)}");
   print("base58 => ${toBase58(inp)}");
   print("base58 (flickr) => ${toBase58(inp, codec: Base58Codec.flickr)}");
   print("base58 (ripple) => ${toBase58(inp, codec: Base58Codec.ripple)}");
+  print("base62 => ${toBase62(inp)}");
+  print("base62 (lowerFirst) => ${toBase62(inp, lowerFirst: true)}");
   print('');
 
   print("base64 => ${toBase64(inp)}");

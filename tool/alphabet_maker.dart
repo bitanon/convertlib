@@ -132,4 +132,31 @@ void main() {
   // const ripple = "rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz";
   // encoding("_base58EncodingRipple", ripple);
   // decoding("_base58DecodingRipple", [ripple]);
+
+  // const base36Lower = "0123456789abcdefghijklmnopqrstuvwxyz";
+  // const base36Upper = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  // encoding("_base36EncodingLower", base36Lower);
+  // encoding("_base36EncodingUpper", base36Upper);
+  // decoding("_base36Decoding", [base36Lower, base36Upper]);
+  // const base62 =
+  //     "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+  // const base62LowerFirst =
+  //     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  // encoding("_base62EncodingStandard", base62);
+  // decoding("_base62DecodingStandard", [base62]);
+  // encoding("_base62EncodingLowerFirst", base62LowerFirst);
+  // decoding("_base62DecodingLowerFirst", [base62LowerFirst]);
+
+  // Ascii85 is the 85 characters from `!` (33) to `u` (117).
+  final ascii85 = String.fromCharCodes(List.generate(85, (i) => 33 + i));
+  encoding("_base85EncodingAscii85", ascii85);
+  decoding("_base85DecodingAscii85", [ascii85]);
+  const z85 =
+      r"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#";
+  encoding("_base85EncodingZ85", z85);
+  decoding("_base85DecodingZ85", [z85]);
+  const rfc1924 =
+      r"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~";
+  encoding("_base85EncodingRfc1924", rfc1924);
+  decoding("_base85DecodingRfc1924", [rfc1924]);
 }

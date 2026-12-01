@@ -11,6 +11,13 @@ libraries) or `benchmark/bigint.dart` (a non-alphabet conversion).
 
 ## 1. `benchmark/<codec>.dart`
 
+**A comparison is not mandatory.** Compare against another package when one
+exists (`base_codecs`, `base_x`, `dart:convert`, ...), or against `BigInt` for
+number conversions. When nothing comparable exists, a convertlib-only
+benchmark is fine: call `measureDiff()` with no others, and the table row has
+only the convertlib column. Never add a dependency just to have a peer; any
+new dev dependency needs the owner's approval first (AGENTS.md).
+
 - Header: the `// Copyright (c) <year>, Sudipto Chandra` lines.
 - Imports: `package:convertlib/convertlib.dart`, each compared package with a
   short prefix (`as bc`), and `'_base.dart'`.

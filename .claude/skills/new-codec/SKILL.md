@@ -137,8 +137,9 @@ Add representative calls to `example/convertlib_example.dart` and
 
 ## 10. Benchmark
 
-Follow the `add-benchmark` skill: a `benchmark/<name>.dart` against the step 1
-reference package, and its rows in `benchmark/benchmark.dart`.
+Follow the `add-benchmark` skill: a `benchmark/<name>.dart`, compared with
+the step 1 reference package when it has one (a comparison is optional), and
+its rows in `benchmark/benchmark.dart`.
 
 ## Finish
 
