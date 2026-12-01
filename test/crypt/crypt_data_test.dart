@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:test/test.dart';
 import 'package:convertlib/src/codecs/crypt/crypt_data.dart';
 
@@ -275,6 +277,75 @@ void main() {
         final b = CryptData('id', version: '1', salt: 's', hash: 'h');
         expect(a.hashCode, b.hashCode);
         expect(a.hashCode, a.hashCode);
+      });
+    });
+
+    // validate() used to check fields with these RegExps. The hand-written
+    // checks that replaced them must accept exactly the same strings.
+    group('validate matches the original RegExp rules', () {
+      final symbolRe = RegExp(r'^[a-z0-9-]{1,32}$');
+      final versionRe = RegExp(r'^(0|[1-9][0-9]*)$');
+      final valueRe = RegExp(r'^[a-zA-Z0-9/+.-]+$');
+      final paramValueRe = RegExp(r'^[a-zA-Z0-9/+.-]*$');
+
+      // Every range boundary and its neighbours, plus non-ASCII code units.
+      const pool = r'*+,-./09:@AZ[`az{ $=_~' 'éĀĭš';
+      final rnd = Random(42);
+      // Only characters some rule accepts, so most samples pass a rule.
+      const validPool = '+-./09AZaz';
+      String randomString(String from) {
+        final n = rnd.nextInt(36);
+        return String.fromCharCodes(
+            List.generate(n, (_) => from.codeUnitAt(rnd.nextInt(from.length))));
+      }
+
+      bool accepts(CryptData d) {
+        try {
+          d.validate();
+          return true;
+        } on ArgumentError {
+          return false;
+        }
+      }
+
+      final samples = [
+        '', '0', '00', '01', '10', '9', 'v', '-', 'a' * 32, 'a' * 33, //
+        for (int i = 0; i < 2000; i++) randomString(pool),
+        for (int i = 0; i < 2000; i++) randomString(validPool),
+      ];
+
+      test('id', () {
+        for (final s in samples) {
+          expect(accepts(CryptData(s)), symbolRe.hasMatch(s), reason: s);
+        }
+      });
+      test('version', () {
+        for (final s in samples) {
+          expect(accepts(CryptData('x', version: s)), versionRe.hasMatch(s),
+              reason: s);
+        }
+      });
+      test('param key', () {
+        for (final s in samples) {
+          expect(accepts(CryptData('x', params: {s: '1'})),
+              symbolRe.hasMatch(s) && s != 'v',
+              reason: s);
+        }
+      });
+      test('param value', () {
+        for (final s in samples) {
+          expect(accepts(CryptData('x', params: {'k': s})),
+              paramValueRe.hasMatch(s),
+              reason: s);
+        }
+      });
+      test('salt and hash', () {
+        for (final s in samples) {
+          expect(accepts(CryptData('x', salt: s)), valueRe.hasMatch(s),
+              reason: s);
+          expect(accepts(CryptData('x', hash: s)), valueRe.hasMatch(s),
+              reason: s);
+        }
       });
     });
   });

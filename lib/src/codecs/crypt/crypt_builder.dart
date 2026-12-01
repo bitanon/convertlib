@@ -87,7 +87,7 @@ class CryptDataBuilder {
       version: _version,
       salt: _salt,
       hash: _hash,
-      params: _params.isEmpty ? null : _params,
+      params: _params.isEmpty ? null : Map.unmodifiable(_params),
     );
     data.validate();
     return data;
