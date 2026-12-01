@@ -51,6 +51,13 @@ Base-58). Re-measure before relying on a number, but start from these.
   alone (Z85 1 MB: 3.08 to 3.59 Gbps). `x * 256` vs `x << 8` made no
   difference: the VM already shifts for that. Use `x & (2^k - 1)` for the
   remainder.
+- **Build ASCII strings from a `Uint8List`.** `String.fromCharCodes(u8, 0, n)`
+  is a copy; from a `Uint16List` it goes one code unit at a time however it is
+  passed (exact length, view, `sublist`): 80K ASCII units took 2.2 µs vs
+  360-430 µs (2.2 ns/unit even when not ASCII). Output that is always ASCII
+  belongs in a `Uint8List`. One preallocated typed list plus one
+  `fromCharCodes` also beat `StringBuffer.writeCharCode` per character:
+  Punycode encoding went from 310 to 780 Mbps, decoding 275 to 590 Mbps.
 - **Typed data stores truncate.** `uint32list[j] = x` keeps the low 32 bits,
   so it replaces `& 0xFFFFFFFF`, and a `for` loop copy beats `setRange` for
   short runs (calls are costly).

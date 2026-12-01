@@ -356,6 +356,13 @@ void main() {
         expect(toPunycode('例え。テスト', domain: true), 'xn--r8jz45g.xn--zckzah');
         expect(toPunycode('münchen．de｡', domain: true), 'xn--mnchen-3ya.de.');
       });
+      // RFC 3492 (B): 9 characters, 24 in Punycode, so the output grows when
+      // the ASCII label after it is copied.
+      test('domain: a label that encodes longer than it is', () {
+        final b = String.fromCharCodes(_rfc3492['ihqwcrb4cv8a8dqg056pqjye']!);
+        expect(toPunycode('$b.${'a' * 50}', domain: true),
+            'xn--ihqwcrb4cv8a8dqg056pqjye.${'a' * 50}');
+      });
       test('domain: ASCII labels and empty labels are kept as they are', () {
         expect(toPunycode('', domain: true), '');
         expect(toPunycode('.', domain: true), '.');
@@ -400,6 +407,16 @@ void main() {
       test('without a delimiter, everything is deltas', () {
         expect(fromPunycode(''), '');
         expect(fromPunycode('a'), '\u0080');
+      });
+      // Python 3.10: ('\U0001F600' * 40).encode('punycode'). The 40
+      // surrogate pairs are longer than their 43 characters, so the output
+      // grows when the ASCII label after them is copied.
+      test('domain: a label that decodes longer than it is', () {
+        final e = 'e28h${'a' * 39}', s = '\u{1F600}' * 40;
+        expect(toPunycode(s), e);
+        expect(fromPunycode(e), s);
+        expect(fromPunycode('xn--$e.${'a' * 100}', domain: true),
+            '$s.${'a' * 100}');
       });
     });
 

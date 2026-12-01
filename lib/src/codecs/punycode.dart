@@ -44,9 +44,6 @@ const int _maxInt = 0xFFFFFFFF;
 /// The largest Unicode code point.
 const int _maxCodePoint = 0x10FFFF;
 
-/// The ACE prefix of internationalized domain name labels, RFC 3490.
-const String _acePrefix = 'xn--';
-
 /// The bias adaptation function, RFC 3492 section 6.1.
 int _adapt(int delta, int numPoints, bool first) {
   int k = 0;
@@ -60,62 +57,112 @@ int _adapt(int delta, int numPoints, bool first) {
   return k + (36 * delta) ~/ (delta + 38);
 }
 
-/// The threshold of the digit at position [k], clamped to tmin..tmax.
-@pragma('vm:prefer-inline')
-int _threshold(int k, int bias) =>
-    k <= bias ? 1 : (k >= bias + 26 ? 26 : k - bias);
+/// The most digits of one delta: every digit after the first divides it by
+/// at least 36 - tmax = 10, and a delta is below 2^32 < 10^10.
+const int _maxDigits = 11;
 
-/// Whether [c] separates domain name labels: the full stop and the three
-/// dots that RFC 3490 section 3.1 treats as one.
-@pragma('vm:prefer-inline')
-bool _isDot(int c) => c == 0x2e || c == 0x3002 || c == 0xff0e || c == 0xff61;
+/// The state of one encoding: the output, and a scratch list for the code
+/// points of the label being encoded.
+///
+/// The output is ASCII, so it is a [Uint8List]: the VM makes a string from
+/// one with a copy, but from a [Uint16List] one code unit at a time, many
+/// times slower.
+class _Encoding {
+  /// The output characters; the first [pos] of them are written.
+  Uint8List out;
+
+  /// The number of characters written to [out].
+  int pos = 0;
+
+  /// The code points of the current label.
+  Int32List cps;
+
+  _Encoding(int size, int label)
+      : out = Uint8List(size),
+        cps = Int32List(label);
+}
+
+/// The state of one decoding: the output as UTF-16, and a scratch list for
+/// the code points of the label being decoded.
+class _Decoding {
+  /// The output code units; the first [pos] of them are written.
+  Uint16List out;
+
+  /// The number of code units written to [out].
+  int pos = 0;
+
+  /// The code points of the current label.
+  Int32List cps;
+
+  _Decoding(int size, int label)
+      : out = Uint16List(size),
+        cps = Int32List(label);
+}
+
+/// Returns a copy of the first [pos] characters of [out], with room for [n]
+/// more after them.
+Uint8List _grow8(Uint8List out, int pos, int n) =>
+    Uint8List(2 * out.length + n)..setRange(0, pos, out);
+
+/// Returns a copy of the first [pos] code units of [out], with room for [n]
+/// more after them.
+Uint16List _grow16(Uint16List out, int pos, int n) =>
+    Uint16List(2 * out.length + n)..setRange(0, pos, out);
 
 /// Writes the Punycode of the code points of [input] from [start] to [end]
-/// to [out], RFC 3492 section 6.3.
+/// to [s], RFC 3492 section 6.3. The caller reserves room in [s] for the
+/// basic code points and the delimiter: `end - start + 1` characters.
 ///
 /// Throws a [FormatException] if the input has an unpaired surrogate, or a
 /// delta would exceed [_maxInt].
-void _encode(String input, int start, int end, StringBuffer out) {
-  final cps = Int32List(end - start);
-  int i, c, d, j, m, q, k, t, count = 0, b = 0;
-  int n = 128, delta = 0, bias = 72, h;
+void _encode(String input, int start, int end, _Encoding s) {
+  int i, c, d, j, q, r, k, t, count = 0, b = 0;
+  int n = 128, m = _maxCodePoint, delta = 0, bias = 72, h;
+  Int32List cps = s.cps;
+  Uint8List out = s.out;
+  int pos = s.pos;
+  if (cps.length < end - start) {
+    cps = s.cps = Int32List(end - start);
+  }
 
-  // Collect the code points; write the basic ones.
+  // Collect the code points, write the basic ones, and find the smallest
+  // non-basic one.
   for (i = start; i < end; i++) {
     c = input.codeUnitAt(i);
+    if (c < 0x80) {
+      out[pos++] = c;
+      cps[count++] = c;
+      b++;
+      continue;
+    }
     if (c >= 0xD800 && c <= 0xDFFF) {
       if (c <= 0xDBFF && i + 1 < end) {
         d = input.codeUnitAt(i + 1);
         if (d >= 0xDC00 && d <= 0xDFFF) {
-          cps[count++] = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00);
+          c = 0x10000 + ((c - 0xD800) << 10) + (d - 0xDC00);
           i++;
-          continue;
         }
       }
-      throw FormatException('Unpaired surrogate $c at $i');
+      if (c < 0x10000) {
+        throw FormatException('Unpaired surrogate $c at $i');
+      }
     }
     cps[count++] = c;
-    if (c < 0x80) {
-      out.writeCharCode(c);
-      b++;
-    }
+    if (c < m) m = c;
   }
   if (b > 0) {
-    out.writeCharCode(0x2d); // '-'
+    out[pos++] = 0x2d; // '-'
   }
 
-  // Insert the non-basic code points in increasing order.
+  // Insert the non-basic code points in increasing order. Each pass also
+  // finds m, the smallest code point above n, for the next one.
   for (h = b; h < count;) {
-    m = _maxCodePoint;
-    for (j = 0; j < count; j++) {
-      c = cps[j];
-      if (c >= n && c < m) m = c;
-    }
     if (m - n > (_maxInt - delta) ~/ (h + 1)) {
       throw FormatException('Overflow: delta above $_maxInt');
     }
     delta += (m - n) * (h + 1);
     n = m;
+    m = _maxCodePoint;
     for (j = 0; j < count; j++) {
       c = cps[j];
       if (c < n) {
@@ -123,36 +170,51 @@ void _encode(String input, int start, int end, StringBuffer out) {
           throw FormatException('Overflow: delta above $_maxInt');
         }
       } else if (c == n) {
-        // Write delta as a generalized variable-length integer.
+        if (pos + _maxDigits > out.length) {
+          out = _grow8(out, pos, _maxDigits);
+        }
+        // Write delta as a generalized variable-length integer. The digit
+        // t + (q - t) % (36 - t) is q - r * (36 - t).
         q = delta;
         for (k = 36;; k += 36) {
-          t = _threshold(k, bias);
+          t = k <= bias ? 1 : (k >= bias + 26 ? 26 : k - bias);
           if (q < t) break;
-          out.writeCharCode(_punycodeEncoding[t + (q - t) % (36 - t)]);
-          q = (q - t) ~/ (36 - t);
+          d = 36 - t;
+          r = (q - t) ~/ d;
+          out[pos++] = _punycodeEncoding[q - r * d];
+          q = r;
         }
-        out.writeCharCode(_punycodeEncoding[q]);
+        out[pos++] = _punycodeEncoding[q];
         bias = _adapt(delta, h + 1, h == b);
         delta = 0;
         h++;
+      } else if (c < m) {
+        m = c;
       }
     }
     delta++;
     n++;
   }
+  s.out = out;
+  s.pos = pos;
 }
 
-/// Decodes the Punycode of [input] from [start] to [end] into code points,
-/// RFC 3492 section 6.2.
+/// Decodes the Punycode of [input] from [start] to [end], and writes it to
+/// [s] as UTF-16, RFC 3492 section 6.2. Returns the number of non-basic code
+/// points.
 ///
 /// Throws a [FormatException] if a character before the last delimiter is
 /// not ASCII, a character after it is not a digit, the input ends inside a
 /// delta, an integer would exceed [_maxInt], or a decoded value is a
 /// surrogate or above U+10FFFF.
-List<int> _decode(String input, int start, int end) {
-  final out = <int>[];
-  int p, c, b, k, t, w, digit, oldi, size;
+int _decode(String input, int start, int end, _Decoding s) {
+  int p, c, b, j, k, t, w, digit, oldi, size, len, basic;
   int n = 128, i = 0, bias = 72;
+  // Every code point takes at least one character of the input.
+  Int32List cps = s.cps;
+  if (cps.length < end - start) {
+    cps = s.cps = Int32List(end - start);
+  }
 
   // Copy the code points before the last delimiter, if there is one.
   for (b = end - 1; b >= start; b--) {
@@ -164,8 +226,9 @@ List<int> _decode(String input, int start, int end) {
     if (c >= 0x80) {
       throw FormatException('Invalid character $c at $p');
     }
-    out.add(c);
+    cps[p - start] = c;
   }
+  len = basic = b - start;
 
   // The delimiter is consumed only after at least one basic code point.
   for (p = b > start ? b + 1 : start; p < end;) {
@@ -185,7 +248,7 @@ List<int> _decode(String input, int start, int end) {
       }
       p++;
       i += digit * w;
-      t = _threshold(k, bias);
+      t = k <= bias ? 1 : (k >= bias + 26 ? 26 : k - bias);
       if (digit < t) break;
       // RFC 3492 also fails here when w would exceed maxint, which can not
       // happen with these parameters: bias is at most 204, and for every
@@ -193,78 +256,129 @@ List<int> _decode(String input, int start, int end) {
       // is still exact on the web, and a next digit above 0 fails above.)
       w *= 36 - t;
     }
-    size = out.length + 1;
+    size = len + 1;
     bias = _adapt(i - oldi, size, oldi == 0);
     // n never decreases, so a value above U+10FFFF can not recover.
-    if (i ~/ size > _maxCodePoint - n) {
+    t = i ~/ size;
+    if (t > _maxCodePoint - n) {
       throw FormatException('Invalid code point at $p: above U+10FFFF');
     }
-    n += i ~/ size;
-    i %= size;
+    n += t;
+    i -= t * size;
     if (n >= 0xD800 && n <= 0xDFFF) {
       throw FormatException('Invalid code point $n at $p: a surrogate');
     }
-    out.insert(i++, n);
+    for (j = len; j > i; j--) {
+      cps[j] = cps[j - 1];
+    }
+    cps[i++] = n;
+    len++;
   }
-  return out;
-}
 
-/// Writes each label of the domain name [input] to [out]: as it is if it is
-/// ASCII, and otherwise as the ACE prefix `xn--` and its Punycode.
-void _encodeDomain(String input, StringBuffer out) {
-  final int n = input.length;
-  int i, c, start = 0;
-  bool ascii = true;
-  for (i = 0; i <= n; i++) {
-    c = i < n ? input.codeUnitAt(i) : 0x2e;
-    if (_isDot(c)) {
-      if (start > 0) out.writeCharCode(0x2e);
-      if (ascii) {
-        out.write(input.substring(start, i));
-      } else {
-        out.write(_acePrefix);
-        _encode(input, start, i, out);
-      }
-      start = i + 1;
-      ascii = true;
-    } else if (c >= 0x80) {
-      ascii = false;
+  // Write the code points as UTF-16.
+  Uint16List out = s.out;
+  int pos = s.pos;
+  if (pos + 2 * len > out.length) {
+    out = _grow16(out, pos, 2 * len);
+  }
+  for (j = 0; j < len; j++) {
+    c = cps[j];
+    if (c < 0x10000) {
+      out[pos++] = c;
+    } else {
+      c -= 0x10000;
+      out[pos++] = 0xD800 + (c >>> 10);
+      out[pos++] = 0xDC00 + (c & 0x3FF);
     }
   }
+  s.out = out;
+  s.pos = pos;
+  return len - basic;
 }
 
-/// Writes each label of the domain name [input] to [out]: decoded if it
+/// Writes each label of the domain name [input] to [s]: as it is if it is
+/// ASCII, and otherwise as the ACE prefix `xn--` and its Punycode.
+void _encodeDomain(String input, _Encoding s) {
+  final int n = input.length;
+  int i, j, c, pos, start = 0;
+  bool ascii = true;
+  Uint8List out;
+  for (i = 0; i <= n; i++) {
+    if (i < n) {
+      c = input.codeUnitAt(i);
+      if (c != 0x2e) {
+        if (c < 0x80) continue;
+        // The three dots that RFC 3490 section 3.1 treats as a full stop.
+        if (c != 0x3002 && c != 0xff0e && c != 0xff61) {
+          ascii = false;
+          continue;
+        }
+      }
+    }
+    // Room for a dot, the ACE prefix, and the label from start to i with
+    // the delimiter, as _encode expects.
+    out = s.out;
+    pos = s.pos;
+    if (pos + i - start + 6 > out.length) {
+      out = s.out = _grow8(out, pos, i - start + 6);
+    }
+    if (start > 0) out[pos++] = 0x2e;
+    if (ascii) {
+      for (j = start; j < i; j++) {
+        out[pos++] = input.codeUnitAt(j);
+      }
+      s.pos = pos;
+    } else {
+      out[pos++] = 0x78; // x
+      out[pos++] = 0x6e; // n
+      out[pos++] = 0x2d; // -
+      out[pos++] = 0x2d; // -
+      s.pos = pos;
+      _encode(input, start, i, s);
+    }
+    start = i + 1;
+    ascii = true;
+  }
+}
+
+/// Writes each label of the domain name [input] to [s]: decoded if it
 /// starts with the ACE prefix `xn--` (in any case), and as it is otherwise.
 ///
 /// Throws a [FormatException] if [input] is not ASCII, a label with the ACE
 /// prefix is not valid Punycode, or it decodes to ASCII only: such a label
 /// would be encoded without the prefix, RFC 3490 section 4.
-void _decodeDomain(String input, StringBuffer out) {
+void _decodeDomain(String input, _Decoding s) {
   final int n = input.length;
-  int i, j, c, start = 0;
-  List<int> label;
+  int i, j, c, pos, start = 0;
+  Uint16List out;
   for (i = 0; i <= n; i++) {
-    c = i < n ? input.codeUnitAt(i) : 0x2e;
-    if (c >= 0x80) {
-      throw FormatException('Invalid character $c at $i');
+    if (i < n) {
+      c = input.codeUnitAt(i);
+      if (c >= 0x80) {
+        throw FormatException('Invalid character $c at $i');
+      }
+      if (c != 0x2e) continue;
     }
-    if (c != 0x2e) continue;
-    if (start > 0) out.writeCharCode(0x2e);
+    out = s.out;
+    pos = s.pos;
+    if (pos + i - start + 1 > out.length) {
+      out = s.out = _grow16(out, pos, i - start + 1);
+    }
+    if (start > 0) out[pos++] = 0x2e;
     if (i - start >= 4 &&
         (input.codeUnitAt(start) | 0x20) == 0x78 && // x
         (input.codeUnitAt(start + 1) | 0x20) == 0x6e && // n
         input.codeUnitAt(start + 2) == 0x2d &&
         input.codeUnitAt(start + 3) == 0x2d) {
-      label = _decode(input, start + 4, i);
-      for (j = 0; j < label.length; j++) {
-        if (label[j] >= 0x80) break;
-      }
-      if (j == label.length) {
+      s.pos = pos;
+      if (_decode(input, start + 4, i, s) == 0) {
         throw FormatException('Invalid label at $start: decodes to ASCII');
       }
-      out.write(String.fromCharCodes(label));
     } else {
-      out.write(input.substring(start, i));
+      for (j = start; j < i; j++) {
+        out[pos++] = input.codeUnitAt(j);
+      }
+      s.pos = pos;
     }
     start = i + 1;
   }
@@ -284,13 +398,13 @@ class _PunycodeEncoder extends Converter<String, String> {
   ///   long that a delta would exceed 32 bits.
   @override
   String convert(String input) {
-    final out = StringBuffer();
+    final s = _Encoding(input.length + 16, domain ? 64 : 0);
     if (domain) {
-      _encodeDomain(input, out);
+      _encodeDomain(input, s);
     } else {
-      _encode(input, 0, input.length, out);
+      _encode(input, 0, input.length, s);
     }
-    return out.toString();
+    return String.fromCharCodes(s.out, 0, s.pos);
   }
 }
 
@@ -306,12 +420,13 @@ class _PunycodeDecoder extends Converter<String, String> {
   ///   surrogate or a value above U+10FFFF.
   @override
   String convert(String input) {
+    final s = _Decoding(input.length + 16, domain ? 64 : 0);
     if (domain) {
-      final out = StringBuffer();
-      _decodeDomain(input, out);
-      return out.toString();
+      _decodeDomain(input, s);
+    } else {
+      _decode(input, 0, input.length, s);
     }
-    return String.fromCharCodes(_decode(input, 0, input.length));
+    return String.fromCharCodes(s.out, 0, s.pos);
   }
 }
 
