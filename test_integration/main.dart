@@ -36,6 +36,12 @@ void main() {
       "base85 (ipv6) => ${toBase85(List.filled(16, 1), codec: Base85Codec.ipv6)}");
   print("fromBase85 => ${fromBase85('<~${toBase85(inp)}~>')}");
   print("tryFromBase85('v') => ${tryFromBase85('v')}");
+  print("bech32 => ${toBech32('hi', inp)}");
+  print("bech32m => ${toBech32('hi', inp, m: true)}");
+  print("fromBech32 => ${fromBech32(toBech32('hi', inp)).bytes}");
+  print("tryFromBech32('a1') => ${tryFromBech32('a1')}");
+  print("segwit => ${toSegwitAddress('bc', 1, List.filled(32, 1))}");
+  print("fromSegwitAddress => ${fromSegwitAddress('BC1SW50QGDZ25J').program}");
   print('');
 
   print("base36 => ${toBase36(inp)}");

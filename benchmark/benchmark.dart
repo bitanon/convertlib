@@ -14,6 +14,7 @@ import 'base62.dart' as base62;
 import 'base64.dart' as base64;
 import 'base85.dart' as base85;
 import 'base8.dart' as base8;
+import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'utf8.dart' as utf8;
@@ -77,6 +78,9 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
       base85.ConvertlibZ85Encode(size),
       base85.BaseCodecsZ85Encode(size),
     ],
+    "Bech32": [
+      bech32.ConvertlibBech32Encode(size),
+    ],
     "UTF-8": [
       utf8.ConvertlibUtf8Encode(size),
       utf8.DartConvertUtf8Encode(size),
@@ -134,6 +138,9 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     "Z85": [
       base85.ConvertlibZ85Decode(size),
       base85.BaseCodecsZ85Decode(size),
+    ],
+    "Bech32": [
+      bech32.ConvertlibBech32Decode(size),
     ],
     "UTF-8": [
       utf8.ConvertlibUtf8Decode(size),

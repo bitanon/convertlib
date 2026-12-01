@@ -18,6 +18,11 @@
   leading zero byte is written as `0`.
 - Add the Base-45 codec (RFC 9285): `Base45Codec.standard`, and `toBase45`,
   `toBase45Bytes`, `fromBase45`, and `tryFromBase45`.
+- Add Bech32 (BIP-173) and Bech32m (BIP-350): `Bech32Codec` (`bech32`,
+  `bech32m`, and `lightning` without the 90-character limit) with
+  `Bech32Data`, `toBech32`, `fromBech32`, and `tryFromBech32`; and SegWit
+  addresses with `SegwitCodec`, `SegwitAddress`, `toSegwitAddress`,
+  `fromSegwitAddress`, and `tryFromSegwitAddress`.
 - Add the Base-85 codec: `Base85Codec` with Ascii85 (`standard`), Z85
   (`z85`), the git alphabet (`git`), and the RFC 1924 IPv6 form (`ipv6`), and
   `toBase85`, `toBase85Bytes`, `fromBase85`, and `tryFromBase85`.

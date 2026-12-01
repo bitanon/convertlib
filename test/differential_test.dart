@@ -206,6 +206,52 @@ void main() {
       }
     });
 
+    // BIP-173, "Checksum": no package implements Bech32, so the reference
+    // polymod itself, with its five conditional XORs.
+    test('bech32 and bech32m vs the BIP-173 reference', () {
+      const a = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
+      const g = [0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3];
+      String ref(String hrp, List<int> words, int constant) {
+        int chk = 1;
+        final values = [
+          ...hrp.codeUnits.map((c) => c >> 5),
+          0,
+          ...hrp.codeUnits.map((c) => c & 31),
+          ...words,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+        ];
+        for (final v in values) {
+          final b = chk >> 25;
+          chk = (chk & 0x1ffffff) << 5 ^ v;
+          for (int i = 0; i < 5; i++) {
+            if ((b >> i) & 1 == 1) chk ^= g[i];
+          }
+        }
+        chk ^= constant;
+        final sum = List.generate(6, (i) => (chk >> (5 * (5 - i))) & 31);
+        return '${hrp}1${[...words, ...sum].map((w) => a[w]).join()}';
+      }
+
+      for (int i = 0; i < rounds; ++i) {
+        final hrp = String.fromCharCodes(
+                List.generate(1 + rng.nextInt(10), (_) => 33 + rng.nextInt(94)))
+            .toLowerCase();
+        final words = List.generate(rng.nextInt(60), (_) => rng.nextInt(32));
+        final d = Bech32Data(hrp, words);
+        final want = ref(hrp, words, 1), wantM = ref(hrp, words, 0x2bc830a3);
+        expect(Bech32Codec.bech32.encoder.convert(d), want, reason: 'round=$i');
+        expect(Bech32Codec.bech32m.encoder.convert(d), wantM,
+            reason: 'round=$i');
+        expect(Bech32Codec.bech32.decoder.convert(want).words, words);
+        expect(Bech32Codec.bech32m.decoder.convert(wantM).words, words);
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);
@@ -373,6 +419,14 @@ void main() {
           String.fromCharCodes(List.generate(
               45, (v) => Base45Codec.standard.encoder.convert([v])[0])),
           r'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:');
+    });
+
+    // The data part of the words 0 to 31 is the alphabet. Expected string:
+    // BIP-173, "Bech32".
+    test('bech32', () {
+      final s = Bech32Codec.bech32.encoder
+          .convert(Bech32Data('a', List.generate(32, (i) => i)));
+      expect(s.substring(2, 34), 'qpzry9x8gf2tvdw0s3jn54khce6mua7l');
     });
 
     test('base58 bitcoin', () {

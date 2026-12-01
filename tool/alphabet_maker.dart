@@ -164,4 +164,11 @@ void main() {
   // const base45 = r"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
   // encoding("_base45Encoding", base45);
   // decoding("_base45Decoding", [base45]);
+
+  // BIP-173: Bech32 and Bech32m. Decoding accepts both cases; the codec
+  // rejects mixed case itself.
+  // const bech32Lower = "qpzry9x8gf2tvdw0s3jn54khce6mua7l";
+  // const bech32Upper = "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L";
+  // encoding("_bech32Encoding", bech32Lower);
+  // decoding("_bech32Decoding", [bech32Lower, bech32Upper]);
 }
