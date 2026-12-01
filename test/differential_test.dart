@@ -480,6 +480,14 @@ void main() {
           'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
           'abcdefghijklmnopqrstuvwxyz0123456789+,');
     });
+    test('base64 mime and pem', () {
+      for (final c in [Base64Codec.mime, Base64Codec.pem]) {
+        expect(
+            alpha64(c),
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+            'abcdefghijklmnopqrstuvwxyz0123456789+/');
+      }
+    });
 
     // A single byte below 58 encodes to the one digit of that value.
     // Expected strings: draft-msporny-base58-03 for Bitcoin, Wikipedia

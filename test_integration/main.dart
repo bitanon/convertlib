@@ -86,6 +86,11 @@ void main() {
   print('');
 
   print("base64 (bytes) => ${toBase64Bytes(inp)}");
+  print("base64 (mime) => ${toBase64(inp, codec: Base64Codec.mime)}");
+  print("base64 (wrapped) => "
+      "${toBase64(inp, codec: Base64Codec.wrapped(4, lineSeparator: ' '))}");
+  print("fromBase64 (pem) => "
+      "${fromBase64(toBase64(inp, codec: Base64Codec.pem), codec: Base64Codec.pem)}");
   print("tryFromHex('zz') => ${tryFromHex('zz')}");
   print("tryFromBase64(valid) => ${tryFromBase64(toBase64(inp))}");
   print("constantTimeEquals => ${constantTimeEquals(inp, List.of(inp))}");

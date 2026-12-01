@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/alphabet.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 // ========================================================
@@ -79,6 +80,16 @@ const _base64DecodingImap = <int>[
   __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, //
   __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __,
   __, __, __, __, __, 62, 63, __, __, __, 52, 53, 54, 55, 56, 57, 58, 59, 60,
+  61, __, __, __, __, __, __, __, 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10,
+  11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, __, __, __, __,
+  __, __, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
+  43, 44, 45, 46, 47, 48, 49, 50, 51, __, __, __, __, __, __, __, __, __, __,
+];
+
+const _base64DecodingMime = <int>[
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, //
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __,
+  __, __, __, __, __, 62, __, __, __, 63, 52, 53, 54, 55, 56, 57, 58, 59, 60,
   61, __, __, __, __, __, __, __, 00, 01, 02, 03, 04, 05, 06, 07, 08, 09, 10,
   11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, __, __, __, __,
   __, __, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42,
@@ -259,6 +270,151 @@ class Base64Decoder extends AlphabetDecoder {
 }
 
 // ========================================================
+// Line-wrapped Base-64 (MIME, PEM)
+// ========================================================
+
+/// Writes padded Base-64 in lines of [lineLength] characters, separated by
+/// [separator], with no separator after the last line.
+class _WrappedEncoder extends Base64Encoder {
+  /// The number of characters in a line, a positive multiple of 4.
+  final int lineLength;
+
+  /// The character codes written between two lines.
+  final List<int> separator;
+
+  const _WrappedEncoder(this.lineLength, this.separator)
+      : super(alphabet: _base64EncodingRfc4648, padding: _padding);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      _WrappedSink(this, sink);
+
+  @override
+  Uint8List convert(List<int> input) {
+    final table = alphabet;
+    final sep = separator;
+    final int n = input.length, full = n ~/ 3, rem = n - full * 3;
+    final int line = lineLength >>> 2, sl = sep.length;
+    final int chars = (full + (rem == 0 ? 0 : 1)) << 2;
+    if (chars == 0) {
+      return Uint8List(0);
+    }
+    final int lines = (chars + lineLength - 1) ~/ lineLength;
+    final out = Uint8List(chars + (lines - 1) * sl);
+
+    // c counts the groups of 4 characters left in the current line.
+    int i = 0, j = 0, k, g, c = line, b0, b1, b2;
+    for (g = 0; g < full; ++g) {
+      if (c == 0) {
+        for (k = 0; k < sl; k++) {
+          out[j++] = sep[k];
+        }
+        c = line;
+      }
+      c--;
+      b0 = input[i++] & 0xFF;
+      b1 = input[i++] & 0xFF;
+      b2 = input[i++] & 0xFF;
+      out[j++] = table[b0 >>> 2];
+      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
+      out[j++] = table[((b1 & 0xF) << 2) | (b2 >>> 6)];
+      out[j++] = table[b2 & 0x3F];
+    }
+
+    if (rem > 0) {
+      if (c == 0) {
+        for (k = 0; k < sl; k++) {
+          out[j++] = sep[k];
+        }
+      }
+      b0 = input[i] & 0xFF;
+      b1 = rem == 2 ? input[i + 1] & 0xFF : 0;
+      out[j++] = table[b0 >>> 2];
+      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
+      out[j++] = rem == 2 ? table[(b1 & 0xF) << 2] : _padding;
+      out[j] = _padding;
+    }
+
+    return out;
+  }
+}
+
+/// The sink of a chunked line-wrapped encoding. It converts whole lines, and
+/// writes the separator between the outputs of two conversions.
+class _WrappedSink extends ChunkedSink {
+  final List<int> _separator;
+  bool _started = false;
+
+  _WrappedSink(_WrappedEncoder super.converter, super.sink)
+      : _separator = converter.separator,
+        super(block: (converter.lineLength >>> 2) * 3);
+
+  @override
+  @pragma('vm:prefer-inline')
+  void emit(List<int> output) {
+    if (output.isEmpty) return;
+    if (_started && _separator.isNotEmpty) {
+      sink.add(Uint8List.fromList(_separator));
+    }
+    _started = true;
+    sink.add(output);
+  }
+}
+
+/// Returns [encoded] without the characters that are neither in the RFC 4648
+/// alphabet nor padding, which MIME decoding ignores. Returns [encoded]
+/// itself if it has none.
+List<int> _stripMime(List<int> encoded) {
+  const table = _base64DecodingMime;
+  final int n = encoded.length, tlen = table.length;
+  int i, x, m = 0;
+  for (i = 0; i < n; i++) {
+    x = encoded[i];
+    if (x == _padding || (x >= 0 && x < tlen && table[x] >= 0)) m++;
+  }
+  if (m == n) {
+    return encoded;
+  }
+  final out = Uint8List(m);
+  for (i = m = 0; i < n; i++) {
+    x = encoded[i];
+    if (x == _padding || (x >= 0 && x < tlen && table[x] >= 0)) {
+      out[m++] = x;
+    }
+  }
+  return out;
+}
+
+/// Decodes Base-64 with the RFC 4648 alphabet, ignoring every other
+/// character, as MIME does.
+class _MimeDecoder extends Base64Decoder {
+  const _MimeDecoder()
+      : super(alphabet: _base64DecodingMime, padding: _padding);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      _MimeSink(this, sink);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Uint8List convert(List<int> encoded) => super.convert(_stripMime(encoded));
+}
+
+/// The sink of a chunked MIME decoding, which drops the ignored characters
+/// from each chunk before it splits the input into groups.
+class _MimeSink extends ChunkedSink {
+  _MimeSink(_MimeDecoder super.converter, super.sink)
+      : super(block: 4, padding: _padding);
+
+  @override
+  @pragma('vm:prefer-inline')
+  void add(Iterable<int> chunk) =>
+      super.add(_stripMime(chunk is List<int> ? chunk : List<int>.of(chunk)));
+}
+
+// ========================================================
 // Base-64 Codec
 // ========================================================
 
@@ -266,7 +422,8 @@ class Base64Decoder extends AlphabetDecoder {
 ///
 /// Several alphabets are available as `static const` instances: [standard] and
 /// [standardNoPadding] (RFC 4648), [urlSafe] and [urlSafeNoPadding],
-/// [bcrypt], and [imap] (RFC 3501).
+/// [bcrypt], [imap] (RFC 3501), and the line-wrapped [mime] (RFC 2045) and
+/// [pem] (RFC 7468). [Base64Codec.wrapped] makes other line-wrapped codecs.
 class Base64Codec extends IterableCodec {
   @override
   final Base64Encoder encoder;
@@ -278,6 +435,49 @@ class Base64Codec extends IterableCodec {
     required this.encoder,
     required this.decoder,
   });
+
+  /// Creates a codec that encodes padded Base-64 with the alphabet described
+  /// in [RFC-4648][rfc4648] in lines of [lineLength] characters, separated by
+  /// [lineSeparator], and decodes it ignoring every character outside the
+  /// alphabet, as [mime] does:
+  /// ```
+  /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+  /// ```
+  ///
+  /// No separator is written after the last line.
+  ///
+  /// Parameters:
+  /// - [lineLength] is the number of characters in a line, a positive
+  ///   multiple of 4.
+  /// - [lineSeparator] is written between two lines. It may only have ASCII
+  ///   characters outside the alphabet, other than `=`.
+  ///
+  /// Throws:
+  /// - [ArgumentError] if [lineLength] is not a positive multiple of 4, or
+  ///   [lineSeparator] has a character it may not have.
+  ///
+  /// [rfc4648]: https://www.ietf.org/rfc/rfc4648.html
+  factory Base64Codec.wrapped(
+    int lineLength, {
+    String lineSeparator = '\r\n',
+  }) {
+    const table = _base64DecodingMime;
+    if (lineLength < 4 || lineLength & 3 != 0) {
+      throw ArgumentError.value(
+          lineLength, 'lineLength', 'must be a positive multiple of 4');
+    }
+    final separator = lineSeparator.codeUnits;
+    for (final x in separator) {
+      if (x > 0x7F || x == _padding || (x < table.length && table[x] >= 0)) {
+        throw ArgumentError.value(lineSeparator, 'lineSeparator',
+            'must have only ASCII characters outside the alphabet and "="');
+      }
+    }
+    return Base64Codec._(
+      encoder: _WrappedEncoder(lineLength, List<int>.unmodifiable(separator)),
+      decoder: const _MimeDecoder(),
+    );
+  }
 
   /// Codec instance to encode and decode 8-bit integer sequence to 6-bit
   /// Base-64 character sequence using the alphabet described in
@@ -391,5 +591,48 @@ class Base64Codec extends IterableCodec {
     decoder: Base64Decoder(
       alphabet: _base64DecodingImap,
     ),
+  );
+
+  /// Codec instance to encode and decode 8-bit integer sequence to 6-bit
+  /// Base-64 character sequence for MIME, as described in [RFC-2045][rfc],
+  /// using the alphabet described in [RFC-4648][rfc4648]:
+  /// ```
+  /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+  /// ```
+  ///
+  /// It is padded with `=`, and written in lines of 76 characters separated
+  /// by CRLF (`\r\n`), with no CRLF after the last line, as Java's
+  /// `Base64.getMimeEncoder()` writes it.
+  ///
+  /// Decoding ignores every character outside the alphabet, such as line
+  /// breaks and spaces, as RFC 2045 requires. This includes `-` and `_`,
+  /// which [standard] decodes as the URL-safe alphabet.
+  ///
+  /// [rfc]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.8
+  /// [rfc4648]: https://www.ietf.org/rfc/rfc4648.html
+  static const Base64Codec mime = Base64Codec._(
+    encoder: _WrappedEncoder(76, [0x0d, 0x0a]),
+    decoder: _MimeDecoder(),
+  );
+
+  /// Codec instance to encode and decode 8-bit integer sequence to 6-bit
+  /// Base-64 character sequence for the body of a PEM block, as described in
+  /// [RFC-7468][rfc], using the alphabet described in [RFC-4648][rfc4648]:
+  /// ```
+  /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
+  /// ```
+  ///
+  /// It is padded with `=`, and written in lines of 64 characters separated
+  /// by LF (`\n`), with no LF after the last line.
+  ///
+  /// Decoding ignores every character outside the alphabet, as [mime] does.
+  /// This codec does not write or read the `-----BEGIN` and `-----END` lines,
+  /// so remove them before decoding: their letters are in the alphabet.
+  ///
+  /// [rfc]: https://datatracker.ietf.org/doc/html/rfc7468#section-2
+  /// [rfc4648]: https://www.ietf.org/rfc/rfc4648.html
+  static const Base64Codec pem = Base64Codec._(
+    encoder: _WrappedEncoder(64, [0x0a]),
+    decoder: _MimeDecoder(),
   );
 }

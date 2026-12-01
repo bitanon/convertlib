@@ -197,4 +197,10 @@ void main() {
   //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,";
   // encoding("_base64EncodingImap", imap);
   // decoding("_base64DecodingImap", [imap]);
+
+  // RFC 2045, section 6.8: MIME decoding ignores every character outside the
+  // RFC 4648 alphabet, so `-` and `_` of the URL-safe alphabet are not decoded.
+  // const mime =
+  //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  // decoding("_base64DecodingMime", [mime]);
 }

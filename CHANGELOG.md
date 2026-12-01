@@ -5,6 +5,12 @@
   Base-58, Base-62, and the IPv6 form of Base-85 still throw an
   `UnsupportedError`. Streamed hex and binary decoding reject a partial group
   at the end, and octal converts the whole stream when it closes.
+- Add the line-wrapped Base-64 codecs `Base64Codec.mime` (RFC 2045: lines of
+  76 characters separated by CRLF) and `Base64Codec.pem` (RFC 7468: lines of
+  64 characters separated by LF), and `Base64Codec.wrapped` for other line
+  lengths and separators. Their decoders skip every character outside the
+  alphabet, as RFC 2045 requires, including the `-` and `_` that
+  `Base64Codec.standard` decodes as URL-safe.
 
 # 3.7.0
 
