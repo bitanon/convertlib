@@ -20,6 +20,8 @@ import 'crypt.dart' as crypt;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
+import 'utf16.dart' as utf16;
+import 'utf32.dart' as utf32;
 import 'utf8.dart' as utf8;
 
 RandomAccessFile? raf;
@@ -102,6 +104,12 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
       utf8.ConvertlibUtf8Encode(size, ascii: true),
       utf8.DartConvertUtf8Encode(size, ascii: true),
     ],
+    "UTF-16": [
+      utf16.ConvertlibUtf16Encode(size),
+    ],
+    "UTF-32": [
+      utf32.ConvertlibUtf32Encode(size),
+    ],
   };
 }
 
@@ -172,6 +180,12 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     "UTF-8 (ASCII)": [
       utf8.ConvertlibUtf8Decode(size, ascii: true),
       utf8.DartConvertUtf8Decode(size, ascii: true),
+    ],
+    "UTF-16": [
+      utf16.ConvertlibUtf16Decode(size),
+    ],
+    "UTF-32": [
+      utf32.ConvertlibUtf32Decode(size),
     ],
   };
 }

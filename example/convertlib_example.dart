@@ -63,4 +63,12 @@ void main() {
   print("fromQuotedPrintable => "
       "${utf8.decode(fromQuotedPrintable('caf=C3=A9 =3D 1'))}");
   print('');
+
+  print("utf16 => ${toUtf16('héllo')}");
+  print("utf16 (BOM) => ${toUtf16('hi', codec: UTF16Codec.standard)}");
+  print("fromUtf16 (LE) => "
+      "${fromUtf16([0x68, 0, 0x69, 0], littleEndian: true)}");
+  print("utf32 => ${toUtf32('hi')}");
+  print("fromUtf32 => ${fromUtf32([0, 1, 0xF6, 0])}");
+  print('');
 }

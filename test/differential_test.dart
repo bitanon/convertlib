@@ -414,6 +414,25 @@ void main() {
       }
     });
 
+    test('utf16 and utf32 vs String.codeUnits and String.runes', () {
+      List<int> octets(Iterable<int> units, int size, bool le) => [
+            for (final u in units)
+              for (int k = 0; k < size; k++)
+                (u >> (8 * (le ? k : size - 1 - k))) & 0xFF
+          ];
+      for (int i = 0; i < rounds; ++i) {
+        final s = String.fromCharCodes(rndCodePoints(rng.nextInt(30)));
+        for (final le in [false, true]) {
+          final u16 = octets(s.codeUnits, 2, le);
+          final u32 = octets(s.runes, 4, le);
+          expect(toUtf16(s, littleEndian: le), u16, reason: 'round=$i $s');
+          expect(toUtf32(s, littleEndian: le), u32, reason: 'round=$i $s');
+          expect(fromUtf16(u16, littleEndian: le), s, reason: 'round=$i');
+          expect(fromUtf32(u32, littleEndian: le), s, reason: 'round=$i');
+        }
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);

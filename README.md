@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;/&nbsp;16&nbsp;/&nbsp;32&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -19,9 +19,9 @@
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
 Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
-percent (URL) encoding, quoted-printable, BigInt, UTF-8, and the PHC / Modular
-Crypt Format —
-with a rich set of alphabet variants, optional padding, and zero dependencies.
+percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, and
+the PHC / Modular Crypt Format — with a rich set of alphabet variants, optional
+padding, and zero dependencies.
 
 `convertlib` is the foundation layer of a three-package family:
 
@@ -43,7 +43,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, quoted-printable, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                    |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -119,10 +119,14 @@ Every snippet in this README is also a runnable program in the
 | Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` |   [RFC-2045][rfc2045], [RFC-2047][rfc2047]   |
 | BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
 | UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
+| UTF-16                | `UTF16Codec`  | `toUtf16`                   | `fromUtf16`, `tryFromUtf16`   |   [RFC-2781][rfc2781]    |
+| UTF-32                | `UTF32Codec`  | `toUtf32`                   | `fromUtf32`, `tryFromUtf32`   |   [Unicode §3.9][u39]    |
 | Modular Crypt Format  | `CryptFormat` | `toCrypt`                   | `fromCrypt`                   | [PHC string format][phc] |
 
 [rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
+[rfc2781]: https://datatracker.ietf.org/doc/html/rfc2781
+[u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
 [rfc9285]: https://www.rfc-editor.org/rfc/rfc9285
 [base58]: https://datatracker.ietf.org/doc/html/draft-msporny-base58-03
 [ascii85]: https://en.wikipedia.org/wiki/Ascii85
@@ -298,6 +302,24 @@ input instead of throwing:
   (default)
 - `UTF8Codec.lenient` — clips input values outside `0..255` to their low 8 bits
   and replaces each ill-formed sequence with `U+FFFD`, as `dart:convert` does
+
+**UTF-16 and UTF-32** (RFC 2781, Unicode §3.9) — pass `littleEndian: true`,
+`bom: true`, `allowMalformed: true`, or a `codec:`. `toUtf16('a😀')` is
+`00 61 D8 3D DE 00`, and `toUtf32('a😀')` is `00 00 00 61 00 01 F6 00`:
+
+- `UTF16Codec.bigEndian` / `UTF32Codec.bigEndian` — high byte first, no byte
+  order mark; a leading U+FEFF is decoded as it is (default)
+- `UTF16Codec.littleEndian` / `UTF32Codec.littleEndian` — low byte first, no
+  byte order mark
+- `UTF16Codec.standard` / `UTF32Codec.standard` — encodes a byte order mark,
+  then big-endian, as Java's `UTF-16` does. Decoding reads the byte order from
+  a mark at the start and removes it, and reads big-endian without one, as
+  RFC 2781 says.
+- `UTF16Codec(littleEndian: ..., bom: ..., allowMalformed: ...)` (and
+  `UTF32Codec(...)`) — any other combination, as a `const`. With
+  `allowMalformed`, each unpaired surrogate, code unit above U+10FFFF, or
+  incomplete last code unit decodes to `U+FFFD`, as Python's
+  `errors='replace'` does, instead of throwing.
 
 ### 🧰 Bytes, non-throwing decode, and constant-time compare
 

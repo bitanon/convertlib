@@ -17,6 +17,12 @@
   are folded at 76 characters), `binary` (a CRLF is escaped too), and
   `header` for the RFC 2047 "Q" encoding of header words. Decoding is
   lenient, as RFC 2045 suggests. #17
+- Add the UTF-16 and UTF-32 codecs (`UTF16Codec`, `toUtf16`, `fromUtf16`,
+  `tryFromUtf16`, and the same for UTF-32), with `bigEndian`, `littleEndian`,
+  and `standard`, which writes a byte order mark and reads the byte order from
+  one. A `const` constructor makes any other combination of byte order, byte
+  order mark, and `allowMalformed`, which decodes malformed input to `U+FFFD`
+  as Python's `errors='replace'` does.
 
 # 3.7.0
 

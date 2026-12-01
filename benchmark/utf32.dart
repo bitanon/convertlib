@@ -1,0 +1,54 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
+import 'package:convertlib/convertlib.dart';
+
+import '_base.dart';
+import 'utf8.dart' show makeText;
+
+// The same mixed text as the UTF-8 benchmark: a quarter of the code points
+// are above U+FFFF. No package on pub.dev is a
+// comparable peer, so convertlib runs alone.
+
+class ConvertlibUtf32Encode extends SyncBenchmark {
+  final String text;
+
+  ConvertlibUtf32Encode(int size)
+      : text = makeText(size),
+        super('convertlib', size);
+
+  @override
+  dynamic run() {
+    return toUtf32(text);
+  }
+}
+
+class ConvertlibUtf32Decode extends SyncBenchmark {
+  final String text;
+  List<int> encoded = const [];
+
+  ConvertlibUtf32Decode(int size)
+      : text = makeText(size),
+        super('convertlib', size);
+
+  @override
+  void setup() {
+    encoded = toUtf32(text);
+  }
+
+  @override
+  dynamic run() {
+    return fromUtf32(encoded);
+  }
+}
+
+void main() async {
+  print('---------- UTF-32 ----------');
+  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
+    print('---- encode: ${formatSize(size)} ----');
+    await ConvertlibUtf32Encode(size).measureDiff();
+    print('---- decode: ${formatSize(size)} ----');
+    await ConvertlibUtf32Decode(size).measureDiff();
+    print('');
+  }
+}

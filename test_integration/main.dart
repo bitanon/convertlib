@@ -95,6 +95,18 @@ void main() {
   print("tryFromQuotedPrintable('€') => "
       "${tryFromQuotedPrintable('€')}");
   print("tryFromPercent('%4') => ${tryFromPercent('%4')}");
+  print("utf16 => ${toUtf16('hé')}");
+  print("utf16 (LE, BOM) => ${toUtf16('hé', littleEndian: true, bom: true)}");
+  print("fromUtf16 (BOM) => "
+      "${fromUtf16([0xFF, 0xFE, 0x68, 0], codec: UTF16Codec.standard)}");
+  print("fromUtf16 (lenient) => "
+      "${fromUtf16([0xD8, 0], allowMalformed: true).codeUnits}");
+  print("tryFromUtf16([0]) => ${tryFromUtf16([0])}");
+  print("utf32 => ${toUtf32('hé')}");
+  print("fromUtf32 => ${fromUtf32([0, 0, 0, 0x68])}");
+  print("tryFromUtf32([0, 0x11, 0, 0]) => ${tryFromUtf32([0, 0x11, 0, 0])}");
+  print("UTF32Codec(littleEndian) => "
+      "${const UTF32Codec(littleEndian: true).encoder.convert([0x1F600])}");
   print('');
 
   print("base64 (bytes) => ${toBase64Bytes(inp)}");

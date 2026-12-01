@@ -111,7 +111,20 @@ final _codecs = <String, IterableCodec>{
   'QuotedPrintableCodec.header': QuotedPrintableCodec.header,
   'UTF8Codec.standard': UTF8Codec.standard,
   'UTF8Codec.lenient': UTF8Codec.lenient,
+  'UTF16Codec.standard': UTF16Codec.standard,
+  'UTF16Codec.bigEndian': UTF16Codec.bigEndian,
+  'UTF16Codec.littleEndian': UTF16Codec.littleEndian,
+  'UTF16Codec(littleEndian, bom, allowMalformed)':
+      UTF16Codec(littleEndian: true, bom: true, allowMalformed: true),
+  'UTF32Codec.standard': UTF32Codec.standard,
+  'UTF32Codec.littleEndian': UTF32Codec.littleEndian,
+  'UTF32Codec(littleEndian, bom, allowMalformed)':
+      UTF32Codec(littleEndian: true, bom: true, allowMalformed: true),
 };
+
+/// Whether the encoder of [codec] takes code points instead of bytes.
+bool _text(IterableCodec codec) =>
+    codec is UTF8Codec || codec is UTF16Codec || codec is UTF32Codec;
 
 /// Whether a streamed decoder rejects an input of [length] that `convert`
 /// accepts: hex and binary put a partial group first.
@@ -132,11 +145,10 @@ void main() {
     _codecs.forEach((name, codec) {
       test('$name encoder', () {
         for (int n = 0; n < 100; n++) {
-          final input =
-              codec is UTF8Codec ? randomCodePoints(n) : randomBytes(n);
+          final input = _text(codec) ? randomCodePoints(n) : randomBytes(n);
           final whole = outcome(() => codec.encoder.convert(input));
           for (final bytes in [false, true]) {
-            if (bytes && codec is UTF8Codec) continue;
+            if (bytes && _text(codec)) continue;
             expect(
               outcome(
                 () => streamed(codec.encoder, input, random, bytes: bytes),
@@ -151,8 +163,7 @@ void main() {
       test('$name decoder', () {
         for (int n = 0; n < 100; n++) {
           final m = codec == Base85Codec.z85 ? n & ~3 : n;
-          final input =
-              codec is UTF8Codec ? randomCodePoints(m) : randomBytes(m);
+          final input = _text(codec) ? randomCodePoints(m) : randomBytes(m);
           final encoded = codec.encoder.convert(input).toList();
           expect(
             streamed(codec.decoder, encoded, random),
@@ -166,10 +177,10 @@ void main() {
         for (int n = 0; n < 200; n++) {
           final m = n % 40;
           final input = randomBytes(codec == Base85Codec.z85 ? m & ~3 : m);
-          final encoded = codec is UTF8Codec
+          final encoded = _text(codec)
               ? input
               : corrupt(codec.encoder.convert(input).toList(), random);
-          final bad = codec is UTF8Codec ? corrupt(input, random) : encoded;
+          final bad = _text(codec) ? corrupt(input, random) : encoded;
           if (_rejectsPartial(codec, bad.length)) continue;
           expect(
             outcome(() => streamed(codec.decoder, bad, random)),
@@ -180,19 +191,66 @@ void main() {
       });
     });
 
-    test('UTF8Codec.standard encoder with surrogates', () {
+    test('UTF-8, UTF-16 and UTF-32 encoders with surrogates', () {
       final units = <int>[];
-      for (int n = 0; n < 200; n++) {
-        final s = String.fromCharCodes(randomCodePoints(n % 20));
-        units
-          ..clear()
-          ..addAll(s.codeUnits);
-        if (n.isOdd) units.addAll(corrupt(const [], random));
-        expect(
-          outcome(() => streamed(UTF8Codec.standard.encoder, units, random)),
-          outcome(() => UTF8Codec.standard.encoder.convert(units)),
-          reason: '$reason, input $units',
-        );
+      for (final encoder in <cvt.Converter<Iterable<int>, Iterable<int>>>[
+        UTF8Codec.standard.encoder,
+        UTF16Codec.standard.encoder,
+        UTF16Codec.littleEndian.encoder,
+        UTF32Codec.standard.encoder,
+      ]) {
+        for (int n = 0; n < 200; n++) {
+          final s = String.fromCharCodes(randomCodePoints(n % 20));
+          units
+            ..clear()
+            ..addAll(s.codeUnits);
+          if (n.isOdd) units.addAll(corrupt(const [], random));
+          expect(
+            outcome(() => streamed(encoder, units, random)),
+            outcome(() => encoder.convert(units)),
+            reason: '$reason, input $units',
+          );
+        }
+      }
+    });
+
+    test('UTF-16 and UTF-32 byte order marks split across chunks', () {
+      const marked = <IterableCodec>[
+        UTF16Codec.standard,
+        UTF16Codec(littleEndian: true, bom: true),
+        UTF32Codec.standard,
+        UTF32Codec(littleEndian: true, bom: true, allowMalformed: true),
+      ];
+      for (final codec in marked) {
+        final orders = codec is UTF16Codec
+            ? <IterableCodec>[UTF16Codec.bigEndian, UTF16Codec.littleEndian]
+            : <IterableCodec>[UTF32Codec.bigEndian, UTF32Codec.littleEndian];
+        for (final points in [
+          <int>[],
+          [0x61],
+          [0x61, 0x1F600, 0x62],
+          [0xFEFF, 0x61],
+        ]) {
+          for (final order in orders) {
+            // the text after a byte order mark, and without one
+            for (final input in [
+              order.encoder.convert([0xFEFF, ...points]),
+              order.encoder.convert(points),
+            ]) {
+              expect(
+                outcome(
+                    () => streamed(codec.decoder, input, random, maxChunk: 3)),
+                outcome(() => codec.decoder.convert(input)),
+                reason: '$reason, input $input',
+              );
+            }
+          }
+          expect(
+            streamed(codec.encoder, points, random, maxChunk: 2),
+            codec.encoder.convert(points),
+            reason: '$reason, points $points',
+          );
+        }
       }
     });
 
