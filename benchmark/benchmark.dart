@@ -17,6 +17,7 @@ import 'base8.dart' as base8;
 import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
+import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'utf8.dart' as utf8;
 
@@ -85,6 +86,10 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     "Punycode": [
       punycode.ConvertlibPunycodeEncode(size),
     ],
+    "Percent": [
+      percent.ConvertlibPercentEncode(size),
+      percent.DartCorePercentEncode(size),
+    ],
     "UTF-8": [
       utf8.ConvertlibUtf8Encode(size),
       utf8.DartConvertUtf8Encode(size),
@@ -148,6 +153,10 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     ],
     "Punycode": [
       punycode.ConvertlibPunycodeDecode(size),
+    ],
+    "Percent": [
+      percent.ConvertlibPercentDecode(size),
+      percent.DartCorePercentDecode(size),
     ],
     "UTF-8": [
       utf8.ConvertlibUtf8Decode(size),

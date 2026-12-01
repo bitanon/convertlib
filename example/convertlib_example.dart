@@ -1,3 +1,5 @@
+import 'dart:convert' show utf8;
+
 import 'package:convertlib/convertlib.dart';
 
 void main() {
@@ -47,5 +49,10 @@ void main() {
   print("punycode => ${toPunycode('bücher')}");
   print("punycode (domain) => ${toPunycode('münchen.de', domain: true)}");
   print("fromPunycode => ${fromPunycode('xn--mnchen-3ya.de', domain: true)}");
+  print('');
+
+  print("percent => ${toPercent(utf8.encode('a b/é'))}");
+  print("percent (form) => ${toPercent(utf8.encode('a b+c'), form: true)}");
+  print("fromPercent => ${utf8.decode(fromPercent('a%20b%2F%C3%A9'))}");
   print('');
 }

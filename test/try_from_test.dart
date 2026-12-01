@@ -55,6 +55,12 @@ void main() {
       expect(tryFromBigInt(value), equals(fromBigInt(value)));
       expect(tryFromBigInt(-BigInt.one), isNull); // negative is rejected
     });
+    test('tryFromPercent', () {
+      expect(tryFromPercent('a%20b'), equals(fromPercent('a%20b')));
+      expect(tryFromPercent('a+b', form: true), equals([0x61, 0x20, 0x62]));
+      expect(tryFromPercent('%4'), isNull); // truncated escape
+      expect(tryFromPercent('%zz'), isNull); // not hexadecimal
+    });
     test('tryFromPunycode', () {
       expect(tryFromPunycode('bcher-kva'), equals(fromPunycode('bcher-kva')));
       expect(tryFromPunycode('a-!'), isNull); // not a digit

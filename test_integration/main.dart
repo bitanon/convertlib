@@ -1,3 +1,5 @@
+import 'dart:convert' show utf8;
+
 import 'package:convertlib/convertlib.dart';
 
 void main() {
@@ -70,6 +72,16 @@ void main() {
   print("fromPunycode (domain) => "
       "${fromPunycode('xn--mnchen-3ya.de', codec: PunycodeCodec.domain)}");
   print("tryFromPunycode('a-!') => ${tryFromPunycode('a-!')}");
+  print('');
+
+  print("percent => ${toPercent(utf8.encode('a b/é'))}");
+  print("percent (component) => ${toPercent(inp, component: true)}");
+  print("percent (form) => ${toPercent(utf8.encode('a b+c'), form: true)}");
+  print("percent (custom) => "
+      "${toPercent(inp, codec: PercentCodec.custom('abcdef'))}");
+  print("fromPercent => ${utf8.decode(fromPercent('a%20b%2F%C3%A9'))}");
+  print("fromPercent (form) => ${fromPercent('a+b%2Bc', form: true)}");
+  print("tryFromPercent('%4') => ${tryFromPercent('%4')}");
   print('');
 
   print("base64 (bytes) => ${toBase64Bytes(inp)}");

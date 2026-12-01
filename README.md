@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -18,8 +18,8 @@
 </p>
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
-Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, BigInt, UTF-8, and the
-PHC / Modular Crypt Format —
+Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
+percent (URL) encoding, BigInt, UTF-8, and the PHC / Modular Crypt Format —
 with a rich set of alphabet variants, optional padding, and zero dependencies.
 
 `convertlib` is the foundation layer of a three-package family:
@@ -42,7 +42,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                                          |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -114,6 +114,7 @@ Every snippet in this README is also a runnable program in the
 | Bech32                | `Bech32Codec` | `toBech32`                  | `fromBech32`, `tryFromBech32` |   [BIP-173][bip173], [BIP-350][bip350]   |
 | SegWit address        | `SegwitCodec` | `toSegwitAddress`           | `fromSegwitAddress`, `tryFromSegwitAddress` |   [BIP-173][bip173], [BIP-350][bip350]   |
 | Punycode              | `PunycodeCodec` | `toPunycode`              | `fromPunycode`, `tryFromPunycode` |   [RFC-3492][rfc3492], [RFC-3490][rfc3490]   |
+| Percent (URL)         | `PercentCodec` | `toPercent`, `toPercentBytes` | `fromPercent`, `tryFromPercent` |   [RFC-3986][rfc3986]    |
 | BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
 | UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
 | Modular Crypt Format  | `CryptFormat` | `toCrypt`                   | `fromCrypt`                   | [PHC string format][phc] |
@@ -128,6 +129,7 @@ Every snippet in this README is also a runnable program in the
 [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
 [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
 [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
+[rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
 [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
 
 ### 🔤 Alphabet variants
@@ -229,6 +231,25 @@ Pass `domain: true` or a `codec:`:
 - `PunycodeCodec.domain` — each non-ASCII label of a domain name, with the
   IDNA prefix `xn--`: `münchen.de` ⇄ `xn--mnchen-3ya.de`. It does not
   lowercase or normalize the labels (Nameprep / UTS #46).
+
+**Percent / URL** (RFC 3986) — each byte outside the unreserved characters is
+written as `%` and two uppercase hex digits: the UTF-8 of `a b/é` ⇄
+`a%20b%2F%C3%A9`. It encodes any bytes, unlike `Uri.encodeComponent`, which
+encodes the UTF-8 of a string. Decoding accepts both cases and keeps any other
+ASCII character. Pass `component: true`, `form: true`, or a `codec:`:
+
+- `PercentCodec.standard` — keeps the RFC 3986 unreserved characters
+  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~ ``
+  (default)
+- `PercentCodec.component` — also keeps `!'()*`, matching
+  `Uri.encodeComponent` and JavaScript's `encodeURIComponent`:
+  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!'()* ``
+- `PercentCodec.form` — HTML form query strings, matching
+  `Uri.encodeQueryComponent`: keeps
+  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~ ``,
+  and writes a space as `+` (decoding reads `+` as a space)
+- `PercentCodec.custom(unreserved, spaceAsPlus: false)` — keeps exactly the
+  ASCII characters you list
 
 **BigInt** — endianness is selectable via `msbFirst` or an explicit codec:
 

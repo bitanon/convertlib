@@ -23,6 +23,11 @@
   `Bech32Data`, `toBech32`, `fromBech32`, and `tryFromBech32`; and SegWit
   addresses with `SegwitCodec`, `SegwitAddress`, `toSegwitAddress`,
   `fromSegwitAddress`, and `tryFromSegwitAddress`.
+- Add percent-encoding (RFC 3986): `PercentCodec` (`standard` with the
+  unreserved characters, `component` as `Uri.encodeComponent`, `form` as
+  `Uri.encodeQueryComponent` with `+` for a space, and `custom` for your own
+  unreserved characters) with `toPercent`, `toPercentBytes`, `fromPercent`,
+  and `tryFromPercent`. Unlike `Uri`, it encodes any bytes, not only UTF-8.
 - Add Punycode (RFC 3492): `PunycodeCodec` (`standard`, and `domain` for the
   `xn--` labels of internationalized domain names) with `toPunycode`,
   `fromPunycode`, and `tryFromPunycode`.

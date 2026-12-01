@@ -5,7 +5,7 @@
 // expected value produced OUTSIDE this package — `dart:convert`, the
 // `base_codecs`, `base32`, `convert`, `hex`, and `pointycastle` packages,
 // integer arithmetic, a reference algorithm transcribed from its spec
-// (BIP-173, RFC 3492), or an alphabet
+// (BIP-173, RFC 3492), `dart:core`'s `Uri`, or an alphabet
 // string from the governing spec (RFC-4648, RFC-3629, or the Wikipedia
 // Base32/Base64 articles). Round-trip checks alone cannot catch a codec that
 // is consistently wrong (e.g. a miscopied alphabet table); these can.
@@ -315,6 +315,27 @@ void main() {
       }
     });
 
+    // `dart:core`: with the latin1 encoding, `Uri.encodeQueryComponent`
+    // writes any bytes with the characters of `PercentCodec.form`, and
+    // `Uri.encodeComponent` the UTF-8 of a string with those of
+    // `PercentCodec.component`.
+    test('percent vs Uri.encodeQueryComponent and Uri.encodeComponent', () {
+      for (int i = 0; i < rounds; ++i) {
+        final b = rndBytes(rng.nextInt(65));
+        final latin = String.fromCharCodes(b);
+        final want = Uri.encodeQueryComponent(latin, encoding: cvt.latin1);
+        expect(toPercent(b, form: true), want, reason: 'round=$i input=$b');
+        expect(toPercent(b), want.replaceAll('+', '%20'),
+            reason: 'round=$i input=$b');
+        expect(fromPercent(want, form: true), b, reason: 'round=$i');
+        final s = String.fromCharCodes(rndCodePoints(rng.nextInt(20)));
+        final e = Uri.encodeComponent(s);
+        expect(toPercent(cvt.utf8.encode(s), component: true), e,
+            reason: 'round=$i input=$s');
+        expect(cvt.utf8.decode(fromPercent(e)), s, reason: 'round=$i');
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);
@@ -498,6 +519,25 @@ void main() {
       final s = String.fromCharCodes(List.generate(
           36, (v) => toPunycode(String.fromCharCode(0x80 + v)).codeUnitAt(0)));
       expect(s, 'abcdefghijklmnopqrstuvwxyz0123456789');
+    });
+
+    // The bytes each codec writes as they are. Expected strings: RFC 3986,
+    // section 2.3, and `Uri.encodeComponent`, in ASCII order.
+    String keptBy(PercentCodec codec) => String.fromCharCodes([
+          for (int c = 0; c < 256; c++)
+            if (String.fromCharCodes(codec.encoder.convert([c])) ==
+                String.fromCharCode(c))
+              c,
+        ]);
+    test('percent standard and form (RFC 3986 unreserved)', () {
+      const want =
+          '-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~';
+      expect(keptBy(PercentCodec.standard), want);
+      expect(keptBy(PercentCodec.form), want);
+    });
+    test('percent component', () {
+      expect(keptBy(PercentCodec.component),
+          "!'()*-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~");
     });
 
     test('base58 bitcoin', () {

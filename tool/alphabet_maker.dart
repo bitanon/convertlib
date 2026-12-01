@@ -177,4 +177,17 @@ void main() {
   // const punycodeUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
   // encoding("_punycodeEncoding", punycodeLower);
   // decoding("_punycodeDecoding", [punycodeLower, punycodeUpper]);
+
+  // RFC 3986, section 2.1: the uppercase hexadecimal digits of a
+  // percent-encoded octet. Decoding accepts both cases.
+  // const hexUpper = "0123456789ABCDEF";
+  // encoding("_percentHexEncoding", hexUpper);
+  // decoding("_percentHexDecoding", [hexUpper, hexUpper.toLowerCase()]);
+  // The characters each Percent codec writes as they are: a value of 0 or
+  // more. RFC 3986 section 2.3 unreserved, and `Uri.encodeComponent`, which
+  // also keeps `!'()*`.
+  // const unreserved =
+  //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  // decoding("_percentUnreservedStandard", [unreserved]);
+  // decoding("_percentUnreservedComponent", ["$unreserved!'()*"]);
 }
