@@ -43,4 +43,9 @@ void main() {
   print("base85 (git) => ${toBase85(inp, codec: Base85Codec.git)}");
   print("bech32 => ${toBech32('hi', inp)}");
   print('');
+
+  print("punycode => ${toPunycode('bücher')}");
+  print("punycode (domain) => ${toPunycode('münchen.de', domain: true)}");
+  print("fromPunycode => ${fromPunycode('xn--mnchen-3ya.de', domain: true)}");
+  print('');
 }

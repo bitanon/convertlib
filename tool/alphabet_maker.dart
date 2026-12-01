@@ -171,4 +171,10 @@ void main() {
   // const bech32Upper = "QPZRY9X8GF2TVDW0S3JN54KHCE6MUA7L";
   // encoding("_bech32Encoding", bech32Lower);
   // decoding("_bech32Decoding", [bech32Lower, bech32Upper]);
+
+  // RFC 3492: the Punycode digits 0 to 35. Decoding accepts both cases.
+  // const punycodeLower = "abcdefghijklmnopqrstuvwxyz0123456789";
+  // const punycodeUpper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  // encoding("_punycodeEncoding", punycodeLower);
+  // decoding("_punycodeDecoding", [punycodeLower, punycodeUpper]);
 }

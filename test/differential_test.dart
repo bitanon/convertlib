@@ -4,7 +4,8 @@
 // Differential tests: every property here checks convertlib against an
 // expected value produced OUTSIDE this package — `dart:convert`, the
 // `base_codecs`, `base32`, `convert`, `hex`, and `pointycastle` packages,
-// integer arithmetic, or an alphabet
+// integer arithmetic, a reference algorithm transcribed from its spec
+// (BIP-173, RFC 3492), or an alphabet
 // string from the governing spec (RFC-4648, RFC-3629, or the Wikipedia
 // Base32/Base64 articles). Round-trip checks alone cannot catch a codec that
 // is consistently wrong (e.g. a miscopied alphabet table); these can.
@@ -252,6 +253,68 @@ void main() {
       }
     });
 
+    // RFC 3492, appendix C: no package implements Punycode, so the
+    // `punycode_encode` of the sample implementation (no case flags; the
+    // inputs are too short to overflow).
+    test('punycode vs the RFC 3492 sample encoder', () {
+      int adapt(int delta, int numpoints, bool firsttime) {
+        int k = 0;
+        delta = firsttime ? delta ~/ 700 : delta ~/ 2;
+        delta += delta ~/ numpoints;
+        for (; delta > ((36 - 1) * 26) ~/ 2; k += 36) {
+          delta ~/= 36 - 1;
+        }
+        return k + (36 - 1 + 1) * delta ~/ (delta + 38);
+      }
+
+      int digit(int d) => d + 22 + (d < 26 ? 75 : 0);
+
+      String ref(List<int> input) {
+        int n = 0x80, delta = 0, bias = 72, h, b, m, q, k, t;
+        final out = [...input.where((c) => c < 0x80)];
+        h = b = out.length;
+        if (b > 0) out.add(0x2D);
+        while (h < input.length) {
+          m = input.where((c) => c >= n).reduce(min);
+          delta += (m - n) * (h + 1);
+          n = m;
+          for (final c in input) {
+            if (c < n) ++delta;
+            if (c != n) continue;
+            q = delta;
+            for (k = 36;; k += 36) {
+              t = k <= bias
+                  ? 1
+                  : k >= bias + 26
+                      ? 26
+                      : k - bias;
+              if (q < t) break;
+              out.add(digit(t + (q - t) % (36 - t)));
+              q = (q - t) ~/ (36 - t);
+            }
+            out.add(digit(q));
+            bias = adapt(delta, h + 1, h == b);
+            delta = 0;
+            ++h;
+          }
+          ++delta;
+          ++n;
+        }
+        return String.fromCharCodes(out);
+      }
+
+      for (int i = 0; i < rounds; ++i) {
+        final cps = rndCodePoints(rng.nextInt(30))
+            .map((c) => rng.nextBool() ? c % 0x80 : c)
+            .toList();
+        final s = String.fromCharCodes(cps), want = ref(cps);
+        expect(toPunycode(s), want, reason: 'round=$i input=$cps');
+        expect(fromPunycode(want), s, reason: 'round=$i');
+        expect(fromPunycode(want.toUpperCase()).toLowerCase(), s.toLowerCase(),
+            reason: 'round=$i');
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);
@@ -427,6 +490,14 @@ void main() {
       final s = Bech32Codec.bech32.encoder
           .convert(Bech32Data('a', List.generate(32, (i) => i)));
       expect(s.substring(2, 34), 'qpzry9x8gf2tvdw0s3jn54khce6mua7l');
+    });
+
+    // The first delta of U+0080 + v is v, so its first digit is digit v.
+    // Expected string: RFC 3492, section 5.
+    test('punycode', () {
+      final s = String.fromCharCodes(List.generate(
+          36, (v) => toPunycode(String.fromCharCode(0x80 + v)).codeUnitAt(0)));
+      expect(s, 'abcdefghijklmnopqrstuvwxyz0123456789');
     });
 
     test('base58 bitcoin', () {

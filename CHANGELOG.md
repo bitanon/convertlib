@@ -23,6 +23,9 @@
   `Bech32Data`, `toBech32`, `fromBech32`, and `tryFromBech32`; and SegWit
   addresses with `SegwitCodec`, `SegwitAddress`, `toSegwitAddress`,
   `fromSegwitAddress`, and `tryFromSegwitAddress`.
+- Add Punycode (RFC 3492): `PunycodeCodec` (`standard`, and `domain` for the
+  `xn--` labels of internationalized domain names) with `toPunycode`,
+  `fromPunycode`, and `tryFromPunycode`.
 - Add the Base-85 codec: `Base85Codec` with Ascii85 (`standard`), Z85
   (`z85`), the git alphabet (`git`), and the RFC 1924 IPv6 form (`ipv6`), and
   `toBase85`, `toBase85Bytes`, `fromBase85`, and `tryFromBase85`.

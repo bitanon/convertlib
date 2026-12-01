@@ -64,6 +64,14 @@ void main() {
   print("tryFromBase62('a_b') => ${tryFromBase62('a_b')}");
   print('');
 
+  print("punycode => ${toPunycode('bücher')}");
+  print("punycode (domain) => ${toPunycode('münchen.de', domain: true)}");
+  print("fromPunycode => ${fromPunycode('bcher-kva')}");
+  print("fromPunycode (domain) => "
+      "${fromPunycode('xn--mnchen-3ya.de', codec: PunycodeCodec.domain)}");
+  print("tryFromPunycode('a-!') => ${tryFromPunycode('a-!')}");
+  print('');
+
   print("base64 (bytes) => ${toBase64Bytes(inp)}");
   print("tryFromHex('zz') => ${tryFromHex('zz')}");
   print("tryFromBase64(valid) => ${tryFromBase64(toBase64(inp))}");

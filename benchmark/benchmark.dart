@@ -17,6 +17,7 @@ import 'base8.dart' as base8;
 import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
+import 'punycode.dart' as punycode;
 import 'utf8.dart' as utf8;
 
 RandomAccessFile? raf;
@@ -81,6 +82,9 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     "Bech32": [
       bech32.ConvertlibBech32Encode(size),
     ],
+    "Punycode": [
+      punycode.ConvertlibPunycodeEncode(size),
+    ],
     "UTF-8": [
       utf8.ConvertlibUtf8Encode(size),
       utf8.DartConvertUtf8Encode(size),
@@ -141,6 +145,9 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     ],
     "Bech32": [
       bech32.ConvertlibBech32Decode(size),
+    ],
+    "Punycode": [
+      punycode.ConvertlibPunycodeDecode(size),
     ],
     "UTF-8": [
       utf8.ConvertlibUtf8Decode(size),

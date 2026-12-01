@@ -55,5 +55,10 @@ void main() {
       expect(tryFromBigInt(value), equals(fromBigInt(value)));
       expect(tryFromBigInt(-BigInt.one), isNull); // negative is rejected
     });
+    test('tryFromPunycode', () {
+      expect(tryFromPunycode('bcher-kva'), equals(fromPunycode('bcher-kva')));
+      expect(tryFromPunycode('a-!'), isNull); // not a digit
+      expect(tryFromPunycode('xn--abc-', domain: true), isNull); // ASCII
+    });
   });
 }
