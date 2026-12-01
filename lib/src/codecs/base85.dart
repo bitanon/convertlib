@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../core/byte.dart';
 import '../core/codec.dart';
+import 'base85_groups.dart' if (dart.library.io) 'base85_groups_io.dart';
 
 // ignore: constant_identifier_names
 const int __ = -1;
@@ -84,16 +85,13 @@ const _base85DecodingRfc1924 = <int>[
 // Base-85 Converters
 // ========================================================
 
-// A group is a 32-bit number. Shifts and `|` build and split it, faster than
-// `*` and `~/` on the VM, and still exact on the web: there `<<`, `|` and
-// `>>>` give unsigned 32-bit results, which a group never exceeds. Only the
-// radix-85 steps divide. Typed-list stores keep the low 8 bits.
+// The loops over whole groups, `encodeGroups` and `decodeGroups`, live in
+// `base85_groups.dart` (web and wasm) and `base85_groups_io.dart` (VM). A
+// group is a 32-bit number; shifts and `|` build and split it, and stay exact
+// on the web, where they give unsigned 32-bit results. Typed-list stores keep
+// the low 8 bits.
 
 const int _z = 0x7a; // 'z', an all-zero group in Ascii85
-
-// True only on dart2js, where integers are doubles; a constant each compiler
-// folds.
-const bool _web = identical(0, 0.0);
 
 // Ascii85 ignores the whitespace that PostScript and PDF wrap it with.
 @pragma('vm:prefer-inline')
@@ -125,7 +123,7 @@ class _Base85Encoder extends ByteEncoder {
   Uint8List convert(List<int> input) {
     final table = alphabet;
     final int n = input.length, end = n - (n & 3), rest = n & 3;
-    int i, v, q, r, t, d1, d2, d3, p = 0;
+    int i, v, q, d1, d2, d3, p;
     if (whole && rest != 0) {
       throw FormatException('Invalid length $n: not a multiple of 4');
     }
@@ -133,34 +131,7 @@ class _Base85Encoder extends ByteEncoder {
     // cheaper than a counting pass over the input.
     final size = (end >>> 2) * 5 + (rest > 0 ? rest + 1 : 0);
     final out = Uint8List(size);
-    for (i = 0; i < end; i += 4) {
-      v = ((input[i] & 0xFF) << 24) |
-          ((input[i + 1] & 0xFF) << 16) |
-          ((input[i + 2] & 0xFF) << 8) |
-          (input[i + 3] & 0xFF);
-      if (zeroGroup && v == 0) {
-        out[p++] = _z;
-        continue;
-      }
-      // Two halves of 3 and 2 digits, so the divisions do not form one
-      // chain of four. Each multiply-shift is exact over its range:
-      // `v ~/ 7225` for v < 2^32 (the error, v * 1259 / 2^44, stays below
-      // 1/7225), and `q ~/ 7225` for q < 85^3 and `r ~/ 85` for r < 7225
-      // (checked exhaustively). The first two need 64-bit products, so the
-      // web divides; the last product stays below 2^27.
-      q = _web ? v ~/ 7225 : (v * 2434904643) >>> 44;
-      r = v - q * 7225;
-      t = _web ? q ~/ 7225 : (q * 148615) >>> 30;
-      q -= t * 7225;
-      out[p] = table[t];
-      t = (q * 12337) >>> 20;
-      out[p + 1] = table[t];
-      out[p + 2] = table[q - t * 85];
-      t = (r * 12337) >>> 20;
-      out[p + 3] = table[t];
-      out[p + 4] = table[r - t * 85];
-      p += 5;
-    }
+    p = encodeGroups(input, end, out, table, zeroGroup);
     if (rest > 0) {
       v = 0;
       for (i = end; i < end + 4; i++) {
@@ -239,43 +210,16 @@ class _Base85Decoder extends ByteDecoder {
     bool counted = !ascii85;
 
     var out = Uint8List(size);
-    int x1, x2, x3, x4, d1, d2, d3, d4;
     v = 0;
     c = 0;
     for (i = s; i < e;) {
-      // Fast path: a whole group of 5 digits. All five codes are in the
-      // table (0 to 127) if no bit above the low 7 is set; a negative code
-      // sets one. On the web `|` sees only the low 32 bits, so a code beyond
-      // 2^32 is caught by the bound on the squares instead.
+      // Fast path: whole groups of 5 digits.
       if (c == 0 && i + 5 <= e) {
-        x = encoded[i];
-        x1 = encoded[i + 1];
-        x2 = encoded[i + 2];
-        x3 = encoded[i + 3];
-        x4 = encoded[i + 4];
-        if (((x | x1 | x2 | x3 | x4) & ~0x7F) == 0 &&
-            (!_web || x * x + x1 * x1 + x2 * x2 + x3 * x3 + x4 * x4 < 81920)) {
-          d = table[x];
-          d1 = table[x1];
-          d2 = table[x2];
-          d3 = table[x3];
-          d4 = table[x4];
-          // A -1 sets the sign bit. Test the bit, not `>= 0`: on the web `|`
-          // is unsigned, so the result is never negative.
-          if (((d | d1 | d2 | d3 | d4) & 0x80000000) == 0) {
-            v = (((d * 85 + d1) * 85 + d2) * 85 + d3) * 85 + d4;
-            if (v > 0xFFFFFFFF) {
-              throw FormatException('Invalid group at $i');
-            }
-            out[p] = v >>> 24;
-            out[p + 1] = v >>> 16;
-            out[p + 2] = v >>> 8;
-            out[p + 3] = v;
-            p += 4;
-            v = 0;
-            i += 5;
-            continue;
-          }
+        k = decodeGroups(encoded, i, e, out, p, table);
+        if (k != i) {
+          p += (k - i) ~/ 5 * 4;
+          i = k;
+          continue;
         }
       }
       // One character: whitespace, `z`, an invalid character, or a group
