@@ -23,6 +23,10 @@
   one. A `const` constructor makes any other combination of byte order, byte
   order mark, and `allowMalformed`, which decodes malformed input to `U+FFFD`
   as Python's `errors='replace'` does.
+- Add the IMAP modified UTF-7 codec of mailbox names, RFC 3501
+  (`ImapUtf7Codec`, `toImapUtf7`, `fromImapUtf7`, `tryFromImapUtf7`), with
+  `standard`, which decodes only the form an encoder writes, and `lenient`,
+  which decodes any input it can.
 
 # 3.7.0
 

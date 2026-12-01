@@ -577,9 +577,10 @@ class Base64Codec extends IterableCodec {
   /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,
   /// ```
   ///
-  /// This codec encodes only the Base-64 part. A mailbox name also needs its
-  /// text as UTF-16 code units in big-endian order, and the `&` and `-` that
-  /// mark where each encoded run starts and ends.
+  /// This codec encodes only the Base-64 part. To encode a whole mailbox
+  /// name, use `ImapUtf7Codec` (`toImapUtf7`), which also writes the text as
+  /// UTF-16 code units in big-endian order, and the `&` and `-` that mark
+  /// where each encoded run starts and ends.
   ///
   /// It is not padded.
   ///

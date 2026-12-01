@@ -75,6 +75,14 @@ void main() {
   print("tryFromPunycode('a-!') => ${tryFromPunycode('a-!')}");
   print('');
 
+  print("imap utf-7 => ${toImapUtf7('Entwürfe & Notes')}");
+  print("fromImapUtf7 => ${fromImapUtf7('Entw&APw-rfe &- Notes')}");
+  print("fromImapUtf7 (lenient) => ${fromImapUtf7('&AGE-', lenient: true)}");
+  print("fromImapUtf7 (codec) => "
+      "${fromImapUtf7('&AGE-', codec: ImapUtf7Codec.lenient)}");
+  print("tryFromImapUtf7('&AGE-') => ${tryFromImapUtf7('&AGE-')}");
+  print('');
+
   print("percent => ${toPercent(utf8.encode('a b/é'))}");
   print("percent (component) => ${toPercent(inp, component: true)}");
   print("percent (form) => ${toPercent(utf8.encode('a b+c'), form: true)}");

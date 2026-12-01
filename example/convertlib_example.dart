@@ -50,6 +50,8 @@ void main() {
   print("punycode => ${toPunycode('bücher')}");
   print("punycode (domain) => ${toPunycode('münchen.de', domain: true)}");
   print("fromPunycode => ${fromPunycode('xn--mnchen-3ya.de', domain: true)}");
+  print("imap utf-7 => ${toImapUtf7('Entwürfe')}");
+  print("fromImapUtf7 => ${fromImapUtf7('Entw&APw-rfe')}");
   print('');
 
   print("percent => ${toPercent(utf8.encode('a b/é'))}");

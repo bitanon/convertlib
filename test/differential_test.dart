@@ -414,6 +414,42 @@ void main() {
       }
     });
 
+    test('imap utf-7 vs a dart:convert model of RFC 3501', () {
+      // Printable ASCII stands for itself, `&` is `&-`, and each run of
+      // other code units is `&` + unpadded Base-64 of its UTF-16BE, with `,`
+      // for `/`, + `-`.
+      String model(String s) {
+        final out = StringBuffer();
+        final run = <int>[];
+        void flush() {
+          if (run.isEmpty) return;
+          out.write('&');
+          out.write(
+              cvt.base64.encode(run).replaceAll('=', '').replaceAll('/', ','));
+          out.write('-');
+          run.clear();
+        }
+
+        for (final u in s.codeUnits) {
+          if (u >= 0x20 && u <= 0x7E) {
+            flush();
+            out.write(u == 0x26 ? '&-' : String.fromCharCode(u));
+          } else {
+            run.addAll([u >> 8, u & 0xFF]);
+          }
+        }
+        flush();
+        return out.toString();
+      }
+
+      for (int i = 0; i < rounds; ++i) {
+        final s = String.fromCharCodes(rndCodePoints(rng.nextInt(20)));
+        final want = model(s);
+        expect(toImapUtf7(s), want, reason: 'round=$i');
+        expect(fromImapUtf7(want), s, reason: 'round=$i $want');
+      }
+    });
+
     test('utf16 and utf32 vs String.codeUnits and String.runes', () {
       List<int> octets(Iterable<int> units, int size, bool le) => [
             for (final u in units)

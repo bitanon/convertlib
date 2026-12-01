@@ -17,6 +17,7 @@ import 'base8.dart' as base8;
 import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
+import 'imap_utf7.dart' as imap;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -88,6 +89,9 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     ],
     "Punycode": [
       punycode.ConvertlibPunycodeEncode(size),
+    ],
+    "IMAP UTF-7": [
+      imap.ConvertlibImapUtf7Encode(size),
     ],
     "Percent": [
       percent.ConvertlibPercentEncode(size),
@@ -165,6 +169,9 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     ],
     "Punycode": [
       punycode.ConvertlibPunycodeDecode(size),
+    ],
+    "IMAP UTF-7": [
+      imap.ConvertlibImapUtf7Decode(size),
     ],
     "Percent": [
       percent.ConvertlibPercentDecode(size),
