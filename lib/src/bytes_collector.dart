@@ -68,15 +68,19 @@ abstract class ByteCollector extends Object {
   ///
   /// If [endian] is [Endian.little], it will treat the digest bytes as a little
   /// endian number; Otherwise, if [endian] is [Endian.big], it will treat the
-  /// digest bytes as a big endian number.
-  BigInt bigInt({Endian endian = Endian.little}) =>
+  /// digest bytes as a big endian number. The default is [Endian.big], the
+  /// same as [number] and the usual reading of a digest as an integer.
+  ///
+  /// Note that the top-level `toBigInt` defaults to little endian
+  /// (`msbFirst: false`) instead.
+  BigInt bigInt({Endian endian = Endian.big}) =>
       toBigInt(bytes, msbFirst: endian == Endian.big);
 
   /// Gets an unsigned integer of [bitLength]-bit from the message digest.
   ///
   /// If [endian] is [Endian.little], it will treat the digest bytes as a little
   /// endian number; Otherwise, if [endian] is [Endian.big], it will treat the
-  /// digest bytes as a big endian number.
+  /// digest bytes as a big endian number. The default is [Endian.big].
   ///
   /// On the web, an `int` is a 64-bit floating point number, so results above
   /// `2^53` cannot be represented exactly. Keep [bitLength] at 53 or below for

@@ -169,7 +169,7 @@ of a hash or encoding function and re-encoding it on demand:
 | `binary()` / `octal()`        | Binary / octal string representation                     |
 | `base32({upper, padding})`    | Base-32 encoding                                         |
 | `base64({urlSafe, padding})`  | Base-64 encoding                                         |
-| `bigInt({endian})`            | Interprets the bytes as a `BigInt`                       |
+| `bigInt({endian})`            | Interprets the bytes as a `BigInt` (big endian default)  |
 | `number([bitLength, endian])` | Reads an unsigned integer of the given bit-length        |
 | `ascii()` / `utf8()`          | Decodes bytes as ASCII / UTF-8                           |
 | `to(encoding)`                | Decodes bytes with a given `dart:convert` `Encoding`     |

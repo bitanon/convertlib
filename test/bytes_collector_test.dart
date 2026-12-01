@@ -59,6 +59,12 @@ void main() {
       expect(c.bigInt(endian: Endian.big), BigInt.from(256));
     });
 
+    test('bigInt defaults to big endian, like number', () {
+      final c = TestCollector(Uint8List.fromList([0x01, 0x00]));
+      expect(c.bigInt(), BigInt.from(256));
+      expect(c.bigInt(), BigInt.from(c.number(16)));
+    });
+
     group('number', () {
       test('big endian', () {
         final c = TestCollector(Uint8List.fromList([0x01, 0x02]));
