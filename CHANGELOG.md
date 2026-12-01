@@ -1,3 +1,21 @@
+# 3.7.0
+
+- [**Breaking Changes**]
+  - `ByteCollector.bigInt()` now defaults to `Endian.big`, matching `number()`.
+    Pass `endian: Endian.little` for the previous values. The top-level
+    `toBigInt` still defaults to little endian.
+  - The hex, octal, and UTF-8 decoders now throw a `FormatException` on input
+    values outside `0..255` instead of silently clipping them to their low 8
+    bits (e.g. `fromUtf8([0x141])` returned `"A"`).
+- Add `allowMalformed` to `fromUtf8`/`tryFromUtf8`, and the `UTF8Codec.lenient`
+  codec: out-of-range values are clipped, and ill-formed UTF-8 decodes to
+  `U+FFFD` as in `dart:convert`, instead of throwing.
+- `UTF8Decoder.decode` now accepts any `List<int>`.
+- Fix `fromHex` accepting `:;<=>?` as the digits `A`-`F`.
+- Fix `CryptDataBuilder.build` sharing its parameter map with the built
+  `CryptData`, so later `param` calls changed it.
+- Speed up UTF-8 decoding on the VM, especially of ASCII text.
+
 # 3.6.1
 
 - Update `README.md` for the 3.6.0 API: the `to<Name>Bytes` byte encoders, the

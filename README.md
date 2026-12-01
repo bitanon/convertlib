@@ -52,7 +52,7 @@ text. It carries no runtime dependencies of its own.
 
 ```yaml
 dependencies:
-  convertlib: ^3.6.1
+  convertlib: ^3.7.0
 ```
 
 or run `dart pub add convertlib`. A single import exposes every codec:
