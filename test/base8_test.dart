@@ -127,8 +127,19 @@ void main() {
     });
 
     group('decoding edge cases', () {
+      // Regression: the decoder masked each code unit with 0xFF, so U+0137
+      // (low byte 0x37, '7') decoded as the digit 7.
+      test('U+0137 and U+0130 are not octal digits', () {
+        expect(() => fromOctal('ķ'), throwsFormatException);
+        expect(() => fromOctal('0000000İ'), throwsFormatException);
+        expect(tryFromOctal('ķ'), isNull);
+      });
       test('partial message', () {
         expect(fromOctal("12"), equals([10]));
+      });
+      // The fromOctal dartdoc examples.
+      test('400 => [1, 0]', () {
+        expect(fromOctal("400"), equals([1, 0]));
       });
       test('long partial message', () {
         final input = '4020060200501403410';
@@ -143,22 +154,22 @@ void main() {
       test('182', () {
         expect(
           () => fromOctal("182"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 1')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 56 at 1')),
         );
       });
       test('-10', () {
         expect(
           () => fromOctal("-10"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 0')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 45 at 0')),
         );
       });
       test('01a1', () {
         expect(
           () => fromOctal("01a1"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 2')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 97 at 2')),
         );
       });
     });

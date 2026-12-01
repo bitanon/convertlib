@@ -13,7 +13,7 @@ extension on List<int> {
   int dec(int p) {
     int x = this[p] - _zero;
     if (x != 0 && x != 1) {
-      throw FormatException('Invalid character at $p');
+      throw FormatException('Invalid character ${this[p]} at $p');
     }
     return x;
   }
@@ -23,6 +23,9 @@ extension on List<int> {
 // Base-2 Encoder & Decoder
 // ========================================================
 
+// Base-2 is really 1 bit per character, but `BitConverter` requires word sizes
+// of 2 to 64, so the encoder and decoder declare 2. The value is never used:
+// both override `convert` and handle one bit per character themselves.
 class _Base2Encoder extends ByteEncoder {
   const _Base2Encoder() : super(bits: 2);
 

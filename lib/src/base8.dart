@@ -48,7 +48,10 @@ Uint8List toOctalBytes(
 /// Throws:
 /// - [FormatException] if the [input] contains invalid characters.
 ///
-/// If a partial string is detected, the following bits are assumed to be zeros.
+/// Every 8 characters decode to 3 bytes. If the length of [input] is not a
+/// multiple of 8, the leading `length % 8` characters are read as one octal
+/// number and decoded in front of the rest, so `12` decodes to `[10]` and
+/// `400` decodes to `[1, 0]`.
 ///
 /// **NOTE:** This implementation is a bit-wise decoding of the input bytes.
 /// To get the bytes from the numeric representation of the [input]:

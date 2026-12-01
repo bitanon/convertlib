@@ -83,6 +83,11 @@ void main() {
       test('empty string => []', () {
         expect(fromHex(""), <int>[]);
       });
+      // The fromHex dartdoc example: odd length decodes as if `0` prepended.
+      test('abc => [0x0a, 0xbc]', () {
+        expect(fromHex("abc"), [0x0a, 0xbc]);
+        expect(fromHex("abc"), fromHex("0abc"));
+      });
       test('5 => [5]', () {
         expect(fromHex("5"), [5]);
       });
@@ -113,6 +118,19 @@ void main() {
           expect(fromHex(hex), equals(b), reason: 'length $i');
         }
       });
+      test('special characters', () {
+        expect(
+            () => fromHex(":;<=>?"),
+            throwsA(isA<FormatException>().having(
+                (e) => e.message, 'message', 'Invalid character 63 at 5')));
+      });
+      // Regression: the decoder masked each code unit with 0xFF, so U+0130 and
+      // U+0131 (low bytes '0' and '1') decoded as [0x01].
+      test('U+0130 U+0131 and U+0141 are not hex digits', () {
+        expect(() => fromHex('İı'), throwsFormatException);
+        expect(() => fromHex('0Ł'), throwsFormatException);
+        expect(tryFromHex('İı'), isNull);
+      });
 
       group('buffer', () {
         var buf = [
@@ -132,22 +150,22 @@ void main() {
         test('Error', () {
           expect(
             () => fromHex("Error"),
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', 'Invalid character at 4')),
+            throwsA(isA<FormatException>().having(
+                (e) => e.message, 'message', 'Invalid character 114 at 4')),
           );
         });
         test('-10', () {
           expect(
             () => fromHex("-10"),
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', 'Invalid character at 0')),
+            throwsA(isA<FormatException>().having(
+                (e) => e.message, 'message', 'Invalid character 45 at 0')),
           );
         });
         test('something', () {
           expect(
             () => fromHex("something"),
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', 'Invalid character at 8')),
+            throwsA(isA<FormatException>().having(
+                (e) => e.message, 'message', 'Invalid character 103 at 8')),
           );
         });
       });

@@ -6,54 +6,61 @@ import 'dart:typed_data';
 import '../core/byte.dart';
 import '../core/codec.dart';
 
+// ========================================================
+// Base-16 Encoder
+// ========================================================
+
+const List<int> _upper = [
+  0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, //
+  0x41, 0x42, 0x43, 0x44, 0x45, 0x46
+];
+
+const List<int> _lower = [
+  0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, //
+  0x61, 0x62, 0x63, 0x64, 0x65, 0x66
+];
+
+class _Base16Encoder extends ByteEncoder {
+  final List<int> alphabet;
+
+  const _Base16Encoder._(this.alphabet) : super(bits: 4);
+
+  static const upper = _Base16Encoder._(_upper);
+  static const lower = _Base16Encoder._(_lower);
+
+  @override
+  Uint8List convert(List<int> input) {
+    int i, n, p, x;
+    n = input.length;
+    final out = Uint8List(n << 1);
+    for (i = p = 0; p < n; p++, i += 2) {
+      x = input[p];
+      out[i] = alphabet[(x >>> 4) & 0xF];
+      out[i + 1] = alphabet[x & 0xF];
+    }
+    return out;
+  }
+}
+
+// ========================================================
+// Base-16 Decoder
+// ========================================================
+
 const int _zero = 0x30;
-const int _bigA = 0x41;
 const int _smallA = 0x61;
 
 extension on List<int> {
   @pragma('vm:prefer-inline')
   int dec(int p) {
-    int x = this[p] & 0xFF;
-    if (x >= _smallA) {
-      x -= _smallA - 10;
-    } else if (x >= _bigA) {
-      x -= _bigA - 10;
-    } else {
-      x -= _zero;
+    int x = this[p];
+    if (x >= _zero && x <= _zero + 9) {
+      return x - _zero;
     }
-    if (x < 0 || x > 15) {
-      throw FormatException('Invalid character at $p');
+    x = (x | 0x20) - _smallA;
+    if (x < 0 || x > 5) {
+      throw FormatException('Invalid character ${this[p]} at $p');
     }
-    return x;
-  }
-}
-
-// ========================================================
-// Base-16 Encoder and Decoder
-// ========================================================
-
-class _Base16Encoder extends ByteEncoder {
-  final int startCode;
-
-  const _Base16Encoder._(this.startCode) : super(bits: 4);
-
-  static const upper = _Base16Encoder._(_bigA - 10);
-  static const lower = _Base16Encoder._(_smallA - 10);
-
-  @override
-  Uint8List convert(List<int> input) {
-    int i, p, x, a, b;
-    var out = Uint8List(input.length << 1);
-    for (i = p = 0; p < input.length; p++, i += 2) {
-      x = input[p];
-      a = (x >>> 4) & 0xF;
-      b = x & 0xF;
-      a += a < 10 ? _zero : startCode;
-      b += b < 10 ? _zero : startCode;
-      out[i] = a;
-      out[i + 1] = b;
-    }
-    return out;
+    return x + 10;
   }
 }
 
@@ -62,15 +69,15 @@ class _Base16Decoder extends ByteDecoder {
 
   @override
   Uint8List convert(List<int> encoded) {
-    int p, n;
-
+    int p, n, x, y;
     n = encoded.length;
     p = (n >>> 1) + (n & 1);
-    var out = Uint8List(p);
+    final out = Uint8List(p);
 
     for (p--; n >= 2; n -= 2, p--) {
-      out[p] = encoded.dec(n - 1) ^ //
-          (encoded.dec(n - 2) << 4);
+      x = encoded.dec(n - 1);
+      y = encoded.dec(n - 2);
+      out[p] = x ^ (y << 4);
     }
 
     if (n == 1) {

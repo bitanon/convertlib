@@ -45,6 +45,11 @@ void main() {
       test('empty string => []', () {
         expect(fromBinary(""), <int>[]);
       });
+      // The fromBinary dartdoc example: a partial group gets leading zeros.
+      test('111111111 => [1, 255]', () {
+        expect(fromBinary("111111111"), [1, 255]);
+        expect(fromBinary("111111111"), fromBinary("0000000111111111"));
+      });
       test('1010 => [10]', () {
         expect(fromBinary("1010"), [10]);
       });
@@ -100,22 +105,22 @@ void main() {
       test('0158', () {
         expect(
           () => fromBinary("0158"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 2')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 53 at 2')),
         );
       });
       test('-10', () {
         expect(
           () => fromBinary("-10"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 0')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 45 at 0')),
         );
       });
       test('01a1', () {
         expect(
           () => fromBinary("01a1"),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid character at 2')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid character 97 at 2')),
         );
       });
     });

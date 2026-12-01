@@ -61,8 +61,9 @@ Uint8List toHexBytes(
 /// Throws:
 /// - [FormatException] if the [input] contains invalid characters.
 ///
-/// This implementation can handle both uppercase and lowercase alphabets. If a
-/// partial string is detected, the following bits are assumed to be zeros.
+/// This implementation can handle both uppercase and lowercase alphabets. An
+/// odd-length [input] is decoded as if a `0` were prepended, so `abc` decodes
+/// to `[0x0a, 0xbc]`.
 Uint8List fromHex(
   String input, {
   Base16Codec? codec,

@@ -17,9 +17,9 @@ extension on List<int> {
 
   @pragma('vm:prefer-inline')
   int dec(int p) {
-    int x = (this[p] & 0xFF) - _zero;
+    int x = this[p] - _zero;
     if (x < 0 || x > 7) {
-      throw FormatException('Invalid character at $p');
+      throw FormatException('Invalid character ${this[p]} at $p');
     }
     return x;
   }

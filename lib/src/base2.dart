@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'codecs/base2.dart';
 
-/// Converts 8-bit integer sequence to 2-bit Base-2 character sequence.
+/// Converts 8-bit integer sequence to 1-bit Base-2 character sequence.
 ///
 /// Parameters:
 /// - [input] is a sequence of 8-bit integers.
@@ -39,7 +39,7 @@ Uint8List toBinaryBytes(
   return codec.encoder.convert(input);
 }
 
-/// Converts 2-bit Base-2 character sequence to 8-bit integer sequence.
+/// Converts 1-bit Base-2 character sequence to 8-bit integer sequence.
 ///
 /// Parameters:
 /// - [input] should be a valid binary/base-2 encoded string.
@@ -48,7 +48,8 @@ Uint8List toBinaryBytes(
 /// Throws:
 /// - [FormatException] if the [input] contains invalid characters.
 ///
-/// If a partial string is detected, the following bits are assumed to be zeros.
+/// If the length of [input] is not a multiple of 8, it is decoded as if zeros
+/// were prepended, so `111111111` decodes to `[1, 255]`.
 ///
 /// **NOTE:** This implementation is a bit-wise decoding of the input bytes.
 /// To get the bytes from the numeric representation of the [input]:
