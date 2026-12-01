@@ -10,7 +10,8 @@ A perf change ships only with **both numbers** and **identical output**.
 ## 1. Pick the benchmark
 
 Every `benchmark/<codec>.dart` (`base16`, `base2`, `base8`, `base32`,
-`base64`, `bigint`, `utf8`, `alphabet`, `bit`) has its own `main()`. Use the
+`base58`, `base64`, `bigint`, `radix`, `utf8`, `alphabet`, `bit`, `crypt`)
+has its own `main()`. Use the
 one for the code you touched. `benchmark/benchmark.dart` is the full suite
 that produces BENCHMARK.md. Don't run it for a single-codec change, and never
 commit a regenerated BENCHMARK.md from a machine other than the M3 Pro.
@@ -29,6 +30,11 @@ at least twice and check the runs agree within a few percent. On a noisy
 machine, alternate before/after runs. For hot-path claims, also compile
 (`dart compile exe benchmark/<codec>.dart -o "$TMP/b.exe"`) on both sides. JIT
 and AOT can disagree.
+
+Numbers from a standalone scratch harness only rank ideas: the full AOT build
+inlines differently, and once kept a hot helper out of line that the harness
+inlined. The before/after table comes from `benchmark/<codec>.dart`. The
+`optimize` skill lists more traps (input types, small sizes, constant data).
 
 ## 3. Prove output is unchanged
 

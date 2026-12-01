@@ -1,0 +1,143 @@
+---
+name: optimize
+description: Playbook for making a convertlib hot loop faster - what the Dart VM and dart2js actually charge for, the arithmetic tricks that paid off (and the ones that did not), and how to prototype, verify and cover an optimization. Use before optimizing any encoder/decoder, when asked to "optimize", "make it faster" or "push the algorithm further", and together with perf-compare for the before/after numbers.
+---
+
+# Optimize: measured lessons, not folklore
+
+Every claim below was measured with AOT on an AMD Ryzen 7 5800X, Dart 3.14,
+while optimizing UTF-8 and the radix codecs (`lib/src/core/radix_convert*.dart`,
+Base-58). Re-measure before relying on a number, but start from these.
+
+## 1. Workflow
+
+1. **Find the bound first.** Convert throughput into ns or cycles per inner
+   operation (count the operations: radix encoding of n bytes is about
+   `steps * limbs / 2`). 5-8 cycles for a handful of instructions means
+   something is stalling: a division, a dependency chain, or a call.
+2. **Prototype in a standalone scratch harness**, outside the repo, that only
+   imports `dart:typed_data`: the current code as `v0` plus variants, an
+   equality check against an external reference (e.g. `BigInt`) over many
+   radixes, sizes and data patterns, then timing. Compile with
+   `dart compile exe` (AOT); JIT ranks differently.
+3. **Confirm in the real build** with `benchmark/<codec>.dart` compiled to an
+   exe, before vs after, alternating runs (perf-compare skill). The harness is
+   only for ranking ideas: whole-program AOT inlines differently (section 4).
+4. **Port, then prove coverage and correctness** (section 6).
+
+## 2. What things cost on the VM (AOT, x64)
+
+| Operation | Cost |
+|---|---|
+| `x ~/ d`, `d` a variable | ~1.65 ns: a hardware `idiv`, even for small `d` |
+| `x ~/ d`, `d` a compile-time constant | ~0.8 ns: the VM multiplies |
+| `(x * m) >>> e`, a multiply-shift | ~0.5 ns |
+| `(x / d).toInt()` or `.floor()` | slower than `~/` on the VM: avoid |
+| a call that is not inlined | several ns: it can cost more than the work |
+
+- **Constants specialize.** A `@pragma('vm:prefer-inline')` function called
+  with constant arguments (`radix == 58 ? _encode(..., 58, 6, L58, M58, 27)
+  : _encode(..., radix, k, lp, m, s)`) gets its divisions folded. It pays at
+  small sizes (Base-58 encode +8% at 32 B), but can cost a few percent at
+  large ones, and did nothing for the decoder: measure each side.
+- **`prefer-inline` is a hint.** Small helpers called from a big function that
+  is itself inlined twice were *not* inlined in the full benchmark build, while
+  the standalone harness inlined them. Base-58 decode fell from 1.6 to
+  1.1 Gbps at 32 B until the helpers were written out by hand. Inline the hot
+  inner loops yourself.
+- **Typed data stores truncate.** `uint32list[j] = x` keeps the low 32 bits,
+  so it replaces `& 0xFFFFFFFF`, and a `for` loop copy beats `setRange` for
+  short runs (calls are costly).
+- **`Uint32List` is not automatically faster.** Limbs in a `Uint64List` with
+  L = 58^6 beat a `Uint32List` with L = 58^5 at every size: the operation count
+  matters more than the element width. Compare whole algorithms, not lists.
+- **All 64 bits are usable.** Integers wrap modulo 2^64 and `>>>` is an
+  unsigned shift, so a product may run into the sign bit and still be shifted
+  correctly, and `a - b * c` computed modulo 2^64 is exact whenever the true
+  result is small. Write 2^63 - 1 as `-1 >>> 1`: dart2js rejects a 64-bit
+  literal even in code it never runs.
+
+## 3. Arithmetic patterns that paid off
+
+**Break the carry chain.** A loop like `x = limb * c + carry; carry = x ~/ L`
+is latency-bound: each division waits for the previous carry. Estimate the
+quotient from the limb alone and fix it after adding the carry:
+
+```dart
+q = (l * m) >>> (64 - s);          // m = floor((2^64 - 1) / L)
+t = (l << s) - q * lp + carry;     // exact modulo 2^64
+if (t >= lp) { t -= lp; q++; }     // only this waits on the carry
+```
+
+**Prove the fix-up bound; don't loop.** With `s <= 63 - bitLength(L)` the
+estimate falls short by under 1/2, so it is low only when the true remainder
+is below L/2. With `2^s <= L/2` the value is then always below 2L, and one
+`if` is exact. A `while` hides a missing proof.
+
+**Several steps a pass (wavefront).** Apply two or three steps to each limb
+while it is in a register: one load and one store instead of two or three,
+fewer bounds checks, and independent carry chains that overlap. Measured:
+encoder 2 steps +30%, decoder 3 steps +50-75% at 1 KB. Mind the top carries:
+a carry out of step A is a new limb that steps B and C still process.
+
+**Maximize bits per operation.** Work is proportional to
+`1 / (bits per step * bits per limb)`, under the exactness limit
+(`s + bitLength(L) <= 63` or 64). Steps need not be whole bytes: read the input
+through a bit buffer. Then back off one bit from the limit (s = 28 at the
+limit collapsed Base-58 1 KB encoding to 2/3 speed).
+
+**Put degenerate steps where they cost nothing.** An odd number of steps
+leaves one empty step; schedule it in the first pass, where there are no limbs
+yet, instead of guarding a shift by 64 in the hot loop.
+
+**Tried and lost** (don't re-try without a new reason): a reciprocal through
+`double` on the VM; a branchless fix-up (the predictable branch wins);
+constant-divisor digit extraction alone; `Uint32List` limbs with more
+operations.
+
+## 4. Benchmarking traps
+
+- **Test the input type the API passes.** `fromBase58(String)` hands the
+  decoder `String.codeUnits` (a `CodeUnits` list, polymorphic `[]`), not a
+  `Uint8List`. Benchmark both.
+- **Small sizes are the real use** for Base-58 (25-64 byte keys and
+  addresses). A change that wins at 1 KB and loses at 32 B is a regression.
+- **A harness shifts by about 10%** when you add variants (code layout, global
+  type flow). Compare only within one exe, run twice, alternate the order.
+- **Constant inputs hide data-dependent branches.** Check random data too.
+- **Equality first, timing second.** A wrong constant can still produce correct
+  output through a fix-up loop, only slower (a mistyped reciprocal ran 30x
+  slower): if a variant is inexplicably slow, check its constants.
+
+## 5. The web (dart2js) is a different machine
+
+- Integers are doubles: exact below 2^53, bitwise operators truncate to
+  32 bits. Use `x * 2^s`, not `x << s`, once a value can pass 2^32.
+- `x ~/ d` on operands above 2^31 takes a slow path; `(x / d).floor()` is
+  exact for integers `x < 2^53` (the rounding error is under half of `1/d`).
+  Neither change, nor the wavefront, beat the existing radix code at all
+  sizes on node: small inputs lost 10-25%. Leave web code alone unless node
+  numbers win everywhere. Benchmark node only when changing web-only code
+  (`dart compile js -O2 x.dart -o x.js && node x.js`).
+- **Selecting code per platform:** `identical(0, 0.0)` is true only on
+  dart2js, a constant each compiler folds. dart2wasm has 64-bit integers but
+  neither `dart.library.io` nor `dart.library.ffi`; only the deprecated
+  `dart.library.js` tells it from dart2js, so don't key on it. The pattern in
+  `radix.dart`: `import 'x.dart' if (dart.library.io) 'x_io.dart'`, and the
+  portable `x.dart` dispatches on `identical(0, 0.0)` to the 64-bit functions
+  for wasm. The VM never loads the portable file, so coverage stays at 100%.
+
+## 6. Proving it
+
+- **Differential fuzz beyond the suite:** a throwaway test comparing every
+  radix 2..255 at lengths 0..70 (random, all 0xFF, leading zeros) against
+  `BigInt`, run on `-p vm,node` and `-P wasm`, then deleted.
+- **Rare branches need fixed inputs.** Coverage must not depend on random
+  luck. Find a vector by brute-force search with an instrumented scratch copy
+  (a counter in the branch), and add it as a named test with its expected
+  value from `BigInt`. To check which fixed tests reach a line, temporarily
+  append `throw StateError('PROBE');` to it, run the fixed tests, restore from
+  a backup, and `diff` to confirm the restore.
+- **Windows:** `dart` is a `.bat` shim, so `cmd` mangles `^`, `!` and `>` in
+  `--name` regexes. Use plain alternations of substrings
+  (`--name "all 0xFF|quotient estimate"`).

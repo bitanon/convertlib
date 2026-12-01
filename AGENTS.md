@@ -36,6 +36,7 @@ twin for Windows development. Keep both, and change them together.
 |---|---|
 | `preflight` | before any commit or "is this ready?": CI gates, coverage, multi-seed fuzz |
 | `new-codec` | adding a codec or alphabet variant: all ten touch points |
+| `optimize` | before optimizing a hot loop: measured costs, tricks that paid off, traps |
 | `perf-compare` | any speed-motivated change: before/after numbers + identical output |
 | `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
 | `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
@@ -115,7 +116,8 @@ a doc block between `to<X>`/`from<X>` or between codecs, re-check every
 preallocate an exact-size `Uint8List`, and use no `Iterable` chains, closures,
 or `sync*` (removed in 2.4.1; never reintroduce). One-line wrappers get
 `@pragma('vm:prefer-inline')`. Public converters take `List<int>` (not
-`Iterable<int>`) and return `Uint8List` for byte output.
+`Iterable<int>`) and return `Uint8List` for byte output. Before optimizing,
+read the `optimize` skill: it records what the VM and dart2js charge for.
 
 **Alphabet tables are generated, never typed or hand-edited.** Add a section
 to `main()` in `tool/alphabet_maker.dart` using `encoding(name, alphabet)` and

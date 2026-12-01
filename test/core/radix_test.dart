@@ -59,6 +59,19 @@ void main() {
       test('digit radix is out of range', () {
         expect(() => decoder.convert([radix]), throwsFormatException);
       });
+
+      // The decoder reads several groups of digits a pass; a bad digit is
+      // reported at its own position in any of them.
+      test('invalid digit at every position', () {
+        for (int p = 0; p < 100; p++) {
+          final digits = List<int>.filled(100, 1)..[p] = radix;
+          expect(
+            () => decoder.convert(digits),
+            throwsA(isA<FormatException>().having(
+                (e) => e.message, 'message', 'Invalid character $radix at $p')),
+          );
+        }
+      });
     });
   }
 
@@ -66,5 +79,25 @@ void main() {
     final decoder = RadixDecoder(bits: 2, alphabet: [0, -1, 1], radix: 2);
     expect(decoder.convert([2, 0, 2]), [5]); // binary 101
     expect(() => decoder.convert([2, 1]), throwsFormatException);
+  });
+
+  // On the VM and wasm, the encoder estimates each limb's quotient by a
+  // multiplication, which can come out one too low, and then fixes the
+  // remainder. These inputs need that fix in both steps of a pass, in
+  // Base-58's specialized path and in the generic one.
+  test('quotient estimate one too low', () {
+    // Bytes (a * i + b) & 0xFF, as the search for them generated them.
+    final inputs = {
+      58: List.generate(9, (i) => (0x70 * i + 0x8c) & 0xFF),
+      36: List.generate(13, (i) => (0x67 * i + 0xc0) & 0xFF),
+    };
+    inputs.forEach((radix, b) {
+      final identity = List<int>.generate(radix, (i) => i);
+      final encoder = RadixEncoder(bits: 8, alphabet: identity);
+      final decoder = RadixDecoder(bits: 8, alphabet: identity, radix: radix);
+      final digits = encoder.convert(b);
+      expect(digits, referenceDigits(b, radix), reason: 'radix $radix');
+      expect(decoder.convert(digits), b, reason: 'radix $radix');
+    });
   });
 }
