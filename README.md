@@ -159,6 +159,10 @@ input instead of throwing:
   of throwing a `FormatException` on invalid input.
 - **Constant-time compare** — `constantTimeEquals(a, b)` compares two byte lists
   without exiting early on the first mismatch, for verifying MACs and digests.
+- **Whole inputs only** — the codecs convert a complete input at once. Chunked
+  conversion (`startChunkedConversion`, `Stream.transform`) is not supported
+  and throws an `UnsupportedError`, so collect a stream first, for example
+  with a `BytesBuilder`.
 - **Low-level building blocks** — the generic converters `BitEncoder`/
   `BitDecoder`, `ByteEncoder`/`ByteDecoder`, and `AlphabetEncoder`/
   `AlphabetDecoder` are exported for building custom codecs.
@@ -179,7 +183,7 @@ of a hash or encoding function and re-encoding it on demand:
 | `base64({urlSafe, padding})`  | Base-64 encoding                                         |
 | `bigInt({endian})`            | Interprets the bytes as a `BigInt` (big endian default)  |
 | `number([bitLength, endian])` | Reads an unsigned integer of the given bit-length        |
-| `ascii()` / `utf8()`          | Decodes bytes as ASCII / UTF-8                           |
+| `ascii()` / `utf8()`          | Decodes bytes as ASCII / UTF-8 (`allowMalformed`)        |
 | `to(encoding)`                | Decodes bytes with a given `dart:convert` `Encoding`     |
 | `isEqual(other)`              | Constant-time compare against bytes, buffer, or hex text |
 

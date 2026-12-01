@@ -144,6 +144,17 @@ void main() {
       expect(c.utf8(), 'hi');
     });
 
+    test('utf8 matches dart:convert on valid and malformed bytes', () {
+      final valid = Uint8List.fromList(cvt.utf8.encode('café \u{1F600}'));
+      expect(TestCollector(valid).utf8(), cvt.utf8.decode(valid));
+
+      final bad = Uint8List.fromList([0x41, 0xC3, 0x28, 0xE0, 0x80, 0x80]);
+      expect(() => cvt.utf8.decode(bad), throwsFormatException);
+      expect(() => TestCollector(bad).utf8(), throwsFormatException);
+      expect(TestCollector(bad).utf8(allowMalformed: true),
+          cvt.utf8.decode(bad, allowMalformed: true));
+    });
+
     test('to(encoding)', () {
       final c = TestCollector(Uint8List.fromList([0x61, 0x62]));
       expect(c.to(cvt.ascii), 'ab');

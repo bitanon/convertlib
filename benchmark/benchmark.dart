@@ -101,13 +101,11 @@ Map<String, List<Benchmark>> buildBigInt(int size) {
   return {
     "bytes → BigInt": [
       bigint.ConvertlibBigIntEncode(size),
-      bigint.ConvertlibBigIntEncode(size, msbFirst: true),
       bigint.HexParseBigIntEncode(size),
       bigint.PointyCastleBigIntEncode(size),
     ],
     "BigInt → bytes": [
       bigint.ConvertlibBigIntDecode(size),
-      bigint.ConvertlibBigIntDecode(size, msbFirst: true),
       bigint.HexParseBigIntDecode(size),
       bigint.PointyCastleBigIntDecode(size),
     ],

@@ -130,6 +130,21 @@ void main() {
     group("Encoder", () {
       final encoder = UTF8Codec.standard.encoder;
 
+      // `convert` takes code points and has its own loop, separate from
+      // `encode`, which reads a String. Expected bytes are from dart:convert.
+      test('convert encodes code points of every length', () {
+        for (final s in [
+          '',
+          'AZ',
+          'Aé',
+          'A中',
+          'A\u{1F600}Z',
+          'The quick brown fox, café 日本 \u{1F600}.'
+        ]) {
+          expect(encoder.convert(s.runes.toList()), utf8.encode(s), reason: s);
+        }
+      });
+
       test('encoder source', () {
         expect(encoder.source, 32);
       });

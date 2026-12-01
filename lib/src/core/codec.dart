@@ -7,6 +7,10 @@ import 'dart:typed_data';
 import 'bit.dart';
 
 /// Base class for encoding from and to 8-bit integer sequence
+///
+/// The codecs convert a complete input at once. Chunked conversion is not
+/// supported: `startChunkedConversion`, and `Stream.transform` with an
+/// [encoder] or [decoder], throw an [UnsupportedError].
 abstract class IterableCodec extends Codec<Iterable<int>, Iterable<int>> {
   /// Creates a new [IterableCodec] instance.
   const IterableCodec();

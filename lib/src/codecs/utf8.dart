@@ -42,12 +42,66 @@ class UTF8Encoder extends BitEncoder {
   Uint8List convert(List<int> input) => _encode(input, input.length << 2);
 
   /// Encodes the UTF-16 code units of [input] into a UTF-8 octet sequence.
-  @pragma('vm:prefer-inline')
-  Uint8List encode(String input) => _encode(input.codeUnits, input.length * 3);
+  //
+  // Reads the string with `codeUnitAt` instead of sharing [_encode] through
+  // `input.codeUnits`: a loop that sees both that view and plain lists runs
+  // about 2x slower on the VM. ASCII goes into an exact-size buffer, which
+  // grows on the first non-ASCII unit to 3 octets per remaining unit (a
+  // surrogate pair is two units for four octets).
+  Uint8List encode(String input) {
+    int len = input.length, l, p = 0, x, y;
+    var out = Uint8List(len);
+    while (p < len) {
+      x = input.codeUnitAt(p);
+      if (x >= 0x80) break;
+      out[p++] = x;
+    }
+    if (p == len) {
+      return out;
+    }
+    var grown = Uint8List(p + (len - p) * 3);
+    for (l = 0; l < p; l++) {
+      grown[l] = out[l];
+    }
+    out = grown;
+    while (p < len) {
+      x = input.codeUnitAt(p);
+      if (x < 0x80) {
+        out[l++] = x;
+        p++;
+      } else if (x < 0x800) {
+        out[l++] = 0xC0 | (x >>> 6);
+        out[l++] = 0x80 | (x & 0x3F);
+        p++;
+      } else if (x < 0xD800 || x > 0xDFFF) {
+        out[l++] = 0xE0 | (x >>> 12);
+        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
+        out[l++] = 0x80 | (x & 0x3F);
+        p++;
+      } else {
+        // A high surrogate followed by a low one is one 4-octet sequence.
+        if (x > 0xDBFF) {
+          throw FormatException('Unpaired low surrogate $x at $p');
+        }
+        if (p + 1 >= len) {
+          throw FormatException('Unpaired high surrogate $x at $p');
+        }
+        y = input.codeUnitAt(p + 1);
+        if (y < 0xDC00 || y > 0xDFFF) {
+          throw FormatException('Invalid surrogate pair ($x, $y) at ${p + 1}');
+        }
+        x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
+        out[l++] = 0xF0 | (x >>> 18);
+        out[l++] = 0x80 | ((x >>> 12) & 0x3F);
+        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
+        out[l++] = 0x80 | (x & 0x3F);
+        p += 2;
+      }
+    }
+    return l == out.length ? out : out.sublist(0, l);
+  }
 
-  // Encodes [input] into a buffer of [capacity] octets. A code point needs at
-  // most 4 octets, but a UTF-16 code unit at most 3 (a surrogate pair is two
-  // units for four octets), so strings use a smaller buffer.
+  // Encodes the code points in [input] into a buffer of [capacity] octets.
   static Uint8List _encode(List<int> input, int capacity) {
     int len = input.length;
     int l = 0, p = 0, x, y;

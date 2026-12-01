@@ -12,6 +12,7 @@ import 'base64.dart' show toBase64;
 import 'base8.dart' show toOctal;
 import 'bigint.dart' show toBigInt;
 import 'constant_time.dart' show constantTimeEquals;
+import 'utf8.dart' show fromUtf8;
 
 /// A container for digest bytes produced by a hash or encoding function.
 ///
@@ -113,7 +114,16 @@ abstract class ByteCollector extends Object {
   String ascii() => cvt.ascii.decode(bytes);
 
   /// The message digest as a string of UTF-8 alphabets.
-  String utf8() => cvt.utf8.decode(bytes);
+  ///
+  /// Parameters:
+  /// - If [allowMalformed] is true, each ill-formed sequence decodes to
+  ///   `U+FFFD` instead of throwing, as in `fromUtf8`.
+  ///
+  /// Throws:
+  /// - [FormatException] if the bytes are not valid UTF-8, unless
+  ///   [allowMalformed] is true.
+  String utf8({bool allowMalformed = false}) =>
+      fromUtf8(bytes, allowMalformed: allowMalformed);
 
   /// Returns the digest in the given [encoding]
   String to(cvt.Encoding encoding) => encoding.decode(bytes);

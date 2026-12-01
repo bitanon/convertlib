@@ -7,14 +7,18 @@
   - The hex, octal, and UTF-8 decoders now throw a `FormatException` on input
     values outside `0..255` instead of silently clipping them to their low 8
     bits (e.g. `fromUtf8([0x141])` returned `"A"`).
-- Add `allowMalformed` to `fromUtf8`/`tryFromUtf8`, and the `UTF8Codec.lenient`
-  codec: out-of-range values are clipped, and ill-formed UTF-8 decodes to
-  `U+FFFD` as in `dart:convert`, instead of throwing.
+- Add `allowMalformed` to `fromUtf8`/`tryFromUtf8` and `ByteCollector.utf8()`,
+  and the `UTF8Codec.lenient` codec: out-of-range values are clipped, and
+  ill-formed UTF-8 decodes to `U+FFFD` as in `dart:convert`, instead of
+  throwing.
+- `ByteCollector.utf8()` now decodes with `fromUtf8` instead of `dart:convert`.
+  It accepts and rejects the same bytes, but its error messages now name the
+  failing byte and position.
 - `UTF8Decoder.decode` now accepts any `List<int>`.
 - Fix `fromHex` accepting `:;<=>?` as the digits `A`-`F`.
 - Fix `CryptDataBuilder.build` sharing its parameter map with the built
   `CryptData`, so later `param` calls changed it.
-- Speed up UTF-8 decoding on the VM, especially of ASCII text.
+- Speed up UTF-8 encoding and decoding on the VM, especially of ASCII text.
 
 # 3.6.1
 
