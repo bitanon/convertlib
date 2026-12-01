@@ -3,7 +3,8 @@
 
 // Differential tests: every property here checks convertlib against an
 // expected value produced OUTSIDE this package — `dart:convert`, the
-// `base_codecs` and `base32` packages, integer arithmetic, or an alphabet
+// `base_codecs`, `base32`, `convert`, `hex`, and `pointycastle` packages,
+// integer arithmetic, or an alphabet
 // string from the governing spec (RFC-4648, RFC-3629, or the Wikipedia
 // Base32/Base64 articles). Round-trip checks alone cannot catch a codec that
 // is consistently wrong (e.g. a miscopied alphabet table); these can.
@@ -14,7 +15,12 @@ import 'dart:typed_data';
 
 import 'package:base32/base32.dart' as b32pkg;
 import 'package:base_codecs/base_codecs.dart' as bc;
+import 'package:convert/convert.dart' as cvtpkg;
 import 'package:convertlib/convertlib.dart';
+import 'package:hex/hex.dart' as hexpkg;
+// pointycastle exposes its BigInt byte helpers only from src/.
+// ignore: implementation_imports
+import 'package:pointycastle/src/utils.dart' as pc;
 import 'package:test/test.dart';
 
 // Fixed seed keeps failures reproducible; bump [rounds] for deeper sweeps.
@@ -45,6 +51,21 @@ void main() {
         var expected = hexRef(b);
         expect(toHex(b), expected, reason: 'round=$i input=$b');
         expect(fromHex(expected), b, reason: 'round=$i');
+      }
+    });
+
+    test('hex vs package:convert and package:hex', () {
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        var lower = cvtpkg.hex.encode(b);
+        expect(toHex(b), lower, reason: 'round=$i input=$b');
+        expect(toHex(b), hexpkg.HEX.encode(b), reason: 'round=$i input=$b');
+        expect(toHex(b, upper: true), lower.toUpperCase(),
+            reason: 'round=$i input=$b');
+        var upper = toHex(b, upper: true);
+        expect(fromHex(lower), cvtpkg.hex.decode(lower), reason: 'round=$i');
+        expect(fromHex(upper), cvtpkg.hex.decode(upper), reason: 'round=$i');
+        expect(fromHex(upper), hexpkg.HEX.decode(upper), reason: 'round=$i');
       }
     });
 
@@ -126,6 +147,18 @@ void main() {
             reason: 'round=$i input=$b');
         expect(toBigInt(b.reversed.toList()), expected,
             reason: 'round=$i input=$b');
+      }
+    });
+
+    test('bigint vs pointycastle', () {
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(1 + rng.nextInt(64));
+        var expected = pc.decodeBigIntWithSign(1, b);
+        expect(toBigInt(b, msbFirst: true), expected,
+            reason: 'round=$i input=$b');
+        expect(fromBigInt(expected, msbFirst: true),
+            pc.encodeBigIntAsUnsigned(expected),
+            reason: 'round=$i value=$expected');
       }
     });
   });
