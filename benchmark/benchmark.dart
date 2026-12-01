@@ -10,6 +10,7 @@ import 'base32.dart' as base32;
 import 'base64.dart' as base64;
 import 'base8.dart' as base8;
 import 'bigint.dart' as bigint;
+import 'crypt.dart' as crypt;
 import 'utf8.dart' as utf8;
 
 RandomAccessFile? raf;
@@ -36,6 +37,8 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     "Base-16": [
       base16.ConvertlibHexEncode(size),
       base16.BaseCodecsHexEncode(size),
+      base16.ConvertHexEncode(size),
+      base16.HexPackageHexEncode(size),
     ],
     "Base-32": [
       base32.ConvertlibBase32Encode(size),
@@ -49,6 +52,10 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     "UTF-8": [
       utf8.ConvertlibUtf8Encode(size),
       utf8.DartConvertUtf8Encode(size),
+    ],
+    "UTF-8 (ASCII)": [
+      utf8.ConvertlibUtf8Encode(size, ascii: true),
+      utf8.DartConvertUtf8Encode(size, ascii: true),
     ],
   };
 }
@@ -65,6 +72,8 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     "Base-16": [
       base16.ConvertlibHexDecode(size),
       base16.BaseCodecsHexDecode(size),
+      base16.ConvertHexDecode(size),
+      base16.HexPackageHexDecode(size),
     ],
     "Base-32": [
       base32.ConvertlibBase32Decode(size),
@@ -79,6 +88,10 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
       utf8.ConvertlibUtf8Decode(size),
       utf8.DartConvertUtf8Decode(size),
     ],
+    "UTF-8 (ASCII)": [
+      utf8.ConvertlibUtf8Decode(size, ascii: true),
+      utf8.DartConvertUtf8Decode(size, ascii: true),
+    ],
   };
 }
 
@@ -88,9 +101,28 @@ Map<String, List<Benchmark>> buildBigInt(int size) {
   return {
     "bytes → BigInt": [
       bigint.ConvertlibBigIntEncode(size),
+      bigint.ConvertlibBigIntEncode(size, msbFirst: true),
+      bigint.HexParseBigIntEncode(size),
+      bigint.PointyCastleBigIntEncode(size),
     ],
     "BigInt → bytes": [
       bigint.ConvertlibBigIntDecode(size),
+      bigint.ConvertlibBigIntDecode(size, msbFirst: true),
+      bigint.HexParseBigIntDecode(size),
+      bigint.PointyCastleBigIntDecode(size),
+    ],
+  };
+}
+
+/// The crypt conversions for the hash string [input]. Unlike the other groups,
+/// the columns are fixed sample strings rather than payload sizes.
+Map<String, List<Benchmark>> buildCrypt(String input) {
+  return {
+    "fromCrypt": [
+      crypt.ConvertlibCryptDecode('convertlib', input),
+    ],
+    "toCrypt": [
+      crypt.ConvertlibCryptEncode('convertlib', input),
     ],
   };
 }
@@ -231,10 +263,14 @@ void dumpHeaders() {
   dump("- **Convertlib** : https://pub.dev/packages/convertlib");
   dump("- **Base Codecs** : https://pub.dev/packages/base_codecs");
   dump("- **Base32** : https://pub.dev/packages/base32");
+  dump("- **Convert** : https://pub.dev/packages/convert");
+  dump("- **Hex** : https://pub.dev/packages/hex");
+  dump("- **PointyCastle** : https://pub.dev/packages/pointycastle");
   dump(
       "- **Dart Convert** : https://api.dart.dev/stable/dart-convert/dart-convert-library.html");
   dump('');
   dump("> UTF-8 throughput is measured per source code point, not per byte.");
+  dump("> Crypt throughput is measured per character of the hash string.");
   dump('');
 }
 
@@ -274,6 +310,16 @@ void main(List<String> args) async {
     sizeHeader,
     buildBigInt,
   );
+  raf?.flushSync();
+
+  var samples = crypt.samples.entries.toList();
+  dump('### Crypt');
+  dump('');
+  await measureTable(
+    [for (var e in samples) '${e.key} (${e.value.length} chars)'],
+    (i) => buildCrypt(samples[i].value),
+  );
+  dump('');
   raf?.flushSync();
 
   raf?.closeSync();
