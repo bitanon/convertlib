@@ -16,6 +16,8 @@
   0-9A-Za-z, `lowerFirst` 0-9a-zA-Z), with `toBase36`, `toBase36Bytes`,
   `fromBase36`, `tryFromBase36` and the same for Base-62. Like Base-58, each
   leading zero byte is written as `0`.
+- Add the Base-45 codec (RFC 9285): `Base45Codec.standard`, and `toBase45`,
+  `toBase45Bytes`, `fromBase45`, and `tryFromBase45`.
 - Add the Base-85 codec: `Base85Codec` with Ascii85 (`standard`), Z85
   (`z85`), the git alphabet (`git`), and the RFC 1924 IPv6 form (`ipv6`), and
   `toBase85`, `toBase85Bytes`, `fromBase85`, and `tryFromBase85`.

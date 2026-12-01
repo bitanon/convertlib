@@ -42,6 +42,9 @@ void main() {
   print("base36 (upper) => ${toBase36(inp, upper: true)}");
   print("fromBase36 => ${fromBase36(toBase36(inp).toUpperCase())}");
   print("tryFromBase36('a-b') => ${tryFromBase36('a-b')}");
+  print("base45 => ${toBase45(inp)}");
+  print("fromBase45 => ${fromBase45(toBase45(inp))}");
+  print("tryFromBase45('GGW') => ${tryFromBase45('GGW')}");
   print("base58 => ${toBase58(inp)}");
   print("base58 (flickr) => ${toBase58(inp, codec: Base58Codec.flickr)}");
   print("base58 (ripple) => ${toBase58(inp, codec: Base58Codec.ripple)}");

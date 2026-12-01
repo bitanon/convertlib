@@ -128,6 +128,14 @@ limbs with more operations; a sum of products instead of Horner's rule for
 - **Test the input type the API passes.** `fromBase58(String)` hands the
   decoder `String.codeUnits` (a `CodeUnits` list, polymorphic `[]`), not a
   `Uint8List`. Benchmark both.
+- **A single-codec benchmark exe is monomorphic; real programs are not.**
+  When one list type reaches a loop, AOT devirtualizes `[]` and the loop
+  looks fast. One extra call with another list type (a plain `List<int>`,
+  `codeUnits`) makes every `input[i]` an interface call: Base-45 encoding
+  fell from 4.0 to 2.2 Gbps at 1 MB. A second copy of the loop under
+  `if (input is Uint8List)` won that back (3.8 Gbps), and made `Uint8List`
+  decoding 2.7x faster in the harness. To see it, add a mixed-type call to
+  the benchmark's `main()` before measuring.
 - **Small sizes are the real use** for Base-58 (25-64 byte keys and
   addresses). A change that wins at 1 KB and loses at 32 B is a regression.
 - **A harness shifts by about 10%** when you add variants (code layout, global

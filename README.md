@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -18,7 +18,7 @@
 </p>
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
-Base-32, Base-36, Base-58, Base-62, Base-64, Base-85, BigInt, UTF-8, and the
+Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, BigInt, UTF-8, and the
 PHC / Modular Crypt Format —
 with a rich set of alphabet variants, optional padding, and zero dependencies.
 
@@ -42,7 +42,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-58, Base-62, Base-64, Base-85, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, and bcrypt.                                                          |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -106,6 +106,7 @@ Every snippet in this README is also a runnable program in the
 | Hexadecimal (Base-16) | `Base16Codec` | `toHex`, `toHexBytes`       | `fromHex`, `tryFromHex`       |   [RFC-4648][rfc4648]    |
 | Base-32               | `Base32Codec` | `toBase32`, `toBase32Bytes` | `fromBase32`, `tryFromBase32` |   [RFC-4648][rfc4648]    |
 | Base-36               | `Base36Codec` | `toBase36`, `toBase36Bytes` | `fromBase36`, `tryFromBase36` |            —             |
+| Base-45               | `Base45Codec` | `toBase45`, `toBase45Bytes` | `fromBase45`, `tryFromBase45` |   [RFC-9285][rfc9285]    |
 | Base-58               | `Base58Codec` | `toBase58`, `toBase58Bytes` | `fromBase58`, `tryFromBase58` |     [Draft][base58]      |
 | Base-62               | `Base62Codec` | `toBase62`, `toBase62Bytes` | `fromBase62`, `tryFromBase62` |            —             |
 | Base-64               | `Base64Codec` | `toBase64`, `toBase64Bytes` | `fromBase64`, `tryFromBase64` |   [RFC-4648][rfc4648]    |
@@ -116,6 +117,7 @@ Every snippet in this README is also a runnable program in the
 
 [rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
+[rfc9285]: https://www.rfc-editor.org/rfc/rfc9285
 [base58]: https://datatracker.ietf.org/doc/html/draft-msporny-base58-03
 [ascii85]: https://en.wikipedia.org/wiki/Ascii85
 [z85]: https://rfc.zeromq.org/spec/32/
@@ -145,6 +147,13 @@ there is no padding:
 
 - `Base36Codec.standard` — `0123456789abcdefghijklmnopqrstuvwxyz` (default)
 - `Base36Codec.upper` — `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`
+
+**Base-45** (RFC-9285, the alphanumeric mode of QR codes) — each group of 2
+bytes is written as 3 characters, and a final byte as 2. There is no padding,
+and decoding accepts only uppercase:
+
+- `Base45Codec.standard` — `` 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./: ``
+  (default; note the space)
 
 **Base-58** — pass a `codec:` to pick an alphabet. Each leading zero byte is
 written as the alphabet's first character, and there is no padding:

@@ -8,6 +8,7 @@ import 'base16.dart' as base16;
 import 'base2.dart' as base2;
 import 'base32.dart' as base32;
 import 'base36.dart' as base36;
+import 'base45.dart' as base45;
 import 'base58.dart' as base58;
 import 'base62.dart' as base62;
 import 'base64.dart' as base64;
@@ -52,6 +53,9 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     "Base-36": [
       base36.ConvertlibBase36Encode(size),
       base36.BigIntBase36Encode(size),
+    ],
+    "Base-45": [
+      base45.ConvertlibBase45Encode(size),
     ],
     "Base-58": [
       base58.ConvertlibBase58Encode(size),
@@ -107,6 +111,9 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     "Base-36": [
       base36.ConvertlibBase36Decode(size),
       base36.BigIntBase36Decode(size),
+    ],
+    "Base-45": [
+      base45.ConvertlibBase45Decode(size),
     ],
     "Base-58": [
       base58.ConvertlibBase58Decode(size),

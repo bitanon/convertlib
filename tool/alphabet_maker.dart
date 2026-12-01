@@ -159,4 +159,9 @@ void main() {
   //     r"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~";
   // encoding("_base85EncodingRfc1924", rfc1924);
   // decoding("_base85DecodingRfc1924", [rfc1924]);
+
+  // RFC 9285: the 45 characters of the QR code alphanumeric mode.
+  // const base45 = r"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";
+  // encoding("_base45Encoding", base45);
+  // decoding("_base45Decoding", [base45]);
 }

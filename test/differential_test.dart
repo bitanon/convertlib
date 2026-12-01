@@ -188,6 +188,24 @@ void main() {
       }
     });
 
+    // RFC 9285, section 4: no package implements Base-45, so the formula
+    // itself, with `%` and `~/` over the alphabet string.
+    test('base45 vs the RFC 9285 formula', () {
+      const a = r'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:';
+      for (int i = 0; i < rounds; ++i) {
+        var b = rndBytes(rng.nextInt(65));
+        var want = StringBuffer();
+        int k;
+        for (k = 0; k + 1 < b.length; k += 2) {
+          final n = b[k] * 256 + b[k + 1];
+          want.write('${a[n % 45]}${a[n ~/ 45 % 45]}${a[n ~/ 2025]}');
+        }
+        if (k < b.length) want.write('${a[b[k] % 45]}${a[b[k] ~/ 45]}');
+        expect(toBase45(b), want.toString(), reason: 'round=$i input=$b');
+        expect(fromBase45(want.toString()), b, reason: 'round=$i');
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);
@@ -346,6 +364,15 @@ void main() {
     test('base85 git (RFC 1924 alphabet)', () {
       expect(alpha85(Base85Codec.git),
           r'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~');
+    });
+
+    // A single byte v below 45 encodes to digit v, then `0`. Expected string:
+    // RFC 9285, section 4.2.
+    test('base45', () {
+      expect(
+          String.fromCharCodes(List.generate(
+              45, (v) => Base45Codec.standard.encoder.convert([v])[0])),
+          r'0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:');
     });
 
     test('base58 bitcoin', () {

@@ -27,6 +27,7 @@ void main() {
 
   print("base36 => ${toBase36(inp)}");
   print("base36 (upper) => ${toBase36(inp, upper: true)}");
+  print("base45 => ${toBase45(inp)}");
   print("base58 => ${toBase58(inp)}");
   print("base58 (flickr) => ${toBase58(inp, codec: Base58Codec.flickr)}");
   print("base58 (ripple) => ${toBase58(inp, codec: Base58Codec.ripple)}");
