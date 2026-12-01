@@ -119,6 +119,14 @@ operations.
   sizes on node: small inputs lost 10-25%. Leave web code alone unless node
   numbers win everywhere. Benchmark node only when changing web-only code
   (`dart compile js -O2 x.dart -o x.js && node x.js`).
+- **wasm is a third machine**, measured with `dart test -P wasm` in Chrome
+  (node 20 is too old for dart2wasm output). Its numbers swing with code
+  shape: a scan copied into a harness ranked opposite to the same scan called
+  from the library, and moving a dispatch from a `=>` expression into an
+  early `if` made short input 36% slower. Only trust end-to-end A/B runs of
+  the public API, alternating versions. The 64-bit ASCII scan won 8-15% from
+  1 KB but lost 17% at 64 B, so wasm uses it only from 256 bytes
+  (`utf8_ascii.dart`).
 - **Selecting code per platform:** `identical(0, 0.0)` is true only on
   dart2js, a constant each compiler folds. dart2wasm has 64-bit integers but
   neither `dart.library.io` nor `dart.library.ffi`; only the deprecated

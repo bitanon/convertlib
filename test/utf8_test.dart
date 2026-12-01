@@ -244,10 +244,16 @@ void main() {
       });
 
       // decode() skips a leading ASCII run byte by byte for the first 8 bytes,
-      // then 4 bytes at a time through an aligned Uint32List view. Cover views
-      // at every alignment, every length up to 40, and a non-ASCII sequence
-      // (or an invalid byte) at every position, against dart:convert.
+      // then through an aligned Uint32List or Uint64List view (on the VM, and
+      // on wasm from 256 bytes). Cover views at every 8-byte alignment, short
+      // and long lengths, and a non-ASCII sequence (or an invalid byte) at
+      // every position in them, against dart:convert.
       group('ASCII prefix scan', () {
+        final lengths = [
+          for (int n = 0; n <= 40; n++) n,
+          for (int n = 248; n <= 300; n++) n,
+        ];
+
         Uint8List viewAt(List<int> bytes, int offset) {
           final buf = Uint8List(bytes.length + offset + 4);
           buf.setRange(offset, offset + bytes.length, bytes);
@@ -255,8 +261,8 @@ void main() {
         }
 
         test('all ASCII, every offset and length', () {
-          for (int off = 0; off < 4; off++) {
-            for (int n = 0; n <= 40; n++) {
+          for (int off = 0; off < 8; off++) {
+            for (final n in lengths) {
               final bytes = List<int>.generate(n, (i) => 0x20 + (i % 0x5F));
               final v = viewAt(bytes, off);
               expect(decoder.decode(v), utf8.decode(bytes),
@@ -272,8 +278,8 @@ void main() {
             [0x80], // stray continuation byte: invalid
             [0xFF], // never valid in UTF-8
           ]) {
-            for (int off = 0; off < 4; off++) {
-              for (int at = 0; at <= 36; at++) {
+            for (int off = 0; off < 8; off++) {
+              for (final at in lengths) {
                 final bytes = [
                   ...List<int>.filled(at, 0x61),
                   ...seq,

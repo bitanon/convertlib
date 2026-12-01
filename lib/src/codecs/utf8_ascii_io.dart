@@ -6,10 +6,11 @@ import 'dart:typed_data';
 /// Returns the length of the leading run of ASCII bytes in the first [len]
 /// bytes of [b].
 ///
-/// This is the VM version, selected by a conditional import on
-/// `dart.library.io`. It tests 8 bytes per step through a [Uint64List] view,
-/// and ORs 4 words together so that a long ASCII run costs one branch per 32
-/// bytes. The web uses the 32-bit version in `utf8_ascii.dart` instead.
+/// This is the 64-bit version, selected by a conditional import on
+/// `dart.library.io` for the VM, and called by `utf8_ascii.dart` on wasm. It
+/// tests 8 bytes per step through a [Uint64List] view, and ORs 4 words
+/// together so that a long ASCII run costs one branch per 32 bytes. dart2js
+/// uses the 32-bit version in `utf8_ascii.dart` instead.
 ///
 /// The first 8 bytes are checked one at a time, so text that is not ASCII
 /// returns before allocating anything. Byte order does not matter.
