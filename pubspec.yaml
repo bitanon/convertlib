@@ -1,14 +1,14 @@
 name: convertlib
-description: Fast and error resilient codecs. Supports Base2, Base8, Base16,
-  Base32, Base64, BigInt, UTF-8, and the PHC/crypt string format.
+description: Fast, zero-dependency codecs for Base2/8/16/32/36/45/58/62/64/85,
+  Bech32, Punycode, percent (URL), BigInt, UTF-8, and the PHC/crypt format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
 version: 3.7.0
 
 topics:
-  - codec
   - encoding
   - base64
+  - base58
   - base32
   - hex
 
