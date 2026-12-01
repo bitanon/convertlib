@@ -52,6 +52,8 @@ void main() {
   print("fromPunycode => ${fromPunycode('xn--mnchen-3ya.de', domain: true)}");
   print("imap utf-7 => ${toImapUtf7('Entwürfe')}");
   print("fromImapUtf7 => ${fromImapUtf7('Entw&APw-rfe')}");
+  print("multibase => ${toMultibase(inp, Multibase.base58Btc)}");
+  print("fromMultibase => ${fromMultibase('z7paNL19xttacUY')}");
   print('');
 
   print("percent => ${toPercent(utf8.encode('a b/é'))}");

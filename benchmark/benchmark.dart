@@ -3,6 +3,8 @@
 
 import 'dart:io';
 
+import 'package:convertlib/convertlib.dart' show Multibase;
+
 import '_base.dart';
 import 'base16.dart' as base16;
 import 'base2.dart' as base2;
@@ -18,6 +20,7 @@ import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'imap_utf7.dart' as imap;
+import 'multibase.dart' as multibase;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -92,6 +95,20 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     ],
     "IMAP UTF-7": [
       imap.ConvertlibImapUtf7Encode(size),
+    ],
+    "Multibase base58btc": [
+      multibase.ConvertlibMultibaseEncode(Multibase.base58Btc, size),
+      multibase.MultibasePackageEncode(Multibase.base58Btc, size),
+    ],
+    "Multibase base64urlpad": [
+      multibase.ConvertlibMultibaseEncode(Multibase.base64UrlPad, size),
+      multibase.MultibasePackageEncode(Multibase.base64UrlPad, size),
+    ],
+    "Multibase base8": [
+      multibase.ConvertlibMultibaseEncode(Multibase.base8, size),
+    ],
+    "Multibase base10": [
+      multibase.ConvertlibMultibaseEncode(Multibase.base10, size),
     ],
     "Percent": [
       percent.ConvertlibPercentEncode(size),
@@ -172,6 +189,20 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     ],
     "IMAP UTF-7": [
       imap.ConvertlibImapUtf7Decode(size),
+    ],
+    "Multibase base58btc": [
+      multibase.ConvertlibMultibaseDecode(Multibase.base58Btc, size),
+      multibase.MultibasePackageDecode(Multibase.base58Btc, size),
+    ],
+    "Multibase base64urlpad": [
+      multibase.ConvertlibMultibaseDecode(Multibase.base64UrlPad, size),
+      multibase.MultibasePackageDecode(Multibase.base64UrlPad, size),
+    ],
+    "Multibase base8": [
+      multibase.ConvertlibMultibaseDecode(Multibase.base8, size),
+    ],
+    "Multibase base10": [
+      multibase.ConvertlibMultibaseDecode(Multibase.base10, size),
     ],
     "Percent": [
       percent.ConvertlibPercentDecode(size),
@@ -372,8 +403,8 @@ void dumpHeaders() {
   dump('');
   dump("> UTF-8 throughput is measured per source code point, not per byte.");
   dump("> Crypt throughput is measured per character of the hash string.");
-  dump(
-      "> Base-36, Base-58 and Base-62 are quadratic in the input size, so their "
+  dump("> Base-36, Base-58, Base-62 and multibase base10 are quadratic in the "
+      "input size, so their "
       "payload is capped at ${formatSize(base58.base58MaxSize)}.");
   dump('');
 }

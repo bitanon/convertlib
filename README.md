@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;IMAP&nbsp;UTF&#8209;7&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;/&nbsp;16&nbsp;/&nbsp;32&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;IMAP&nbsp;UTF&#8209;7&nbsp;&middot;&nbsp;Multibase&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;/&nbsp;16&nbsp;/&nbsp;32&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -19,9 +19,9 @@
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
 Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
-IMAP UTF-7, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16,
-UTF-32, and the PHC / Modular Crypt Format — with a rich set of alphabet
-variants, optional padding, and zero dependencies.
+IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt,
+UTF-8, UTF-16, UTF-32, and the PHC / Modular Crypt Format — with a rich set of
+alphabet variants, optional padding, and zero dependencies.
 
 `convertlib` is the foundation layer of a three-package family:
 
@@ -43,7 +43,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                    |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -116,6 +116,7 @@ Every snippet in this README is also a runnable program in the
 | SegWit address        | `SegwitCodec` | `toSegwitAddress`           | `fromSegwitAddress`, `tryFromSegwitAddress` |   [BIP-173][bip173], [BIP-350][bip350]   |
 | Punycode              | `PunycodeCodec` | `toPunycode`              | `fromPunycode`, `tryFromPunycode` |   [RFC-3492][rfc3492], [RFC-3490][rfc3490]   |
 | IMAP UTF-7            | `ImapUtf7Codec` | `toImapUtf7`              | `fromImapUtf7`, `tryFromImapUtf7` |   [RFC-3501][rfc3501]    |
+| Multibase             | `Multibase`   | `toMultibase`               | `fromMultibase`, `tryFromMultibase` |   [Multibase][multibase]   |
 | Percent (URL)         | `PercentCodec` | `toPercent`, `toPercentBytes` | `fromPercent`, `tryFromPercent` |   [RFC-3986][rfc3986]    |
 | Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` |   [RFC-2045][rfc2045], [RFC-2047][rfc2047]   |
 | BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
@@ -136,6 +137,7 @@ Every snippet in this README is also a runnable program in the
 [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
 [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
 [rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
+[multibase]: https://github.com/multiformats/multibase
 [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
 [rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
 [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
@@ -261,6 +263,20 @@ its UTF-16BE, and `-`: `Entwürfe` ⇄ `Entw&APw-rfe`. Pass `lenient: true` or a
 - `ImapUtf7Codec.lenient` — decoding also accepts printable ASCII in Base-64,
   two runs in a row, a run without its `-`, a stray `&`, and raw non-ASCII.
   Both still throw on a run that cannot be decoded.
+
+**Multibase** — self-describing text: a prefix character names the encoding
+of the rest (`z` base58btc, `m` Base-64, `f` hex, …), so `fromMultibase` needs
+no other argument. `toMultibase(utf8.encode('yes mani !'), Multibase.base58Btc)`
+is `z7paNL19xttacUY`, and `Multibase.of(text)` tells which encoding a text
+uses. The `Multibase` enum has every encoding of the [multibase table][multibase]
+except `proquint` and `base256emoji`, each checked against its official test
+vectors: `base2`, `base8`, `base10`, `base16`, `base16Upper`, the base32 family
+(`base32`, `base32Upper`, `base32Pad`, `base32PadUpper`, `base32Hex`,
+`base32HexUpper`, `base32HexPad`, `base32HexPadUpper`, `base32Z`), `base36`,
+`base36Upper`, `base45`, `base58Btc`, `base58Flickr`, and the base64 family
+(`base64`, `base64Pad`, `base64Url`, `base64UrlPad`). Leading zero bytes are
+kept, and base16, base32 and base36 decode in either case. Multibase `base8`
+groups bits from the start, as RFC 4648 does, unlike `toOctal`.
 
 **Percent / URL** (RFC 3986) — each byte outside the unreserved characters is
 written as `%` and two uppercase hex digits: the UTF-8 of `a b/é` ⇄

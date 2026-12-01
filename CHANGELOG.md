@@ -27,6 +27,11 @@
   (`ImapUtf7Codec`, `toImapUtf7`, `fromImapUtf7`, `tryFromImapUtf7`), with
   `standard`, which decodes only the form an encoder writes, and `lenient`,
   which decodes any input it can.
+- Add multibase (`Multibase`, `toMultibase`, `fromMultibase`,
+  `tryFromMultibase`): the `Multibase` enum has every encoding of the
+  multibase table except `proquint` and `base256emoji`, each checked against
+  the official test vectors, and `Multibase.of` finds the encoding of a text
+  from its prefix.
 
 # 3.7.0
 

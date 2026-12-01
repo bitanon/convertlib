@@ -214,4 +214,13 @@ void main() {
   // decoding("_qpHeaderSafe", [
   //   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!*+-/",
   // ]);
+
+  // Multibase: the octal of `base8`, in 3-bit groups from the start as in
+  // RFC 4648, and the decimal digits of `base10`.
+  // const octal = "01234567";
+  // const decimal = "0123456789";
+  // encoding("_base8Encoding", octal);
+  // decoding("_base8Decoding", [octal]);
+  // encoding("_base10Encoding", decimal);
+  // decoding("_base10Decoding", [decimal]);
 }

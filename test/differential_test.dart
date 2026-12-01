@@ -414,6 +414,32 @@ void main() {
       }
     });
 
+    test('multibase base8 and base10 vs bit strings and BigInt', () {
+      for (int i = 0; i < rounds; ++i) {
+        final b = rndBytes(rng.nextInt(40));
+        final bits = b.map((x) => x.toRadixString(2).padLeft(8, '0')).join();
+        final padded = bits.padRight((bits.length + 2) ~/ 3 * 3, '0');
+        final octal = [
+          for (int k = 0; k < padded.length; k += 3)
+            int.parse(padded.substring(k, k + 3), radix: 2)
+        ].join();
+        int zeros = 0;
+        while (zeros < b.length && b[zeros] == 0) {
+          zeros++;
+        }
+        final rest = b.sublist(zeros);
+        final decimal = '0' * zeros +
+            (rest.isEmpty
+                ? ''
+                : BigInt.parse(hexRef(rest), radix: 16).toString());
+        expect(toMultibase(b, Multibase.base8), '7$octal', reason: 'round=$i');
+        expect(toMultibase(b, Multibase.base10), '9$decimal',
+            reason: 'round=$i');
+        expect(fromMultibase('7$octal'), b, reason: 'round=$i');
+        expect(fromMultibase('9$decimal'), b, reason: 'round=$i');
+      }
+    });
+
     test('imap utf-7 vs a dart:convert model of RFC 3501', () {
       // Printable ASCII stands for itself, `&` is `&-`, and each run of
       // other code units is `&` + unpadded Base-64 of its UTF-16BE, with `,`

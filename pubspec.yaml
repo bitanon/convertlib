@@ -36,6 +36,7 @@ dev_dependencies:
   hex: ^0.2.0
   pointycastle: '>=3.7.3 <5.0.0'
   base_x: ^2.0.1
+  multibase: ^1.0.0
 
 funding:
   - https://paypal.me/bitan0n

@@ -83,6 +83,16 @@ void main() {
   print("tryFromImapUtf7('&AGE-') => ${tryFromImapUtf7('&AGE-')}");
   print('');
 
+  print("multibase (base58btc) => ${toMultibase(inp, Multibase.base58Btc)}");
+  print("multibase (base64url) => ${Multibase.base64Url.encode(inp)}");
+  print("fromMultibase => ${fromMultibase('mAHllcyBtYW5pICE')}");
+  print("Multibase.of('z7paNL19xttacUY') => "
+      "${Multibase.of('z7paNL19xttacUY')?.code}");
+  print("Multibase.base16.decode('f00ff') => "
+      "${Multibase.base16.decode('f00ff')}");
+  print("tryFromMultibase('1abc') => ${tryFromMultibase('1abc')}");
+  print('');
+
   print("percent => ${toPercent(utf8.encode('a b/é'))}");
   print("percent (component) => ${toPercent(inp, component: true)}");
   print("percent (form) => ${toPercent(utf8.encode('a b+c'), form: true)}");
