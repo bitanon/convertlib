@@ -5,6 +5,16 @@ import 'dart:typed_data';
 
 import 'codecs/utf8.dart';
 
+UTF8Codec _codecFromParameters({
+  bool allowMalformed = false,
+}) {
+  if (allowMalformed) {
+    return UTF8Codec.lenient;
+  } else {
+    return UTF8Codec.standard;
+  }
+}
+
 /// Converts UTF-8 character code points to 8-bit UTF-8 octet sequence.
 ///
 /// Parameters:
@@ -22,37 +32,43 @@ Uint8List toUtf8(
   String input, {
   UTF8Codec codec = UTF8Codec.standard,
 }) =>
-    codec.encoder.convert(input.codeUnits);
+    codec.encoder.encode(input);
 
 /// Converts 8-bit UTF-8 octet sequence to UTF-8 character code points.
 ///
 /// Parameters:
 /// - [input] should be a valid UTF-8 octet sequence.
-/// - [codec] is the [UTF8Codec] to use.
+/// - If [allowMalformed] is true, the [UTF8Codec.lenient] codec is used:
+///   elements outside `0..255` are clipped to their low 8 bits, and each
+///   ill-formed sequence is replaced by `U+FFFD` instead of throwing.
+/// - [codec] is the [UTF8Codec] to use. It overrides [allowMalformed].
 ///
 /// Throws:
-/// - [FormatException] if the [input] is not a valid UTF-8 octet sequence.
+/// - [FormatException] if the [input] is not a valid UTF-8 octet sequence,
+///   unless [allowMalformed] is true.
 @pragma('vm:prefer-inline')
 @pragma('dart2js:tryInline')
 String fromUtf8(
   List<int> input, {
-  UTF8Codec codec = UTF8Codec.standard,
-}) =>
-    codec.decoder.decode(
-      input is Uint8List ? input : Uint8List.fromList(input),
-    );
+  bool allowMalformed = false,
+  UTF8Codec? codec,
+}) {
+  codec ??= _codecFromParameters(allowMalformed: allowMalformed);
+  return codec.decoder.decode(input);
+}
 
 /// Converts a UTF-8 octet sequence to code points, returning `null` instead of
 /// throwing when the [input] is not a valid UTF-8 octet sequence.
 ///
 /// This is the non-throwing counterpart of [fromUtf8]. See [fromUtf8] for the
-/// meaning of [codec].
+/// meaning of [allowMalformed] and [codec].
 String? tryFromUtf8(
   List<int> input, {
-  UTF8Codec codec = UTF8Codec.standard,
+  bool allowMalformed = false,
+  UTF8Codec? codec,
 }) {
   try {
-    return fromUtf8(input, codec: codec);
+    return fromUtf8(input, allowMalformed: allowMalformed, codec: codec);
   } on FormatException {
     return null;
   }

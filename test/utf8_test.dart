@@ -228,6 +228,199 @@ void main() {
         expect(decoder.target, 32);
       });
 
+      // decode() skips a leading ASCII run byte by byte for the first 8 bytes,
+      // then 4 bytes at a time through an aligned Uint32List view. Cover views
+      // at every alignment, every length up to 40, and a non-ASCII sequence
+      // (or an invalid byte) at every position, against dart:convert.
+      group('ASCII prefix scan', () {
+        Uint8List viewAt(List<int> bytes, int offset) {
+          final buf = Uint8List(bytes.length + offset + 4);
+          buf.setRange(offset, offset + bytes.length, bytes);
+          return Uint8List.view(buf.buffer, offset, bytes.length);
+        }
+
+        test('all ASCII, every offset and length', () {
+          for (int off = 0; off < 4; off++) {
+            for (int n = 0; n <= 40; n++) {
+              final bytes = List<int>.generate(n, (i) => 0x20 + (i % 0x5F));
+              final v = viewAt(bytes, off);
+              expect(decoder.decode(v), utf8.decode(bytes),
+                  reason: 'offset $off length $n');
+            }
+          }
+        });
+        test('one non-ASCII sequence at every position', () {
+          for (final seq in [
+            [0xC3, 0xA9], // U+00E9
+            [0xE2, 0x82, 0xAC], // U+20AC
+            [0xF0, 0x9F, 0x98, 0x80], // U+1F600
+            [0x80], // stray continuation byte: invalid
+            [0xFF], // never valid in UTF-8
+          ]) {
+            for (int off = 0; off < 4; off++) {
+              for (int at = 0; at <= 36; at++) {
+                final bytes = [
+                  ...List<int>.filled(at, 0x61),
+                  ...seq,
+                  ...List<int>.filled(3, 0x62),
+                ];
+                final v = viewAt(bytes, off);
+                String? want, got;
+                try {
+                  want = utf8.decode(bytes);
+                } on FormatException {
+                  want = null;
+                }
+                try {
+                  got = decoder.decode(v);
+                } on FormatException {
+                  got = null;
+                }
+                expect(got, want, reason: '$seq at $at, offset $off');
+              }
+            }
+          }
+        });
+      });
+
+      // Regression: a plain List<int> used to go through Uint8List.fromList,
+      // which clips each element to its low 8 bits, so [0x141] decoded as "A".
+      // dart:convert rejects every one of these inputs.
+      group('rejects elements outside 0..255', () {
+        for (final input in [
+          [0x141],
+          [0x100],
+          [-1],
+          [0x41, 0x1C3, 0xA9], // 0x1C3 clips to 0xC3, a valid lead byte
+        ]) {
+          test('$input', () {
+            expect(() => utf8.decode(input), throwsFormatException);
+            expect(() => fromUtf8(input), throwsFormatException);
+            expect(() => decoder.convert(input), throwsFormatException);
+            expect(() => decoder.decode(input), throwsFormatException);
+            expect(tryFromUtf8(input), isNull);
+          });
+        }
+        test('plain List<int> within range still decodes (ASCII prefix)', () {
+          expect(fromUtf8(List<int>.filled(40, 0x41)), 'A' * 40);
+        });
+        test('plain List<int> within range still decodes', () {
+          expect(fromUtf8(<int>[0x41, 0xC3, 0xA9]), 'Aé');
+          expect(decoder.convert(<int>[0x41, 0xC3, 0xA9]), [0x41, 0xE9]);
+        });
+      });
+
+      // Each input ends with the offending byte, so its position is the last
+      // index. The cases reach it after each kind of run in `convert`.
+      void rejectsLast(String message, List<List<int>> inputs) {
+        for (final input in inputs) {
+          final x = input.last, p = input.length - 1;
+          test('$input', () {
+            expect(() => utf8.decode(input), throwsFormatException);
+            expect(
+              () => decoder.convert(input),
+              throwsA(isA<FormatException>()
+                  .having((e) => e.message, 'message', '$message $x at $p')),
+            );
+            expect(
+              () => decoder.decode(input),
+              throwsA(isA<FormatException>()
+                  .having((e) => e.message, 'message', '$message $x at $p')),
+            );
+            expect(tryFromUtf8(input), isNull);
+          });
+        }
+      }
+
+      // A continuation byte (0x80..0xBF) is never a valid lead byte
+      // (RFC 3629, section 3).
+      group('rejects an unexpected continuation byte', () {
+        rejectsLast('Unexpected continuation byte', [
+          [0x80], // at the start
+          [0xBF], // top of the range
+          [0x41, 0x80], // after ASCII
+          [0xC3, 0xA9, 0x80], // after "é" (2-byte)
+          [0xE4, 0xB8, 0xAD, 0xBF], // after "中" (3-byte)
+          [0xF0, 0x9F, 0x98, 0x80, 0x80], // after "😀" (4-byte)
+        ]);
+      });
+
+      // 0xF8..0xFF never appear in UTF-8 (RFC 3629, section 1): 0xF8..0xFD were
+      // RFC 2279's 5- and 6-byte leads, and 0xFE/0xFF were never valid.
+      group('rejects an invalid lead byte', () {
+        rejectsLast('Invalid lead byte', [
+          [0xF8], // old 5-byte lead
+          [0xFB],
+          [0xFC], // old 6-byte lead
+          [0xFD],
+          [0xFE], // never valid
+          [0xFF],
+          [0x41, 0xF8], // after ASCII
+          [0xC3, 0xA9, 0xFC], // after "é" (2-byte)
+          [0xE4, 0xB8, 0xAD, 0xFE], // after "中" (3-byte)
+          [0xF0, 0x9F, 0x98, 0x80, 0xFF], // after "😀" (4-byte)
+        ]);
+      });
+
+      // The decoder has a fast path for all but the last 3 bytes and a
+      // checked loop for the rest. These sequences end in the last 3 bytes,
+      // so the checked loop decodes or rejects them. Expected values come
+      // from dart:convert.
+      group('sequences in the last 3 bytes', () {
+        for (final input in [
+          [0x41, 0x42, 0xC3, 0xA9], // "ABé"
+          [0x41, 0xE4, 0xB8, 0xAD], // "A中"
+          [0x41, 0x42, 0x43, 0xC3, 0xA9], // "ABCé"
+        ]) {
+          test('decodes $input', () {
+            final expected = utf8.decode(input);
+            expect(decoder.decode(input), expected);
+            expect(decoder.convert(input), expected.runes.toList());
+          });
+        }
+        for (final input in [
+          [0x41, 0x42, 0x43, 0xC3], // 2-byte, 1 of 2
+          [0x41, 0x42, 0x43, 0xE4], // 3-byte, 1 of 3
+          [0x41, 0x42, 0xE4, 0xB8], // 3-byte, 2 of 3
+          [0x41, 0x42, 0x43, 0xF0], // 4-byte, 1 of 4
+          [0x41, 0x42, 0xF0, 0x9F], // 4-byte, 2 of 4
+          [0x41, 0xF0, 0x9F, 0x98], // 4-byte, 3 of 4
+        ]) {
+          test('rejects truncated $input', () {
+            expect(() => utf8.decode(input), throwsFormatException);
+            expect(() => decoder.decode(input), throwsFormatException);
+            expect(() => decoder.convert(input), throwsFormatException);
+          });
+        }
+      });
+
+      // The fast path stops at an invalid sequence and the checked loop
+      // reports it, so a rejection must carry the same message wherever the
+      // sequence sits. U+110000 (0xF4 0x90 0x80 0x80) is above the Unicode
+      // range (RFC 3629, section 3).
+      test('rejects U+110000 with the same message at any position', () {
+        for (final prefix in [
+          <int>[],
+          [0x41],
+          List<int>.filled(40, 0x41),
+          [0xC3, 0xA9, 0x41],
+        ]) {
+          final input = [...prefix, 0xF4, 0x90, 0x80, 0x80, 0x41, 0x41];
+          final at = prefix.length + 3;
+          expect(() => utf8.decode(input), throwsFormatException);
+          for (final f in <Object Function()>[
+            () => decoder.convert(input),
+            () => decoder.decode(input),
+          ]) {
+            expect(
+              f,
+              throwsA(isA<FormatException>().having(
+                  (e) => e.message, 'message', 'Above U+10FFFF at $at')),
+            );
+          }
+        }
+      });
+
       test('convert decodes pure ASCII to code points', () {
         // Exercises the ASCII branch and the `n == len` fast return.
         expect(decoder.convert('AB'.codeUnits), equals([0x41, 0x42]));
@@ -395,8 +588,8 @@ void main() {
       test('with 5 or more bytes', () {
         expect(
           () => decoder.convert([0xF8]),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Invalid code 248 at 0')),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Invalid lead byte 248 at 0')),
         );
       });
     });
@@ -429,8 +622,8 @@ void main() {
         ),
         'lone continuation byte': _BadSeq(
           [0x80],
-          'Invalid code 128 at 8',
-          'Invalid code 128 at 8',
+          'Unexpected continuation byte 128 at 8',
+          'Unexpected continuation byte 128 at 8',
         ),
         'truncated 3-byte sequence': _BadSeq(
           [0xE1, 0x80],
@@ -494,8 +687,8 @@ void main() {
         ),
         '5 or more byte lead': _BadSeq(
           [0xF8],
-          'Invalid code 248 at 8',
-          'Invalid code 248 at 8',
+          'Invalid lead byte 248 at 8',
+          'Invalid lead byte 248 at 8',
         ),
       };
       badSequences.forEach((name, bad) {
@@ -714,6 +907,173 @@ void main() {
           );
         });
       });
+    });
+  });
+
+  // With `allowMalformed`, ill-formed input decodes instead of throwing.
+  // Elements outside 0..255 are clipped to their low 8 bits, then the bytes
+  // decode exactly as `dart:convert` does with `allowMalformed: true`: one
+  // U+FFFD per maximal subpart (Unicode 15.0, section 3.9).
+  group('allowMalformed', () {
+    const lenient = UTF8Codec.lenient;
+
+    // The reference: clip like `Uint8List.fromList`, then `dart:convert`.
+    String reference(List<int> input) =>
+        utf8.decode(Uint8List.fromList(input), allowMalformed: true);
+
+    group('parameter overrides', () {
+      test('allowMalformed selects the lenient codec', () {
+        expect(fromUtf8([0x80], allowMalformed: true), '�');
+        expect(tryFromUtf8([0x80], allowMalformed: true), '�');
+        expect(() => fromUtf8([0x80]), throwsFormatException);
+        expect(tryFromUtf8([0x80]), isNull);
+      });
+      test('codec beats allowMalformed', () {
+        expect(
+          () =>
+              fromUtf8([0x80], allowMalformed: true, codec: UTF8Codec.standard),
+          throwsFormatException,
+        );
+        expect(fromUtf8([0x80], codec: lenient), '�');
+      });
+      test('the lenient decoder reports allowMalformed', () {
+        expect(lenient.decoder.allowMalformed, isTrue);
+        expect(UTF8Codec.standard.decoder.allowMalformed, isFalse);
+        expect(const UTF8Decoder().allowMalformed, isFalse);
+      });
+    });
+
+    group('clips elements outside 0..255', () {
+      for (final c in <List<Object>>[
+        [
+          <int>[0x141],
+          'A'
+        ], // 0x141 & 0xFF == 0x41
+        [
+          <int>[0x100],
+          '\u0000'
+        ],
+        [
+          <int>[-1],
+          '�'
+        ], // 0xFF, never valid in UTF-8
+        [
+          <int>[0x41, 0x1C3, 0xA9],
+          'Aé'
+        ], // 0x1C3 -> 0xC3, "é"
+      ]) {
+        final input = c[0] as List<int>;
+        test('$input', () {
+          expect(reference(input), c[1]);
+          expect(fromUtf8(input, allowMalformed: true), c[1]);
+          expect(lenient.decoder.convert(input), (c[1] as String).runes);
+        });
+      }
+      test('valid input is unchanged', () {
+        final s = 'Aé中\u{1F600}';
+        expect(fromUtf8(toUtf8(s).toList(), allowMalformed: true), s);
+        expect(fromUtf8(toUtf8(s), allowMalformed: true), s);
+      });
+    });
+
+    // Unicode 15.0, section 3.9, Table 3-8: "U+FFFD for Non-Shortest Form
+    // Sequences" and the maximal subpart example.
+    test('Unicode Table 3-8 example', () {
+      const input = [
+        0x61, 0xF1, 0x80, 0x80, 0xE1, 0x80, 0xC2, //
+        0x62, 0x80, 0x63, 0x80, 0xBF, 0x64,
+      ];
+      const expected = 'a���b�c��d';
+      expect(reference(input), expected);
+      expect(fromUtf8(input, allowMalformed: true), expected);
+      expect(lenient.decoder.convert(input), expected.runes);
+    });
+
+    test('known answers match dart:convert', () {
+      for (final c in <List<Object>>[
+        [
+          <int>[0x80],
+          1
+        ], // lone continuation byte
+        [
+          <int>[0xC0, 0x80],
+          2
+        ], // overlong: no valid subpart
+        [
+          <int>[0xE0, 0x80, 0x80],
+          3
+        ], // overlong 3-byte
+        [
+          <int>[0xED, 0xA0, 0x80],
+          3
+        ], // surrogate U+D800
+        [
+          <int>[0xF4, 0x90, 0x80, 0x80],
+          4
+        ], // above U+10FFFF
+        [
+          <int>[0xE4, 0xB8],
+          1
+        ], // truncated 3-byte: one subpart
+        [
+          <int>[0xF0, 0x9F, 0x98],
+          1
+        ], // truncated 4-byte: one subpart
+        [
+          <int>[0xFF],
+          1
+        ], // never valid
+      ]) {
+        final input = c[0] as List<int>;
+        final expected = '�' * (c[1] as int);
+        expect(reference(input), expected, reason: '$input');
+        for (final prefix in [<int>[], List.filled(9, 0x41)]) {
+          for (final suffix in [<int>[], List.filled(9, 0x42)]) {
+            final full = [...prefix, ...input, ...suffix];
+            final want = 'A' * prefix.length + expected + 'B' * suffix.length;
+            expect(fromUtf8(full, allowMalformed: true), want, reason: '$full');
+            expect(lenient.decoder.convert(full), want.runes.toList(),
+                reason: '$full');
+          }
+        }
+      }
+    });
+
+    // Differential: random and edge-case inputs against dart:convert, through
+    // both `decode` and `convert`, as `Uint8List` and plain `List<int>`.
+    test('agrees with dart:convert on random and edge-case bytes', () {
+      const edge = [
+        0x00, 0x41, 0x7F, 0x80, 0x8F, 0x90, 0x9F, 0xA0, 0xBF, 0xC0, 0xC1, //
+        0xC2, 0xDF, 0xE0, 0xE1, 0xED, 0xEF, 0xF0, 0xF1, 0xF4, 0xF5, 0xFF,
+      ];
+      void check(List<int> input) {
+        final expected = reference(input);
+        final u = Uint8List.fromList(input);
+        expect(lenient.decoder.decode(u), expected, reason: '$input');
+        expect(lenient.decoder.decode(input), expected, reason: '$input');
+        expect(lenient.decoder.convert(u), expected.runes.toList(),
+            reason: '$input');
+      }
+
+      // Every 1 to 3 edge byte sequence, after 0, 1 and 5 ASCII bytes, so
+      // both the fast loop and the tail see it.
+      for (final pre in [0, 1, 5]) {
+        final p = List.filled(pre, 0x41);
+        for (final a in edge) {
+          check([...p, a]);
+          for (final b in edge) {
+            check([...p, a, b]);
+            for (final c in edge) {
+              check([...p, a, b, c]);
+            }
+          }
+        }
+      }
+      // Random bytes, biased towards high bytes so that sequences start often.
+      for (int i = 0; i < 2000; i++) {
+        final input = randomNumbers(i % 40, start: 0x60, stop: 0xFF);
+        check(input);
+      }
     });
   });
 }

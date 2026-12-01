@@ -143,6 +143,14 @@ to drop `=`, or a `codec:`:
 - `BigIntCodec.msbFirst` — treats bytes in big-endian order
 - `BigIntCodec.lsbFirst` — treats bytes in little-endian order (default)
 
+**UTF-8** — pass `allowMalformed: true` (or a `codec:`) to decode ill-formed
+input instead of throwing:
+
+- `UTF8Codec.standard` — rejects ill-formed input with a `FormatException`
+  (default)
+- `UTF8Codec.lenient` — clips input values outside `0..255` to their low 8 bits
+  and replaces each ill-formed sequence with `U+FFFD`, as `dart:convert` does
+
 ### 🧰 Bytes, non-throwing decode, and constant-time compare
 
 - **Byte output** — the `to<Name>Bytes` encoders in the table above return the

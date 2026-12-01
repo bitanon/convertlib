@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../core/codec.dart';
 import '../core/bit.dart';
+import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 
 /*
   Char. number range  | UTF-8 octet sequence
@@ -37,10 +38,20 @@ class UTF8Encoder extends BitEncoder {
   int get target => 8;
 
   @override
-  Uint8List convert(List<int> input) {
+  @pragma('vm:prefer-inline')
+  Uint8List convert(List<int> input) => _encode(input, input.length << 2);
+
+  /// Encodes the UTF-16 code units of [input] into a UTF-8 octet sequence.
+  @pragma('vm:prefer-inline')
+  Uint8List encode(String input) => _encode(input.codeUnits, input.length * 3);
+
+  // Encodes [input] into a buffer of [capacity] octets. A code point needs at
+  // most 4 octets, but a UTF-16 code unit at most 3 (a surrogate pair is two
+  // units for four octets), so strings use a smaller buffer.
+  static Uint8List _encode(List<int> input, int capacity) {
     int len = input.length;
     int l = 0, p = 0, x, y;
-    var out = Uint8List(len << 2);
+    var out = Uint8List(capacity);
     while (p < len) {
       x = input[p];
       // Case: negative code
@@ -98,10 +109,6 @@ class UTF8Encoder extends BitEncoder {
     }
     return out.sublist(0, l);
   }
-
-  /// Encodes the UTF-16 code units of [input] into a UTF-8 octet sequence.
-  @pragma('vm:prefer-inline')
-  Uint8List encode(String input) => convert(input.codeUnits);
 }
 
 /// Decodes a UTF-8 octet sequence back into a sequence of Unicode code points.
@@ -109,10 +116,26 @@ class UTF8Encoder extends BitEncoder {
 /// Each 1 to 4 octet UTF-8 sequence is decoded into a single code point in
 /// `U+0000..U+10FFFF`. Based on [RFC-3629][rfc].
 ///
+/// By default, ill-formed input throws a [FormatException]. With
+/// [allowMalformed], input elements outside `0..255` are clipped to their low
+/// 8 bits, and each ill-formed sequence is replaced by `U+FFFD`, one per
+/// maximal subpart as in `dart:convert` ([Unicode, section 3.9][u39]).
+///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc3629
+/// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
 class UTF8Decoder extends BitDecoder {
+  /// Whether ill-formed input is tolerated instead of rejected.
+  ///
+  /// If true, an input element outside `0..255` is clipped to its low 8 bits,
+  /// and each maximal subpart of an ill-formed sequence decodes to `U+FFFD`.
+  /// If false, both throw a [FormatException].
+  final bool allowMalformed;
+
   /// Creates a new [UTF8Decoder] instance.
-  const UTF8Decoder();
+  ///
+  /// Parameters:
+  /// - [allowMalformed] tolerates ill-formed input instead of throwing.
+  const UTF8Decoder({this.allowMalformed = false});
 
   @override
   int get source => 8;
@@ -120,192 +143,245 @@ class UTF8Decoder extends BitDecoder {
   @override
   int get target => 32;
 
+  // The loop in [_decode] accepts only well-formed sequences, testing each in
+  // as few branches as possible:
+  //
+  // - Lead bytes are classified by range: 0xC2..0xDF starts 2 bytes,
+  //   0xE0..0xEF 3 bytes, and 0xF0..0xF4 4 bytes. Every other non-ASCII byte
+  //   (a continuation byte, 0xC0, 0xC1, or 0xF5..0xFF) is never a valid lead.
+  // - `c ^ 0x80` is 0..0x3F exactly when `c` is a continuation byte
+  //   0x80..0xBF, so OR-ing them tests all continuation bytes at once.
+  // - Overlong forms, surrogates, and values above U+10FFFF are rejected by a
+  //   range check on the decoded value.
+  //
+  // The loop runs while at least 4 bytes remain, so no sequence can run past
+  // the end and no length checks are needed. [_tail] decodes the last bytes.
+  // On anything else the loop stops: [_fail] reports the exact reason, or,
+  // with [allowMalformed], `U+FFFD` replaces the bytes [_skip] counts.
+
   @override
   List<int> convert(List<int> encoded) {
-    var bytes = encoded is Uint8List ? encoded : Uint8List.fromList(encoded);
+    var bytes = _toBytes(encoded, allowMalformed);
     int len = bytes.length;
     var out = Uint32List(len);
-
-    int x, n = 0, p = 0;
-    while (p < len) {
-      x = bytes[p];
-      // Case: 1-byte ASCII run
-      if (x <= 0x7F) {
-        out[n++] = x;
-        p++;
-      }
-      // Case: 2-bytes
-      else if ((x & 0xE0) == 0xC0) {
-        out[n++] = _decode2(bytes, len, p, x);
-        p += 2;
-      }
-      // Case: 3-bytes UTF-16
-      else if ((x & 0xF0) == 0xE0) {
-        out[n++] = _decode3(bytes, len, p, x);
-        p += 3;
-      }
-      // Case: 4-byte UTF-16 surrogate pair
-      else if ((x & 0xF8) == 0xF0) {
-        out[n++] = _decode4(bytes, len, p, x);
-        p += 4;
-      }
-      // Case: 5 or more bytes
-      else {
-        throw FormatException('Invalid code $x at $p');
-      }
-    }
-    if (n == len) {
-      return out;
-    }
-    return out.sublist(0, n);
+    int n = _decode(bytes, 0, out, 0, false, allowMalformed);
+    return n == len ? out : out.sublist(0, n);
   }
 
-  /// Decodes a valid UTF-8 octet sequence in [input] directly to a [String].
+  /// Decodes a UTF-8 octet sequence in [encoded] directly to a [String].
   ///
   /// This is a faster equivalent of `String.fromCharCodes(convert(...))`
-  /// that emits UTF-16 code units in a single pass. Throws a [FormatException]
-  /// if [input] is not a valid UTF-8 octet sequence.
-  String decode(Uint8List input) {
-    int len = input.length;
-    if (len == 0) return '';
+  /// that emits UTF-16 code units in a single pass. Unless [allowMalformed]
+  /// is set, throws a [FormatException] if [encoded] is not a valid UTF-8
+  /// octet sequence, including any element outside `0..255`.
+  String decode(List<int> encoded) {
+    int p, n;
+    var bytes = _toBytes(encoded, allowMalformed);
+    int len = bytes.length;
 
-    int x, y, n = 0, p = 0;
-    var units = Uint16List(len);
+    // ASCII bytes are already UTF-16 code units: all-ASCII input becomes the
+    // string directly, and a leading ASCII run is copied as is.
+    p = asciiPrefix(bytes, len);
+    if (p == len) {
+      return String.fromCharCodes(bytes);
+    }
+    var out = Uint16List(len);
+    for (n = 0; n < p; n++) {
+      out[n] = bytes[n];
+    }
+
+    n = _decode(bytes, p, out, n, true, allowMalformed);
+    return String.fromCharCodes(out, 0, n);
+  }
+
+  // Returns [input] as a [Uint8List], copying it if needed. An element
+  // outside 0..255 is clipped to its low 8 bits if [clip] is true, as
+  // `Uint8List.fromList` does, and throws otherwise.
+  @pragma('vm:prefer-inline')
+  static Uint8List _toBytes(List<int> input, bool clip) {
+    if (input is Uint8List) {
+      return input;
+    }
+    if (clip) {
+      return Uint8List.fromList(input);
+    }
+    int i, x, n = input.length;
+    var out = Uint8List(n);
+    for (i = 0; i < n; i++) {
+      x = input[i];
+      if (x < 0 || x > 0xFF) {
+        throw FormatException('Invalid byte $x at $i');
+      }
+      out[i] = x;
+    }
+    return out;
+  }
+
+  // Decodes [b] from [p] into [out] from [n], and returns the new length of
+  // [out]. A code point above U+FFFF is written as one value, or as a UTF-16
+  // surrogate pair if [utf16] is true. An ill-formed sequence becomes `U+FFFD`
+  // if [lenient] is true, and throws a [FormatException] otherwise.
+  //
+  // Inlined so each caller gets a copy for its own typed [out] list, with the
+  // constant [utf16] branch folded away.
+  @pragma('vm:prefer-inline')
+  static int _decode(
+    Uint8List b,
+    int p,
+    List<int> out,
+    int n,
+    bool utf16,
+    bool lenient,
+  ) {
+    int x, y, c1, c2, c3, end = b.length - 3;
+    while (true) {
+      while (p < end) {
+        x = b[p];
+        if (x < 0x80) {
+          out[n++] = x;
+          p++;
+        } else if (x < 0xC2) {
+          break;
+        } else if (x < 0xE0) {
+          c1 = b[p + 1];
+          if ((c1 ^ 0x80) > 0x3F) break;
+          out[n++] = ((x & 0x1F) << 6) | (c1 & 0x3F);
+          p += 2;
+        } else if (x < 0xF0) {
+          c1 = b[p + 1];
+          c2 = b[p + 2];
+          if (((c1 ^ 0x80) | (c2 ^ 0x80)) > 0x3F) break;
+          y = ((x & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
+          if (y < 0x800 || (y >= 0xD800 && y <= 0xDFFF)) break;
+          out[n++] = y;
+          p += 3;
+        } else if (x < 0xF5) {
+          c1 = b[p + 1];
+          c2 = b[p + 2];
+          c3 = b[p + 3];
+          if (((c1 ^ 0x80) | (c2 ^ 0x80) | (c3 ^ 0x80)) > 0x3F) break;
+          y = ((x & 0x7) << 18) |
+              ((c1 & 0x3F) << 12) |
+              ((c2 & 0x3F) << 6) |
+              (c3 & 0x3F);
+          if (y < 0x10000 || y > 0x10FFFF) break;
+          if (utf16) {
+            y -= 0x10000;
+            out[n++] = 0xD800 | (y >>> 10);
+            out[n++] = 0xDC00 | (y & 0x3FF);
+          } else {
+            out[n++] = y;
+          }
+          p += 4;
+        } else {
+          break;
+        }
+      }
+      if (p >= end) {
+        return _tail(b, p, out, n, lenient);
+      }
+      if (!lenient) _fail(b, p);
+      out[n++] = 0xFFFD;
+      p += _skip(b, p);
+    }
+  }
+
+  // Decodes the last bytes of [b], from [p], into [out] from [n], and returns
+  // the new length of [out]. Fewer than 4 bytes remain, so there is no 4-byte
+  // sequence, and every value fits both a code point and a UTF-16 code unit.
+  static int _tail(Uint8List b, int p, List<int> out, int n, bool lenient) {
+    int x, y, k, len = b.length;
     while (p < len) {
-      x = input[p];
-      // Case: 1-byte ASCII run
-      if (x <= 0x7F) {
-        units[n++] = x;
-        p++;
+      x = b[p];
+      y = -1; // the decoded value, or -1 if ill-formed
+      k = 1; // its length in bytes
+      if (x < 0x80) {
+        y = x;
+      } else if (x >= 0xC2 && x < 0xE0 && p + 1 < len) {
+        if ((b[p + 1] ^ 0x80) <= 0x3F) {
+          y = ((x & 0x1F) << 6) | (b[p + 1] & 0x3F);
+          k = 2;
+        }
+      } else if (x >= 0xE0 && x < 0xF0 && p + 2 < len) {
+        if (((b[p + 1] ^ 0x80) | (b[p + 2] ^ 0x80)) <= 0x3F) {
+          y = ((x & 0xF) << 12) | ((b[p + 1] & 0x3F) << 6) | (b[p + 2] & 0x3F);
+          k = 3;
+          if (y < 0x800 || (y >= 0xD800 && y <= 0xDFFF)) y = -1;
+        }
       }
-      // Case: 2-bytes
-      else if ((x & 0xE0) == 0xC0) {
-        units[n++] = _decode2(input, len, p, x);
-        p += 2;
+      if (y < 0) {
+        if (!lenient) _fail(b, p);
+        y = 0xFFFD;
+        k = _skip(b, p);
       }
-      // Case: 3-bytes
-      else if ((x & 0xF0) == 0xE0) {
-        units[n++] = _decode3(input, len, p, x);
-        p += 3;
-      }
-      // Case: 4-bytes UTF-16 surrogate pair
-      else if ((x & 0xF8) == 0xF0) {
-        y = _decode4(input, len, p, x) - 0x10000;
-        units[n++] = 0xD800 | (y >> 10);
-        units[n++] = 0xDC00 | (y & 0x3FF);
-        p += 4;
-      }
-      // Case: 5 or more bytes
-      else {
-        throw FormatException('Invalid code $x at $p');
-      }
+      out[n++] = y;
+      p += k;
     }
-    return String.fromCharCodes(units, 0, n);
+    return n;
   }
 
-  // Decodes the 2-byte sequence with lead byte [x] at index [p] of [b], and
-  // returns the scalar value. Throws [FormatException] on a malformed sequence.
-  @pragma('vm:prefer-inline')
-  static int _decode2(Uint8List b, int len, int p, int x) {
-    int y, z;
-    if (x < 0xC2) {
+  // Returns the length of the maximal subpart of the ill-formed sequence at
+  // [p]: the longest prefix of a well-formed sequence, or 1 if there is none.
+  // In lenient mode, it is replaced by a single `U+FFFD` (Unicode 15.0,
+  // section 3.9, "U+FFFD Substitution of Maximal Subparts"). The allowed
+  // range of the second byte rules out overlong forms, surrogates, and values
+  // above U+10FFFF up front (Unicode 15.0, Table 3-7).
+  static int _skip(Uint8List b, int p) {
+    int x = b[p], i, k, z, lo = 0x80, hi = 0xBF;
+    if (x < 0xC2 || x > 0xF4) return 1;
+    k = x < 0xE0 ? 2 : (x < 0xF0 ? 3 : 4); // sequence length
+    if (x == 0xE0) {
+      lo = 0xA0;
+    } else if (x == 0xED) {
+      hi = 0x9F;
+    } else if (x == 0xF0) {
+      lo = 0x90;
+    } else if (x == 0xF4) {
+      hi = 0x8F;
+    }
+    for (i = 1; i < k && p + i < b.length; i++) {
+      z = b[p + i];
+      if (z < lo || z > hi) break;
+      lo = 0x80;
+      hi = 0xBF;
+    }
+    return i;
+  }
+
+  // Throws a [FormatException] describing the ill-formed sequence at [p],
+  // where a decoding loop stopped. Kept out of the loops so they stay small.
+  static Never _fail(Uint8List b, int p) {
+    int x = b[p], i, k, z;
+    if (x < 0xC0) {
+      throw FormatException('Unexpected continuation byte $x at $p');
+    } else if (x < 0xC2) {
       throw FormatException('Overlong 2-byte sequence at $p');
-    }
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
-    }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    }
-    y = ((x & 0x1F) << 6) | (z & 0x3F);
-
-    return y;
-  }
-
-  // Decodes the 3-byte sequence with lead byte [x] at index [p] of [b], and
-  // returns the scalar value. Throws [FormatException] on a malformed sequence.
-  @pragma('vm:prefer-inline')
-  static int _decode3(Uint8List b, int len, int p, int x) {
-    int y, z;
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
-    }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    } else if (x == 0xE0 && z < 0xA0) {
-      throw FormatException('Overlong 3-byte sequence at ${p - 1}');
-    }
-    y = (x & 0xF) << 12;
-    y |= (z & 0x3F) << 6;
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
-    }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    }
-    y |= z & 0x3F;
-    if (y >= 0xD800 && y <= 0xDFFF) {
-      throw FormatException('Invalid surrogate $y at ${p - 2}');
-    }
-
-    return y;
-  }
-
-  // Decodes the 4-byte sequence with lead byte [x] at index [p] of [b], and
-  // returns the scalar value. Throws [FormatException] on a malformed sequence.
-  @pragma('vm:prefer-inline')
-  static int _decode4(Uint8List b, int len, int p, int x) {
-    int y, z;
-    if (x > 0xF4) {
+    } else if (x > 0xF7) {
+      throw FormatException('Invalid lead byte $x at $p');
+    } else if (x > 0xF4) {
       throw FormatException('Invalid 4-byte lead $x at $p');
     }
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
+    k = x < 0xE0 ? 2 : (x < 0xF0 ? 3 : 4); // sequence length
+    for (i = 1; i < k; i++) {
+      if (p + i >= b.length) {
+        throw FormatException('Insufficient input');
+      }
+      z = b[p + i];
+      if ((z & 0xC0) != 0x80) {
+        throw FormatException('Invalid continuation byte $z at ${p + i}');
+      } else if (i == 1 && (x == 0xE0 && z < 0xA0 || x == 0xF0 && z < 0x90)) {
+        // The second byte alone shows the value fits in fewer bytes.
+        throw FormatException('Overlong $k-byte sequence at $p');
+      }
     }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    } else if (x == 0xF0 && z < 0x90) {
-      throw FormatException('Overlong 4-byte sequence at ${p - 1}');
+    // The sequence is complete, with valid continuation bytes, yet the loop
+    // rejected it: a 3-byte one is a surrogate, a 4-byte one above U+10FFFF.
+    // (A complete 2-byte sequence is always valid, so it never gets here.)
+    if (k == 3) {
+      z = ((x & 0xF) << 12) | ((b[p + 1] & 0x3F) << 6) | (b[p + 2] & 0x3F);
+      throw FormatException('Invalid surrogate $z at $p');
     }
-    y = (x & 0x7) << 18;
-    y |= (z & 0x3F) << 12;
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
-    }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    }
-    y |= (z & 0x3F) << 6;
-
-    p++;
-    if (p >= len) {
-      throw FormatException('Insufficient input');
-    }
-    z = b[p];
-    if ((z & 0xC0) != 0x80) {
-      throw FormatException('Invalid continuation byte $z at $p');
-    }
-    y |= z & 0x3F;
-    if (y > 0x0010FFFF) {
-      throw FormatException('Above U+10FFFF at $p');
-    }
-
-    return y;
+    throw FormatException('Above U+10FFFF at ${p + 3}');
   }
 }
 
@@ -339,5 +415,16 @@ class UTF8Codec extends IterableCodec {
   static const UTF8Codec standard = UTF8Codec._(
     encoder: UTF8Encoder(),
     decoder: UTF8Decoder(),
+  );
+
+  /// Codec instance like [standard], but its decoder tolerates ill-formed
+  /// input instead of throwing a [FormatException].
+  ///
+  /// Input elements outside `0..255` are clipped to their low 8 bits, and each
+  /// maximal subpart of an ill-formed sequence decodes to `U+FFFD`. See
+  /// [UTF8Decoder.allowMalformed].
+  static const UTF8Codec lenient = UTF8Codec._(
+    encoder: UTF8Encoder(),
+    decoder: UTF8Decoder(allowMalformed: true),
   );
 }

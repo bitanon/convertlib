@@ -25,11 +25,21 @@ String makeText(int length) {
   return String.fromCharCodes(codes);
 }
 
+/// Deterministic ASCII-only text (`A`-`Z`), the common case for UTF-8.
+String makeAsciiText(int length) {
+  return String.fromCharCodes(
+    List<int>.generate(length, (i) => 0x41 + (i % 26)),
+  );
+}
+
+String _text(int size, bool ascii) =>
+    ascii ? makeAsciiText(size) : makeText(size);
+
 class ConvertlibUtf8Encode extends SyncBenchmark {
   final String text;
 
-  ConvertlibUtf8Encode(int size)
-      : text = makeText(size),
+  ConvertlibUtf8Encode(int size, {bool ascii = false})
+      : text = _text(size, ascii),
         super('convertlib', size);
 
   @override
@@ -38,11 +48,24 @@ class ConvertlibUtf8Encode extends SyncBenchmark {
   }
 }
 
+class ConvertlibUtf8ByteEncode extends SyncBenchmark {
+  final List<int> text;
+
+  ConvertlibUtf8ByteEncode(int size, {bool ascii = false})
+      : text = _text(size, ascii).codeUnits,
+        super('convertlib[convert]', size);
+
+  @override
+  dynamic run() {
+    return UTF8Codec.standard.encode(text);
+  }
+}
+
 class DartConvertUtf8Encode extends SyncBenchmark {
   final String text;
 
-  DartConvertUtf8Encode(int size)
-      : text = makeText(size),
+  DartConvertUtf8Encode(int size, {bool ascii = false})
+      : text = _text(size, ascii),
         super('dart:convert', size);
 
   @override
@@ -54,8 +77,8 @@ class DartConvertUtf8Encode extends SyncBenchmark {
 class ConvertlibUtf8Decode extends SyncBenchmark {
   final Uint8List encoded;
 
-  ConvertlibUtf8Decode(int size)
-      : encoded = Uint8List.fromList(cvt.utf8.encode(makeText(size))),
+  ConvertlibUtf8Decode(int size, {bool ascii = false})
+      : encoded = cvt.utf8.encode(_text(size, ascii)),
         super('convertlib', size);
 
   @override
@@ -64,11 +87,24 @@ class ConvertlibUtf8Decode extends SyncBenchmark {
   }
 }
 
+class ConvertlibUtf8ByteDecode extends SyncBenchmark {
+  final Uint8List encoded;
+
+  ConvertlibUtf8ByteDecode(int size, {bool ascii = false})
+      : encoded = cvt.utf8.encode(_text(size, ascii)),
+        super('convertlib[convert]', size);
+
+  @override
+  dynamic run() {
+    return UTF8Codec.standard.decode(encoded);
+  }
+}
+
 class DartConvertUtf8Decode extends SyncBenchmark {
   final Uint8List encoded;
 
-  DartConvertUtf8Decode(int size)
-      : encoded = Uint8List.fromList(cvt.utf8.encode(makeText(size))),
+  DartConvertUtf8Decode(int size, {bool ascii = false})
+      : encoded = cvt.utf8.encode(_text(size, ascii)),
         super('dart:convert', size);
 
   @override
@@ -83,11 +119,24 @@ void main() async {
   for (var size in [1 << 20, 1 << 10, 1 << 5]) {
     print('---- encode: ${formatSize(size)} message ----');
     await ConvertlibUtf8Encode(size).measureDiff([
+      ConvertlibUtf8ByteEncode(size),
       DartConvertUtf8Encode(size),
     ]);
+    print('---- encode: ${formatSize(size)} ASCII-only message ----');
+    await ConvertlibUtf8Encode(size, ascii: true).measureDiff([
+      ConvertlibUtf8ByteEncode(size),
+      DartConvertUtf8Encode(size, ascii: true),
+    ]);
+    print('');
     print('---- decode: ${formatSize(size)} message ----');
     await ConvertlibUtf8Decode(size).measureDiff([
+      ConvertlibUtf8ByteDecode(size),
       DartConvertUtf8Decode(size),
+    ]);
+    print('---- decode: ${formatSize(size)} ASCII-only message ----');
+    await ConvertlibUtf8Decode(size, ascii: true).measureDiff([
+      ConvertlibUtf8ByteDecode(size),
+      DartConvertUtf8Decode(size, ascii: true),
     ]);
     print('');
   }
