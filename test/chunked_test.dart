@@ -106,6 +106,9 @@ final _codecs = <String, IterableCodec>{
   'PercentCodec.standard': PercentCodec.standard,
   'PercentCodec.component': PercentCodec.component,
   'PercentCodec.form': PercentCodec.form,
+  'QuotedPrintableCodec.standard': QuotedPrintableCodec.standard,
+  'QuotedPrintableCodec.binary': QuotedPrintableCodec.binary,
+  'QuotedPrintableCodec.header': QuotedPrintableCodec.header,
   'UTF8Codec.standard': UTF8Codec.standard,
   'UTF8Codec.lenient': UTF8Codec.lenient,
 };
@@ -209,6 +212,36 @@ void main() {
           outcome(() => Base85Codec.standard.decoder.convert(encoded)),
           reason: '$reason, input $encoded',
         );
+      }
+    });
+
+    test('quoted-printable text with line breaks and spaces', () {
+      // Spaces, CRLF, `=` and `.` exercise the look-ahead of the encoder,
+      // and the column it keeps between chunks.
+      const pool = [0x61, 0x20, 0x09, 0x2E, 0x3D, 0x0D, 0x0A, 0xE9];
+      for (final codec in [
+        QuotedPrintableCodec.standard,
+        QuotedPrintableCodec.binary,
+        QuotedPrintableCodec.header,
+      ]) {
+        for (int n = 0; n < 300; n++) {
+          final input = [
+            for (int i = 0; i < n; i++) pool[random.nextInt(pool.length)]
+          ];
+          final encoded = codec.encoder.convert(input).toList();
+          expect(
+            streamed(codec.encoder, input, random, maxChunk: 1 + n % 90),
+            encoded,
+            reason: '$reason, input $input',
+          );
+          // decoding also sees spaces before line breaks and soft breaks
+          final noisy = corrupt(encoded, random);
+          expect(
+            outcome(() => streamed(codec.decoder, noisy, random)),
+            outcome(() => codec.decoder.convert(noisy)),
+            reason: '$reason, input $noisy',
+          );
+        }
       }
     });
 

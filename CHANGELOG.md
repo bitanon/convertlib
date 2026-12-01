@@ -11,6 +11,12 @@
   lengths and separators. Their decoders skip every character outside the
   alphabet, as RFC 2045 requires, including the `-` and `_` that
   `Base64Codec.standard` decodes as URL-safe.
+- Add the quoted-printable codec (`QuotedPrintableCodec`, `toQuotedPrintable`,
+  `toQuotedPrintableBytes`, `fromQuotedPrintable`, `tryFromQuotedPrintable`)
+  of RFC 2045, with `standard` for text (each CRLF is a line break, and lines
+  are folded at 76 characters), `binary` (a CRLF is escaped too), and
+  `header` for the RFC 2047 "Q" encoding of header words. Decoding is
+  lenient, as RFC 2045 suggests. #17
 
 # 3.7.0
 

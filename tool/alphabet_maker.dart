@@ -203,4 +203,15 @@ void main() {
   // const mime =
   //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   // decoding("_base64DecodingMime", [mime]);
+
+  // RFC 2045, section 6.7: the uppercase hexadecimal digits of a
+  // quoted-printable escape. Decoding accepts both cases. RFC 2047, section
+  // 5 (3): the characters a Q-encoded word may have as they are in any
+  // header position, a value of 0 or more.
+  // const qpHex = "0123456789ABCDEF";
+  // encoding("_qpHexEncoding", qpHex);
+  // decoding("_qpHexDecoding", [qpHex, qpHex.toLowerCase()]);
+  // decoding("_qpHeaderSafe", [
+  //   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!*+-/",
+  // ]);
 }

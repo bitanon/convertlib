@@ -19,6 +19,7 @@ import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
+import 'quoted_printable.dart' as qp;
 import 'utf8.dart' as utf8;
 
 RandomAccessFile? raf;
@@ -90,6 +91,9 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
       percent.ConvertlibPercentEncode(size),
       percent.DartCorePercentEncode(size),
     ],
+    "Quoted-Printable": [
+      qp.ConvertlibQuotedPrintableEncode(size),
+    ],
     "UTF-8": [
       utf8.ConvertlibUtf8Encode(size),
       utf8.DartConvertUtf8Encode(size),
@@ -157,6 +161,9 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     "Percent": [
       percent.ConvertlibPercentDecode(size),
       percent.DartCorePercentDecode(size),
+    ],
+    "Quoted-Printable": [
+      qp.ConvertlibQuotedPrintableDecode(size),
     ],
     "UTF-8": [
       utf8.ConvertlibUtf8Decode(size),

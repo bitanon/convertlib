@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
 </p>
 
 <p align="center">
@@ -19,7 +19,8 @@
 
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
 Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
-percent (URL) encoding, BigInt, UTF-8, and the PHC / Modular Crypt Format —
+percent (URL) encoding, quoted-printable, BigInt, UTF-8, and the PHC / Modular
+Crypt Format —
 with a rich set of alphabet variants, optional padding, and zero dependencies.
 
 `convertlib` is the foundation layer of a three-package family:
@@ -42,7 +43,7 @@ text. It carries no runtime dependencies of its own.
 | :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
 | 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
+| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, percent (URL) encoding, quoted-printable, BigInt, UTF-8, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                    |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
@@ -115,6 +116,7 @@ Every snippet in this README is also a runnable program in the
 | SegWit address        | `SegwitCodec` | `toSegwitAddress`           | `fromSegwitAddress`, `tryFromSegwitAddress` |   [BIP-173][bip173], [BIP-350][bip350]   |
 | Punycode              | `PunycodeCodec` | `toPunycode`              | `fromPunycode`, `tryFromPunycode` |   [RFC-3492][rfc3492], [RFC-3490][rfc3490]   |
 | Percent (URL)         | `PercentCodec` | `toPercent`, `toPercentBytes` | `fromPercent`, `tryFromPercent` |   [RFC-3986][rfc3986]    |
+| Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` |   [RFC-2045][rfc2045], [RFC-2047][rfc2047]   |
 | BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
 | UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
 | Modular Crypt Format  | `CryptFormat` | `toCrypt`                   | `fromCrypt`                   | [PHC string format][phc] |
@@ -130,6 +132,8 @@ Every snippet in this README is also a runnable program in the
 [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
 [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
 [rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+[rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
+[rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
 [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
 
 ### 🔤 Alphabet variants
@@ -258,6 +262,29 @@ ASCII character. Pass `component: true`, `form: true`, or a `codec:`:
   and writes a space as `+` (decoding reads `+` as a space)
 - `PercentCodec.custom(unreserved, spaceAsPlus: false)` — keeps exactly the
   ASCII characters you list
+
+**Quoted-Printable** (RFC 2045, RFC 2047) — the encoding of MIME email bodies
+and headers. Each printable ASCII byte is written as it is, and every other
+byte as `=` and two uppercase hex digits: the UTF-8 of `café = 1` ⇄
+`caf=C3=A9 =3D 1`. Decoding is lenient, as RFC 2045 suggests: it accepts
+lowercase hex, keeps a `=` that starts no escape (with the character after
+it), and throws only on a character above U+00FF. Pass `binary: true`,
+`header: true`, or a `codec:`:
+
+- `QuotedPrintableCodec.standard` — for text (default). It keeps
+  `` !"#$%&'()*+,-./0123456789:;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ``
+  and the space and tab, except at the end of a line. Each CRLF is a line
+  break, a lone CR or LF is escaped, and longer lines are folded at 76
+  characters with a soft line break (`=` and CRLF). A line of a single `.` is
+  written as `=2E`, so SMTP does not read it as the end of the message.
+  Decoding drops soft line breaks and the spaces at the end of a line.
+- `QuotedPrintableCodec.binary` — like `standard`, but a CRLF is escaped too
+  (`=0D=0A`), for data that is not text
+- `QuotedPrintableCodec.header` — the "Q" encoding of header words
+  (RFC 2047): keeps only
+  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!*+-/ ``,
+  writes a space as `_`, and does not fold lines. It encodes only the text
+  inside `=?charset?Q?...?=`.
 
 **BigInt** — endianness is selectable via `msbFirst` or an explicit codec:
 

@@ -82,6 +82,18 @@ void main() {
       "${toPercent(inp, codec: PercentCodec.custom('abcdef'))}");
   print("fromPercent => ${utf8.decode(fromPercent('a%20b%2F%C3%A9'))}");
   print("fromPercent (form) => ${fromPercent('a+b%2Bc', form: true)}");
+  print("quoted-printable => ${toQuotedPrintable(utf8.encode('café = 1'))}");
+  print("quoted-printable (binary) => "
+      "${toQuotedPrintable(utf8.encode('a\r\nb'), binary: true)}");
+  print("quoted-printable (header) => "
+      "${toQuotedPrintable(utf8.encode('a b?'), header: true)}");
+  print("quoted-printable (bytes) => ${toQuotedPrintableBytes(inp)}");
+  print("fromQuotedPrintable => "
+      "${utf8.decode(fromQuotedPrintable('caf=C3=A9 =3D 1'))}");
+  print("fromQuotedPrintable (header) => "
+      "${fromQuotedPrintable('a_b=3F', codec: QuotedPrintableCodec.header)}");
+  print("tryFromQuotedPrintable('€') => "
+      "${tryFromQuotedPrintable('€')}");
   print("tryFromPercent('%4') => ${tryFromPercent('%4')}");
   print('');
 

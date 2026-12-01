@@ -347,6 +347,73 @@ void main() {
       }
     });
 
+    test('quoted-printable vs the RFC 2045 rules, written out', () {
+      // A slow model of RFC 2045, section 6.7, independent of the codec:
+      // split the input into lines at CRLF (unless binary), write each byte
+      // as a token, then fold the tokens into lines of at most 76
+      // characters, the `=` of a soft line break included. A token that ends
+      // its line may use the column of the `=`.
+      String model(List<int> b, bool binary) {
+        final lines = <List<int>>[[]];
+        for (int k = 0; k < b.length; k++) {
+          if (!binary && b[k] == 13 && k + 1 < b.length && b[k + 1] == 10) {
+            lines.add([]);
+            k++;
+          } else {
+            lines.last.add(b[k]);
+          }
+        }
+        String esc(int x) =>
+            '=${x.toRadixString(16).toUpperCase().padLeft(2, '0')}';
+        final out = <String>[];
+        for (final line in lines) {
+          final tokens = <String>[];
+          for (int k = 0; k < line.length; k++) {
+            final x = line[k];
+            final last = k == line.length - 1;
+            if (x == 0x2E && line.length == 1) {
+              tokens.add(esc(x)); // a line of a single `.`
+            } else if (x > 32 && x < 127 && x != 0x3D) {
+              tokens.add(String.fromCharCode(x));
+            } else if ((x == 32 || x == 9) && !last) {
+              tokens.add(String.fromCharCode(x));
+            } else {
+              tokens.add(esc(x));
+            }
+          }
+          var current = '';
+          for (int k = 0; k < tokens.length; k++) {
+            final t = tokens[k];
+            final fits = current.length + t.length <= 75 ||
+                (k == tokens.length - 1 && current.length + t.length <= 76);
+            if (!fits) {
+              out.add('$current=');
+              current = '';
+            }
+            current += t;
+          }
+          out.add(current);
+        }
+        return out.join('\r\n');
+      }
+
+      const text = [0x61, 0x20, 0x09, 0x2E, 0x3D, 0x0D, 0x0A, 0xE9];
+      for (int i = 0; i < rounds; ++i) {
+        final b = i.isEven
+            ? rndBytes(rng.nextInt(200))
+            : [
+                for (int k = rng.nextInt(200); k > 0; k--)
+                  text[rng.nextInt(text.length)]
+              ];
+        for (final binary in [false, true]) {
+          final want = model(b, binary);
+          expect(toQuotedPrintable(b, binary: binary), want,
+              reason: 'round=$i binary=$binary input=$b');
+          expect(fromQuotedPrintable(want), b, reason: 'round=$i');
+        }
+      }
+    });
+
     test('base85 z85 and ipv6 vs base_codecs', () {
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng.nextInt(17) * 4);
@@ -559,6 +626,27 @@ void main() {
           '-.0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz~';
       expect(keptBy(PercentCodec.standard), want);
       expect(keptBy(PercentCodec.form), want);
+    });
+    // The bytes each quoted-printable codec writes as they are, followed by
+    // `a`, so a space is inside a line and `.` is not a line of its own.
+    // Expected strings: RFC 2045, section 6.7, rules (2) and (3), and
+    // RFC 2047, section 5 (3), in ASCII order.
+    String keptByQP(QuotedPrintableCodec codec) => String.fromCharCodes([
+          for (int c = 0; c < 256; c++)
+            if (String.fromCharCodes(codec.encoder.convert([c, 0x61])) ==
+                String.fromCharCodes([c, 0x61]))
+              c,
+        ]);
+    test('quoted-printable standard and binary', () {
+      const want = '\t '
+          r"""!"#$%&'()*+,-./0123456789:;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ"""
+          r"""[\]^_`abcdefghijklmnopqrstuvwxyz{|}~""";
+      expect(keptByQP(QuotedPrintableCodec.standard), want);
+      expect(keptByQP(QuotedPrintableCodec.binary), want);
+    });
+    test('quoted-printable header', () {
+      expect(keptByQP(QuotedPrintableCodec.header),
+          '!*+-/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz');
     });
     test('percent component', () {
       expect(keptBy(PercentCodec.component),

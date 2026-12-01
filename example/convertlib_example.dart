@@ -56,4 +56,11 @@ void main() {
   print("percent (form) => ${toPercent(utf8.encode('a b+c'), form: true)}");
   print("fromPercent => ${utf8.decode(fromPercent('a%20b%2F%C3%A9'))}");
   print('');
+
+  print("quoted-printable => ${toQuotedPrintable(utf8.encode('café = 1'))}");
+  print("quoted-printable (header) => "
+      "${toQuotedPrintable(utf8.encode('Grüße, Welt'), header: true)}");
+  print("fromQuotedPrintable => "
+      "${utf8.decode(fromQuotedPrintable('caf=C3=A9 =3D 1'))}");
+  print('');
 }
