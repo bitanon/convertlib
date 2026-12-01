@@ -250,5 +250,19 @@ void main() {
         );
       });
     });
+
+    // The fromBase64 dartdoc examples. Decoding is deliberately more lenient
+    // than dart:convert, which rejects all but `Zg==` here.
+    group('lenient decoding (documented)', () {
+      test('any number of trailing padding characters', () {
+        for (final s in ['Zg', 'Zg=', 'Zg==', 'Zg===']) {
+          expect(fromBase64(s), [0x66], reason: s);
+        }
+      });
+      test('leftover zero bits are discarded', () {
+        expect(fromBase64('A'), <int>[]);
+        expect(fromBase64('AAAAA'), [0, 0, 0]);
+      });
+    });
   });
 }

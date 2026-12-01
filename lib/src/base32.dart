@@ -20,15 +20,6 @@ Base32Codec _codecFromParameters({
   }
 }
 
-const _codecsWithPadding = {
-  Base32Codec.standard,
-  Base32Codec.lowercase,
-  Base32Codec.hex,
-  Base32Codec.hexLower,
-  Base32Codec.geohash,
-  Base32Codec.wordSafe,
-};
-
 /// Converts 8-bit integer sequence to 5-bit Base-32 character sequence.
 ///
 /// Parameters:
@@ -47,11 +38,14 @@ String toBase32(
     lower: lower,
     padding: padding,
   );
-  Iterable<int> out = codec.encoder.convert(input);
-  if (!padding && _codecsWithPadding.contains(codec)) {
-    out = out.takeWhile((x) => x != codec!.encoder.padding);
+  final out = codec.encoder.convert(input);
+  int end = out.length;
+  if (!padding) {
+    while (end > 0 && out[end - 1] == 0x3d) {
+      end--;
+    }
   }
-  return String.fromCharCodes(out);
+  return String.fromCharCodes(out, 0, end);
 }
 
 /// Converts 8-bit integer sequence to Base-32 and returns the ASCII bytes.
@@ -75,13 +69,19 @@ Uint8List toBase32Bytes(
     lower: lower,
     padding: padding,
   );
-  Uint8List out = codec.encoder.convert(input);
-  if (!padding && _codecsWithPadding.contains(codec)) {
-    out = Uint8List.fromList(
-      out.takeWhile((x) => x != codec!.encoder.padding).toList(),
-    );
+  final out = codec.encoder.convert(input);
+  if (padding) {
+    return out;
   }
-  return out;
+  int end = out.length;
+  while (end > 0 && out[end - 1] == 0x3d) {
+    end--;
+  }
+  if (end == out.length) {
+    return out;
+  } else {
+    return out.sublist(0, end);
+  }
 }
 
 /// Converts 5-bit Base-32 character sequence to 8-bit integer sequence.
@@ -94,12 +94,18 @@ Uint8List toBase32Bytes(
 ///   parameters if not provided.
 ///
 /// Throws:
-/// - [FormatException] if the [input] contains invalid characters, and the
-///   length is not valid for a base-32 encoded string.
+/// - [FormatException] if the [input] contains a character outside the
+///   alphabet (including a padding character anywhere but the end), or if the
+///   bits left over after the last complete byte are not all zero.
 ///
-/// This implementation can handle both uppercase and lowercase alphabets. Any
-/// letters appearing after the first padding character is observed are ignored.
-/// If a partial string is detected, the following bits are assumed to be zeros.
+/// This implementation can handle both uppercase and lowercase alphabets.
+/// Decoding is lenient, unlike [RFC-4648][rfc] which it otherwise follows:
+/// - Any number of trailing padding characters is accepted and stripped, so
+///   `MY`, `MY======`, and `MY=` all decode to `[0x66]`.
+/// - Leftover zero bits that do not fill a byte are discarded without checking
+///   the length, so `A` decodes to `[]` and `AAA` decodes to `[0]`.
+///
+/// [rfc]: https://datatracker.ietf.org/doc/html/rfc4648
 Uint8List fromBase32(
   String input, {
   Base32Codec? codec,

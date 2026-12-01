@@ -12,6 +12,10 @@ import 'codec.dart';
 /// right-padding a trailing partial word with zero bits. Both [source] and
 /// [target] must be in the range 2 to 64.
 ///
+/// The bit accumulator holds up to `source + target - 1` bits, so keep that sum
+/// at or below 64 on the VM, and at or below 32 on the web, where bitwise
+/// operations are 32-bit. Wider words produce wrong output without an error.
+///
 /// The regrouped words are returned in a byte list, so [target] must not exceed
 /// 8; a larger [target] produces words above 255 that are truncated to 8 bits.
 /// Every shipped codec uses a [target] of 8 or less.
@@ -77,6 +81,10 @@ abstract class BitEncoder extends BitConverter {
 /// negative value, or a value wider than [source] bits, marks the end of the
 /// input. A leftover non-zero partial word throws a [FormatException]. Both
 /// [source] and [target] must be in the range 2 to 64.
+///
+/// The bit accumulator holds up to `source + target - 1` bits, so keep that sum
+/// at or below 64 on the VM, and at or below 32 on the web, where bitwise
+/// operations are 32-bit. Wider words produce wrong output without an error.
 ///
 /// The regrouped words are returned in a byte list, so [target] must not exceed
 /// 8; a larger [target] produces words above 255 that are truncated to 8 bits.

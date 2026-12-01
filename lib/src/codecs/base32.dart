@@ -197,13 +197,13 @@ class Base32Encoder extends AlphabetEncoder {
       b2 = input[i++] & 0xFF;
       b3 = input[i++] & 0xFF;
       b4 = input[i++] & 0xFF;
-      out[j++] = table[b0 >> 3];
-      out[j++] = table[((b0 & 0x7) << 2) | (b1 >> 6)];
-      out[j++] = table[(b1 >> 1) & 0x1F];
-      out[j++] = table[((b1 & 0x1) << 4) | (b2 >> 4)];
-      out[j++] = table[((b2 & 0xF) << 1) | (b3 >> 7)];
-      out[j++] = table[(b3 >> 2) & 0x1F];
-      out[j++] = table[((b3 & 0x3) << 3) | (b4 >> 5)];
+      out[j++] = table[b0 >>> 3];
+      out[j++] = table[((b0 & 0x7) << 2) | (b1 >>> 6)];
+      out[j++] = table[(b1 >>> 1) & 0x1F];
+      out[j++] = table[((b1 & 0x1) << 4) | (b2 >>> 4)];
+      out[j++] = table[((b2 & 0xF) << 1) | (b3 >>> 7)];
+      out[j++] = table[(b3 >>> 2) & 0x1F];
+      out[j++] = table[((b3 & 0x3) << 3) | (b4 >>> 5)];
       out[j++] = table[b4 & 0x1F];
     }
 
@@ -212,17 +212,17 @@ class Base32Encoder extends AlphabetEncoder {
       b1 = rem > 1 ? input[i + 1] & 0xFF : 0;
       b2 = rem > 2 ? input[i + 2] & 0xFF : 0;
       b3 = rem > 3 ? input[i + 3] & 0xFF : 0;
-      out[j++] = table[b0 >> 3];
-      out[j++] = table[((b0 & 0x7) << 2) | (b1 >> 6)];
+      out[j++] = table[b0 >>> 3];
+      out[j++] = table[((b0 & 0x7) << 2) | (b1 >>> 6)];
       if (rem >= 2) {
-        out[j++] = table[(b1 >> 1) & 0x1F];
-        out[j++] = table[((b1 & 0x1) << 4) | (b2 >> 4)];
+        out[j++] = table[(b1 >>> 1) & 0x1F];
+        out[j++] = table[((b1 & 0x1) << 4) | (b2 >>> 4)];
       }
       if (rem >= 3) {
-        out[j++] = table[((b2 & 0xF) << 1) | (b3 >> 7)];
+        out[j++] = table[((b2 & 0xF) << 1) | (b3 >>> 7)];
       }
       if (rem >= 4) {
-        out[j++] = table[(b3 >> 2) & 0x1F];
+        out[j++] = table[(b3 >>> 2) & 0x1F];
         out[j++] = table[(b3 & 0x3) << 3];
       }
       if (pad != null) {
@@ -280,7 +280,7 @@ class Base32Decoder extends AlphabetDecoder {
     int y0, y1, y2, y3, y4, y5, y6, y7;
     int c0, c1, c2, c3, c4, c5, c6, c7;
 
-    var out = Uint8List((len * 5) >> 3);
+    var out = Uint8List((len * 5) >>> 3);
 
     // Fast path: complete 8-character groups into 5 bytes.
     int fastEnd = len - (len & 7);
@@ -329,10 +329,10 @@ class Base32Decoder extends AlphabetDecoder {
           c7 < 0) {
         break; // invalid character
       }
-      out[l++] = (c0 << 3) | (c1 >> 2);
-      out[l++] = ((c1 & 0x3) << 6) | (c2 << 1) | (c3 >> 4);
-      out[l++] = ((c3 & 0xF) << 4) | (c4 >> 1);
-      out[l++] = ((c4 & 0x1) << 7) | (c5 << 2) | (c6 >> 3);
+      out[l++] = (c0 << 3) | (c1 >>> 2);
+      out[l++] = ((c1 & 0x3) << 6) | (c2 << 1) | (c3 >>> 4);
+      out[l++] = ((c3 & 0xF) << 4) | (c4 >>> 1);
+      out[l++] = ((c4 & 0x1) << 7) | (c5 << 2) | (c6 >>> 3);
       out[l++] = ((c6 & 0x7) << 5) | c7;
       i += 8;
     }

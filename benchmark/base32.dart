@@ -22,6 +22,22 @@ class ConvertlibBase32Encode extends SyncBenchmark {
   }
 }
 
+/// `padding: false` on a padded codec, which encodes with padding and then
+/// strips it. Every benchmark size leaves a partial group, so there is always
+/// padding to strip.
+class ConvertlibBase32EncodeStripped extends SyncBenchmark {
+  final Uint8List input;
+
+  ConvertlibBase32EncodeStripped(int size)
+      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+        super('convertlib (strip)', size);
+
+  @override
+  dynamic run() {
+    return toBase32(input, codec: Base32Codec.standard, padding: false);
+  }
+}
+
 class BaseCodecsBase32Encode extends SyncBenchmark {
   final Uint8List input;
 
@@ -112,6 +128,10 @@ void main() async {
     await ConvertlibBase32Encode(size).measureDiff([
       BaseCodecsBase32Encode(size),
       Base32PackageEncode(size),
+    ]);
+    print('---- encode, padding stripped: ${formatSize(size)} ----');
+    await ConvertlibBase32EncodeStripped(size).measureDiff([
+      ConvertlibBase32Encode(size),
     ]);
     print('---- decode: ${formatSize(size)} ----');
     await ConvertlibBase32Decode(size).measureDiff([

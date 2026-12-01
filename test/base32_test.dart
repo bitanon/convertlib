@@ -588,5 +588,19 @@ void main() {
         }
       });
     });
+
+    // The fromBase32 dartdoc examples. RFC 4648 would reject `MY=`, `A`, and
+    // `AAA`, but decoding is deliberately lenient.
+    group('lenient decoding (documented)', () {
+      test('any number of trailing padding characters', () {
+        for (final s in ['MY', 'MY======', 'MY=']) {
+          expect(fromBase32(s), [0x66], reason: s);
+        }
+      });
+      test('leftover zero bits are discarded', () {
+        expect(fromBase32('A'), <int>[]);
+        expect(fromBase32('AAA'), [0]);
+      });
+    });
   });
 }

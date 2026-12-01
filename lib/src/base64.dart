@@ -20,11 +20,6 @@ Base64Codec _codecFromParameters({
   }
 }
 
-const _codecsWithPadding = {
-  Base64Codec.standard,
-  Base64Codec.urlSafe,
-};
-
 /// Converts 8-bit integer sequence to 6-bit Base-64 character sequence.
 ///
 /// Parameters:
@@ -43,11 +38,14 @@ String toBase64(
     url: url,
     padding: padding,
   );
-  Iterable<int> out = codec.encoder.convert(input);
-  if (!padding && _codecsWithPadding.contains(codec)) {
-    out = out.takeWhile((x) => x != codec!.encoder.padding);
+  final out = codec.encoder.convert(input);
+  int end = out.length;
+  if (!padding) {
+    while (end > 0 && out[end - 1] == 0x3d) {
+      end--;
+    }
   }
-  return String.fromCharCodes(out);
+  return String.fromCharCodes(out, 0, end);
 }
 
 /// Converts 8-bit integer sequence to Base-64 and returns the ASCII bytes.
@@ -71,13 +69,19 @@ Uint8List toBase64Bytes(
     url: url,
     padding: padding,
   );
-  Uint8List out = codec.encoder.convert(input);
-  if (!padding && _codecsWithPadding.contains(codec)) {
-    out = Uint8List.fromList(
-      out.takeWhile((x) => x != codec!.encoder.padding).toList(),
-    );
+  final out = codec.encoder.convert(input);
+  if (padding) {
+    return out;
   }
-  return out;
+  int end = out.length;
+  while (end > 0 && out[end - 1] == 0x3d) {
+    end--;
+  }
+  if (end == out.length) {
+    return out;
+  } else {
+    return out.sublist(0, end);
+  }
 }
 
 /// Converts 6-bit Base-64 character sequence to 8-bit integer sequence.
@@ -90,13 +94,16 @@ Uint8List toBase64Bytes(
 ///   parameters if not provided.
 ///
 /// Throws:
-/// - [FormatException] if the [input] contains invalid characters, and the
-///   length is not valid for a base-64 encoded string.
+/// - [FormatException] if the [input] contains a character outside the
+///   alphabet (including a padding character anywhere but the end), or if the
+///   bits left over after the last complete byte are not all zero.
 ///
 /// This implementation can handle both the original and URL/filename-safe
-/// alphabets. Any letters appearing after the first padding character is
-/// observed are ignored. If a partial string is detected, the following bits
-/// are assumed to be zeros.
+/// alphabets. Decoding is lenient, unlike `dart:convert`:
+/// - Any number of trailing padding characters is accepted and stripped, so
+///   `Zg`, `Zg=`, `Zg==`, and `Zg===` all decode to `[0x66]`.
+/// - Leftover zero bits that do not fill a byte are discarded without checking
+///   the length, so `A` decodes to `[]` and `AAAAA` decodes to `[0, 0, 0]`.
 Uint8List fromBase64(
   String input, {
   Base64Codec? codec,

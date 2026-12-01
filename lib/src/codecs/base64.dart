@@ -107,15 +107,15 @@ class Base64Encoder extends AlphabetEncoder {
       b0 = input[i++] & 0xFF;
       b1 = input[i++] & 0xFF;
       b2 = input[i++] & 0xFF;
-      out[j++] = table[b0 >> 2];
-      out[j++] = table[((b0 & 0x3) << 4) | (b1 >> 4)];
-      out[j++] = table[((b1 & 0xF) << 2) | (b2 >> 6)];
+      out[j++] = table[b0 >>> 2];
+      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
+      out[j++] = table[((b1 & 0xF) << 2) | (b2 >>> 6)];
       out[j++] = table[b2 & 0x3F];
     }
 
     if (rem == 1) {
       b0 = input[i] & 0xFF;
-      out[j++] = table[b0 >> 2];
+      out[j++] = table[b0 >>> 2];
       out[j++] = table[(b0 & 0x3) << 4];
       if (pad != null) {
         out[j++] = pad;
@@ -124,8 +124,8 @@ class Base64Encoder extends AlphabetEncoder {
     } else if (rem == 2) {
       b0 = input[i] & 0xFF;
       b1 = input[i + 1] & 0xFF;
-      out[j++] = table[b0 >> 2];
-      out[j++] = table[((b0 & 0x3) << 4) | (b1 >> 4)];
+      out[j++] = table[b0 >>> 2];
+      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
       out[j++] = table[(b1 & 0xF) << 2];
       if (pad != null) {
         out[j++] = pad;
@@ -180,7 +180,7 @@ class Base64Decoder extends AlphabetDecoder {
     int i = 0, l = 0;
     int y0, y1, y2, y3, c0, c1, c2, c3;
 
-    var out = Uint8List((len * 6) >> 3);
+    var out = Uint8List((len * 6) >>> 3);
 
     // Fast path: complete 4-character groups into 3 bytes.
     int fastEnd = len - (len & 3);
@@ -206,8 +206,8 @@ class Base64Decoder extends AlphabetDecoder {
       if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) {
         break;
       }
-      out[l++] = (c0 << 2) | (c1 >> 4);
-      out[l++] = ((c1 & 0xF) << 4) | (c2 >> 2);
+      out[l++] = (c0 << 2) | (c1 >>> 4);
+      out[l++] = ((c1 & 0xF) << 4) | (c2 >>> 2);
       out[l++] = ((c2 & 0x3) << 6) | c3;
       i += 4;
     }
