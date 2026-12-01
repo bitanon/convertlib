@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 const int _zero = 0x30;
@@ -31,6 +32,12 @@ extension on List<int> {
 
 class _Base8Encoder extends ByteEncoder {
   const _Base8Encoder() : super(bits: 3);
+
+  // The groups are counted from the end, so a stream converts at its end.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 0);
 
   @override
   Uint8List convert(List<int> input) {
@@ -74,6 +81,12 @@ class _Base8Encoder extends ByteEncoder {
 
 class _Base8Decoder extends ByteDecoder {
   const _Base8Decoder() : super(bits: 3);
+
+  // The groups are counted from the end, so a stream converts at its end.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 0);
 
   @override
   Uint8List convert(List<int> encoded) {

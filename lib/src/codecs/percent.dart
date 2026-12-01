@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 // ignore: constant_identifier_names
@@ -66,6 +67,11 @@ class _PercentEncoder extends ByteEncoder {
   const _PercentEncoder(this.unreserved, this.plus) : super(bits: 7);
 
   @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink);
+
+  @override
   Uint8List convert(List<int> input) {
     const hex = _percentHexEncoding;
     final table = unreserved;
@@ -103,6 +109,11 @@ class _PercentDecoder extends ByteDecoder {
   final bool plus;
 
   const _PercentDecoder(this.plus) : super(bits: 7);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      _PercentSink(this, sink);
 
   /// Throws:
   /// - [FormatException] if the [encoded] input has a character outside
@@ -149,6 +160,21 @@ class _PercentDecoder extends ByteDecoder {
       }
     }
     return out;
+  }
+}
+
+/// The sink of a chunked percent-decoding, which holds back an escape that
+/// is cut by the end of a chunk.
+class _PercentSink extends ChunkedSink {
+  _PercentSink(super.converter, super.sink);
+
+  @override
+  @pragma('vm:prefer-inline')
+  int split(List<int> data) {
+    final n = data.length;
+    if (n > 0 && data[n - 1] == _percent) return n - 1;
+    if (n > 1 && data[n - 2] == _percent) return n - 2;
+    return n;
   }
 }
 

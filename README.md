@@ -273,10 +273,9 @@ input instead of throwing:
   of throwing a `FormatException` on invalid input.
 - **Constant-time compare** — `constantTimeEquals(a, b)` compares two byte lists
   without exiting early on the first mismatch, for verifying MACs and digests.
-- **Whole inputs only** — the codecs convert a complete input at once. Chunked
-  conversion (`startChunkedConversion`, `Stream.transform`) is not supported
-  and throws an `UnsupportedError`, so collect a stream first, for example
-  with a `BytesBuilder`.
+- **Streaming** — encoders and decoders support chunked conversion, so
+  `encoder.bind(stream)` converts a stream as it arrives, with the same output
+  as converting it whole. See [Streaming](#streaming) for the exceptions.
 - **Low-level building blocks** — the generic converters `BitEncoder`/
   `BitDecoder`, `ByteEncoder`/`ByteDecoder`, and `AlphabetEncoder`/
   `AlphabetDecoder` are exported for building custom codecs.
@@ -382,6 +381,52 @@ void main() {
   print("from decimal => $decoded");
 }
 ```
+
+### Streaming
+
+Every encoder and decoder is a `Converter`, so `bind` converts a stream chunk
+by chunk:
+
+```dart
+import 'dart:io';
+
+import 'package:convertlib/convertlib.dart';
+
+Future<void> main() async {
+  // Encode a file to Base-64 without reading it into memory at once.
+  final out = File('photo.b64').openWrite();
+  await out.addStream(
+    Base64Codec.standard.encoder
+        .bind(File('photo.jpg').openRead())
+        .cast<List<int>>(),
+  );
+  await out.close();
+
+  // Decode UTF-8 as it arrives; a character split between chunks is kept
+  // until the rest of it arrives.
+  final text = await UTF8Codec.standard.decoder
+      .bind(Stream.fromIterable([
+        [0x68, 0xE2, 0x82],
+        [0xAC]
+      ]))
+      .map(String.fromCharCodes)
+      .join();
+  print(text); // h€
+}
+```
+
+The output is the same as converting the whole input at once, with three
+exceptions:
+
+- Base-36, Base-58, Base-62, and the IPv6 form of Base-85 read the whole input
+  as one number, so their `startChunkedConversion` throws an
+  `UnsupportedError`.
+- Hex and binary put a partial group first (`fromHex('abc')` is
+  `[0x0a, 0xbc]`), so a stream throws a `FormatException` if it ends with an
+  odd number of hex digits, or a number of binary digits that is not a
+  multiple of 8.
+- Octal also groups from the end, so it converts the whole stream when it
+  closes.
 
 ### PHC / Modular Crypt Format
 

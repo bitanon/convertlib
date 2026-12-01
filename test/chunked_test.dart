@@ -1,0 +1,424 @@
+import 'dart:async';
+import 'dart:convert' as cvt;
+import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:convertlib/convertlib.dart';
+import 'package:test/test.dart';
+
+import 'utils.dart';
+
+class _Collect implements Sink<Iterable<int>> {
+  final List<int> out = [];
+  bool closed = false;
+
+  @override
+  void add(Iterable<int> data) => out.addAll(data);
+
+  @override
+  void close() => closed = true;
+}
+
+/// Converts [input] with a chunked conversion, cutting it into chunks of
+/// random length (empty ones included), each a `Uint8List` if [bytes].
+List<int> streamed(
+  cvt.Converter<Iterable<int>, Iterable<int>> converter,
+  List<int> input,
+  Random random, {
+  bool bytes = false,
+  int maxChunk = 9,
+}) {
+  final collect = _Collect();
+  final sink = converter.startChunkedConversion(collect);
+  int i = 0;
+  while (i < input.length) {
+    final k = min(random.nextInt(maxChunk + 1), input.length - i);
+    final chunk = input.sublist(i, i + k);
+    sink.add(bytes ? Uint8List.fromList(chunk) : chunk);
+    i += k;
+  }
+  sink.close();
+  expect(collect.closed, isTrue);
+  return collect.out;
+}
+
+/// The output of [f], or the type of the exception it throws.
+Object outcome(Iterable<int> Function() f) {
+  try {
+    return f().toList();
+  } on FormatException {
+    return FormatException;
+  }
+}
+
+/// Character codes to corrupt an encoded input with.
+const _noise = [
+  0x00, 0x20, 0x0a, 0x25, 0x2b, 0x3c, 0x3d, 0x3e, 0x41, 0x7a, 0x7e, //
+  0x80, 0xC2, 0xE0, 0xED, 0xF0, 0xF4, 0xFF, 0x1C3, -1,
+];
+
+/// Inserts or replaces a few random elements of [input] with [_noise].
+List<int> corrupt(List<int> input, Random random) {
+  final out = List<int>.of(input);
+  final n = random.nextInt(3) + 1;
+  for (int j = 0; j < n; j++) {
+    final x = _noise[random.nextInt(_noise.length)];
+    final at = random.nextInt(out.length + 1);
+    if (at < out.length && random.nextBool()) {
+      out[at] = x;
+    } else {
+      out.insert(at, x);
+    }
+  }
+  return out;
+}
+
+/// The codecs whose encoder and decoder both stream in whole groups.
+final _codecs = <String, IterableCodec>{
+  'Base2Codec.standard': Base2Codec.standard,
+  'Base16Codec.upper': Base16Codec.upper,
+  'Base16Codec.lower': Base16Codec.lower,
+  'Base32Codec.standard': Base32Codec.standard,
+  'Base32Codec.standardNoPadding': Base32Codec.standardNoPadding,
+  'Base32Codec.lowercase': Base32Codec.lowercase,
+  'Base32Codec.lowercaseNoPadding': Base32Codec.lowercaseNoPadding,
+  'Base32Codec.hex': Base32Codec.hex,
+  'Base32Codec.hexLower': Base32Codec.hexLower,
+  'Base32Codec.crockford': Base32Codec.crockford,
+  'Base32Codec.geohash': Base32Codec.geohash,
+  'Base32Codec.z': Base32Codec.z,
+  'Base32Codec.wordSafe': Base32Codec.wordSafe,
+  'Base45Codec.standard': Base45Codec.standard,
+  'Base64Codec.standard': Base64Codec.standard,
+  'Base64Codec.standardNoPadding': Base64Codec.standardNoPadding,
+  'Base64Codec.urlSafe': Base64Codec.urlSafe,
+  'Base64Codec.urlSafeNoPadding': Base64Codec.urlSafeNoPadding,
+  'Base64Codec.bcrypt': Base64Codec.bcrypt,
+  'Base64Codec.imap': Base64Codec.imap,
+  'Base8Codec.standard': Base8Codec.standard,
+  'Base85Codec.standard': Base85Codec.standard,
+  'Base85Codec.z85': Base85Codec.z85,
+  'Base85Codec.git': Base85Codec.git,
+  'PercentCodec.standard': PercentCodec.standard,
+  'PercentCodec.component': PercentCodec.component,
+  'PercentCodec.form': PercentCodec.form,
+  'UTF8Codec.standard': UTF8Codec.standard,
+  'UTF8Codec.lenient': UTF8Codec.lenient,
+};
+
+/// Whether a streamed decoder rejects an input of [length] that `convert`
+/// accepts: hex and binary put a partial group first.
+bool _rejectsPartial(IterableCodec codec, int length) {
+  if (codec == Base2Codec.standard) return length % 8 != 0;
+  if (codec == Base16Codec.upper || codec == Base16Codec.lower) {
+    return length.isOdd;
+  }
+  return false;
+}
+
+void main() {
+  final seed = DateTime.now().microsecondsSinceEpoch;
+  final random = Random(seed);
+  final reason = 'seed $seed';
+
+  group('stream equals whole', () {
+    _codecs.forEach((name, codec) {
+      test('$name encoder', () {
+        for (int n = 0; n < 100; n++) {
+          final input =
+              codec is UTF8Codec ? randomCodePoints(n) : randomBytes(n);
+          final whole = outcome(() => codec.encoder.convert(input));
+          for (final bytes in [false, true]) {
+            if (bytes && codec is UTF8Codec) continue;
+            expect(
+              outcome(
+                () => streamed(codec.encoder, input, random, bytes: bytes),
+              ),
+              whole,
+              reason: '$reason, length $n',
+            );
+          }
+        }
+      });
+
+      test('$name decoder', () {
+        for (int n = 0; n < 100; n++) {
+          final m = codec == Base85Codec.z85 ? n & ~3 : n;
+          final input =
+              codec is UTF8Codec ? randomCodePoints(m) : randomBytes(m);
+          final encoded = codec.encoder.convert(input).toList();
+          expect(
+            streamed(codec.decoder, encoded, random),
+            codec.decoder.convert(encoded).toList(),
+            reason: '$reason, length $n',
+          );
+        }
+      });
+
+      test('$name decoder on corrupted input', () {
+        for (int n = 0; n < 200; n++) {
+          final m = n % 40;
+          final input = randomBytes(codec == Base85Codec.z85 ? m & ~3 : m);
+          final encoded = codec is UTF8Codec
+              ? input
+              : corrupt(codec.encoder.convert(input).toList(), random);
+          final bad = codec is UTF8Codec ? corrupt(input, random) : encoded;
+          if (_rejectsPartial(codec, bad.length)) continue;
+          expect(
+            outcome(() => streamed(codec.decoder, bad, random)),
+            outcome(() => codec.decoder.convert(bad)),
+            reason: '$reason, input $bad',
+          );
+        }
+      });
+    });
+
+    test('UTF8Codec.standard encoder with surrogates', () {
+      final units = <int>[];
+      for (int n = 0; n < 200; n++) {
+        final s = String.fromCharCodes(randomCodePoints(n % 20));
+        units
+          ..clear()
+          ..addAll(s.codeUnits);
+        if (n.isOdd) units.addAll(corrupt(const [], random));
+        expect(
+          outcome(() => streamed(UTF8Codec.standard.encoder, units, random)),
+          outcome(() => UTF8Codec.standard.encoder.convert(units)),
+          reason: '$reason, input $units',
+        );
+      }
+    });
+
+    test('Ascii85 with frames and whitespace', () {
+      for (int n = 0; n < 300; n++) {
+        final input = randomBytes(n % 30);
+        var encoded = Base85Codec.standard.encoder.convert(input).toList();
+        if (random.nextBool()) encoded = [0x3c, 0x7e, ...encoded];
+        if (random.nextBool()) encoded = [...encoded, 0x7e, 0x3e];
+        for (int j = random.nextInt(4); j > 0; j--) {
+          encoded.insert(random.nextInt(encoded.length + 1), 0x20);
+        }
+        if (n % 3 == 0) encoded = corrupt(encoded, random);
+        expect(
+          outcome(
+              () => streamed(Base85Codec.standard.decoder, encoded, random)),
+          outcome(() => Base85Codec.standard.decoder.convert(encoded)),
+          reason: '$reason, input $encoded',
+        );
+      }
+    });
+
+    test('Ascii85 frame edge cases, one character per chunk', () {
+      for (final s in [
+        '',
+        ' ',
+        '<',
+        '<~',
+        '<~>',
+        '<~~>',
+        '~>',
+        ' <~ ~> ',
+        '<~z~>',
+        'z',
+        '<~!!~>',
+        '<~ ! ! ~ >',
+        '<~!!!!!~>!',
+        '!!!~>!!',
+        '<~ <~!!~>',
+        '!!!!z!!!!!',
+        '!z!!!',
+        '<~87cURD]i,"Ebo80~>',
+        '87cURD]i,"Ebo80',
+      ]) {
+        final codes = s.codeUnits;
+        expect(
+          outcome(
+            () => streamed(Base85Codec.standard.decoder, codes, random,
+                maxChunk: 1),
+          ),
+          outcome(() => Base85Codec.standard.decoder.convert(codes)),
+          reason: '"$s"',
+        );
+      }
+    });
+  });
+
+  group('known answers, one element per chunk', () {
+    List<int> oneByOne(
+        cvt.Converter<Iterable<int>, Iterable<int>> c, List<int> input) {
+      final collect = _Collect();
+      final sink = c.startChunkedConversion(collect);
+      for (final x in input) {
+        sink.add([x]);
+      }
+      sink.close();
+      return collect.out;
+    }
+
+    String text(List<int> codes) => String.fromCharCodes(codes);
+    final foobar = 'foobar'.codeUnits;
+
+    test('Base-64 encodes foobar (RFC 4648)', () {
+      expect(text(oneByOne(Base64Codec.standard.encoder, foobar)), 'Zm9vYmFy');
+      expect(
+        text(oneByOne(Base64Codec.standard.encoder, 'fooba'.codeUnits)),
+        'Zm9vYmE=',
+      );
+    });
+
+    test('Base-64 decodes Zm9vYmE= (RFC 4648)', () {
+      expect(
+        oneByOne(Base64Codec.standard.decoder, 'Zm9vYmE='.codeUnits),
+        'fooba'.codeUnits,
+      );
+    });
+
+    test('Base-32 encodes foobar (RFC 4648)', () {
+      expect(
+        text(oneByOne(Base32Codec.standard.encoder, foobar)),
+        'MZXW6YTBOI======',
+      );
+    });
+
+    test('hex decodes 666f6f', () {
+      expect(oneByOne(Base16Codec.lower.decoder, '666f6f'.codeUnits),
+          'foo'.codeUnits);
+    });
+
+    test('percent decodes an escape split across chunks', () {
+      expect(oneByOne(PercentCodec.form.decoder, 'a%20b+c'.codeUnits),
+          'a b c'.codeUnits);
+    });
+
+    test('UTF-8 decodes sequences split across chunks', () {
+      final s = 'a©€\u{1F600}';
+      expect(oneByOne(UTF8Codec.standard.decoder, cvt.utf8.encode(s)),
+          s.runes.toList());
+    });
+
+    test('UTF-8 encodes a surrogate pair split across chunks', () {
+      final s = 'a\u{1F600}b';
+      expect(oneByOne(UTF8Codec.standard.encoder, s.codeUnits),
+          cvt.utf8.encode(s));
+    });
+
+    test('Ascii85 decodes a framed group', () {
+      // https://en.wikipedia.org/wiki/Ascii85#Example_for_Ascii85
+      expect(
+        oneByOne(Base85Codec.standard.decoder, '<~9jqo^~>'.codeUnits),
+        'Man '.codeUnits,
+      );
+    });
+
+    test('Base-64 matches dart:convert on a random stream', () {
+      final input = randomBytes(1000);
+      expect(
+        text(streamed(Base64Codec.standard.encoder, input, random)),
+        cvt.base64.encode(input),
+        reason: reason,
+      );
+    });
+  });
+
+  group('partial groups and padding', () {
+    void feed(cvt.Converter<Iterable<int>, Iterable<int>> c, List<String> s) {
+      final sink = c.startChunkedConversion(_Collect());
+      for (final x in s) {
+        sink.add(x.codeUnits);
+      }
+      sink.close();
+    }
+
+    test('hex rejects an odd length that convert accepts', () {
+      expect(fromHex('abc'), [0x0a, 0xbc]);
+      expect(() => feed(Base16Codec.lower.decoder, ['ab', 'c']),
+          throwsFormatException);
+    });
+
+    test('binary rejects a length that is not a multiple of 8', () {
+      expect(() => feed(Base2Codec.standard.decoder, ['0101']),
+          throwsFormatException);
+    });
+
+    test('octal converts a partial group at the end', () {
+      final collect = _Collect();
+      final sink = Base8Codec.standard.encoder.startChunkedConversion(collect);
+      sink.add([1]);
+      sink.add([2, 3, 4]);
+      sink.close();
+      expect(String.fromCharCodes(collect.out), toOctal([1, 2, 3, 4]));
+    });
+
+    test('Base-64 accepts more padding after padding', () {
+      final collect = _Collect();
+      final sink = Base64Codec.standard.decoder.startChunkedConversion(collect);
+      sink.add('Zg=='.codeUnits);
+      sink.add('=='.codeUnits);
+      sink.add(<int>{0x3d}); // not a List
+      sink.close();
+      expect(collect.out, [0x66]);
+    });
+
+    test('Base-64 rejects data after padding', () {
+      expect(() => feed(Base64Codec.standard.decoder, ['Zg==', 'AAAA']),
+          throwsFormatException);
+      expect(() => feed(Base64Codec.standard.decoder, ['Zg==A']),
+          throwsFormatException);
+    });
+
+    test('Z85 rejects a partial group at the end', () {
+      expect(() => feed(Base85Codec.z85.decoder, ['HelloWo']),
+          throwsFormatException);
+    });
+  });
+
+  group('unsupported', () {
+    for (final c in <cvt.Converter<Iterable<int>, Iterable<int>>>[
+      Base36Codec.standard.encoder,
+      Base36Codec.standard.decoder,
+      Base58Codec.standard.encoder,
+      Base58Codec.standard.decoder,
+      Base62Codec.standard.encoder,
+      Base62Codec.standard.decoder,
+      Base85Codec.ipv6.encoder,
+      Base85Codec.ipv6.decoder,
+    ]) {
+      test('${c.runtimeType} throws', () {
+        expect(
+            () => c.startChunkedConversion(_Collect()), throwsUnsupportedError);
+      });
+    }
+  });
+
+  group('Stream', () {
+    test('bind encodes a stream of byte chunks', () async {
+      final input = randomBytes(500);
+      final chunks = <Uint8List>[];
+      for (int i = 0; i < input.length; i += 37) {
+        chunks.add(Uint8List.sublistView(input, i, min(i + 37, input.length)));
+      }
+      final out = await Base64Codec.standard.encoder
+          .bind(Stream.fromIterable(chunks))
+          .expand((x) => x)
+          .toList();
+      expect(String.fromCharCodes(out), toBase64(input));
+    });
+
+    test('bind reports a FormatException as a stream error', () async {
+      final stream = Base64Codec.standard.decoder
+          .bind(Stream.fromIterable(['Zg==', '!'].map((s) => s.codeUnits)));
+      await expectLater(stream.toList(), throwsFormatException);
+    });
+
+    test('fuse decodes what it encodes', () async {
+      final input = randomBytes(300);
+      final fused =
+          Base32Codec.standard.encoder.fuse(Base32Codec.standard.decoder);
+      final out = await fused
+          .bind(Stream.fromIterable([input.sublist(0, 7), input.sublist(7)]))
+          .expand((x) => x)
+          .toList();
+      expect(out, input);
+    });
+  });
+}

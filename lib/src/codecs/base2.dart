@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 const int _zero = 0x30;
@@ -30,6 +31,11 @@ class _Base2Encoder extends ByteEncoder {
   const _Base2Encoder() : super(bits: 2);
 
   @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink);
+
+  @override
   Uint8List convert(List<int> input) {
     int i, p, x, n;
     n = input.length;
@@ -53,6 +59,18 @@ class _Base2Encoder extends ByteEncoder {
 
 class _Base2Decoder extends ByteDecoder {
   const _Base2Decoder() : super(bits: 2);
+
+  // A partial byte comes first, which a stream cannot know until it ends,
+  // so a stream rejects it.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(
+        this,
+        sink,
+        block: 8,
+        partial: 'Invalid length: not a multiple of 8',
+      );
 
   @override
   Uint8List convert(List<int> encoded) {

@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 // ignore: constant_identifier_names
@@ -40,6 +41,11 @@ class _Base45Encoder extends ByteEncoder {
   const _Base45Encoder() : super(bits: 7);
 
   @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 2);
+
+  @override
   Uint8List convert(List<int> input) {
     const table = _base45Encoding;
     final int n = input.length, end = n & ~1;
@@ -69,6 +75,11 @@ class _Base45Encoder extends ByteEncoder {
 /// of 2 characters is a single byte.
 class _Base45Decoder extends ByteDecoder {
   const _Base45Decoder() : super(bits: 7);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 3);
 
   /// Throws:
   /// - [FormatException] if the [encoded] input contains a character outside

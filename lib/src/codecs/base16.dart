@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 
 // ========================================================
@@ -27,6 +28,11 @@ class _Base16Encoder extends ByteEncoder {
 
   static const upper = _Base16Encoder._(_upper);
   static const lower = _Base16Encoder._(_lower);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink);
 
   @override
   Uint8List convert(List<int> input) {
@@ -66,6 +72,13 @@ extension on List<int> {
 
 class _Base16Decoder extends ByteDecoder {
   const _Base16Decoder() : super(bits: 4);
+
+  // An odd number of digits puts the half byte first, which a stream cannot
+  // know until it ends, so a stream rejects it.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 2, partial: 'Invalid length: odd');
 
   @override
   Uint8List convert(List<int> encoded) {

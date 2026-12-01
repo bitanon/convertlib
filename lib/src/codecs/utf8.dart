@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../core/codec.dart';
 import '../core/bit.dart';
+import '../core/chunked.dart';
 import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 
 /*
@@ -36,6 +37,17 @@ class UTF8Encoder extends BitEncoder {
 
   @override
   int get target => 8;
+
+  /// Starts a chunked conversion that writes the UTF-8 octets of each chunk
+  /// of code points to [sink].
+  ///
+  /// A UTF-16 high surrogate at the end of a chunk is held back until the
+  /// next chunk, so a surrogate pair may be split between two chunks. The
+  /// output is the same as [convert] of the whole input.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      _UTF8EncoderSink(this, sink);
 
   @override
   @pragma('vm:prefer-inline')
@@ -196,6 +208,18 @@ class UTF8Decoder extends BitDecoder {
 
   @override
   int get target => 32;
+
+  /// Starts a chunked conversion that writes the code points of each chunk of
+  /// UTF-8 octets to [sink].
+  ///
+  /// A sequence cut by the end of a chunk is held back until the next chunk.
+  /// The output is the same as [convert] of the whole input, and so are the
+  /// inputs that throw a [FormatException], though the position in the
+  /// message counts from the start of a chunk instead of the input.
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      _UTF8DecoderSink(this, sink);
 
   // The loop in [_decode] accepts only well-formed sequences, testing each in
   // as few branches as possible:
@@ -436,6 +460,45 @@ class UTF8Decoder extends BitDecoder {
       throw FormatException('Invalid surrogate $z at $p');
     }
     throw FormatException('Above U+10FFFF at ${p + 3}');
+  }
+}
+
+/// The sink of a chunked UTF-8 encoding, which holds back a high surrogate
+/// at the end of a chunk.
+class _UTF8EncoderSink extends ChunkedSink {
+  _UTF8EncoderSink(super.converter, super.sink);
+
+  @override
+  @pragma('vm:prefer-inline')
+  int split(List<int> data) {
+    final n = data.length;
+    if (n > 0 && data[n - 1] >= 0xD800 && data[n - 1] <= 0xDBFF) return n - 1;
+    return n;
+  }
+}
+
+/// The sink of a chunked UTF-8 decoding, which holds back a sequence cut by
+/// the end of a chunk.
+class _UTF8DecoderSink extends ChunkedSink {
+  _UTF8DecoderSink(super.converter, super.sink);
+
+  // A lead byte always starts a sequence, so the input splits before the last
+  // one if its sequence runs past the end. A lenient decoder clips the input
+  // to bytes, so the clipped value is tested.
+  @override
+  @pragma('vm:prefer-inline')
+  int split(List<int> data) {
+    int i, x, n = data.length;
+    for (i = n - 1; i >= 0 && i >= n - 3; i--) {
+      x = data[i] & 0xFF;
+      if (x < 0x80) break;
+      if (x < 0xC0) continue;
+      if (x >= 0xC2 && x <= 0xF4) {
+        if (i + (x < 0xE0 ? 2 : (x < 0xF0 ? 3 : 4)) > n) return i;
+      }
+      break;
+    }
+    return n;
   }
 }
 

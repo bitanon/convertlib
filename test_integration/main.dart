@@ -1,4 +1,4 @@
-import 'dart:convert' show utf8;
+import 'dart:convert' show ChunkedConversionSink, utf8;
 
 import 'package:convertlib/convertlib.dart';
 
@@ -89,5 +89,15 @@ void main() {
   print("tryFromHex('zz') => ${tryFromHex('zz')}");
   print("tryFromBase64(valid) => ${tryFromBase64(toBase64(inp))}");
   print("constantTimeEquals => ${constantTimeEquals(inp, List.of(inp))}");
+  print('');
+
+  final streamed = <int>[];
+  final sink = Base64Codec.standard.encoder.startChunkedConversion(
+      ChunkedConversionSink<Iterable<int>>.withCallback(
+          (chunks) => chunks.forEach(streamed.addAll)));
+  sink.add(inp.sublist(0, 2));
+  sink.add(inp.sublist(2));
+  sink.close();
+  print("base64 (chunked) => ${String.fromCharCodes(streamed)}");
   print('');
 }

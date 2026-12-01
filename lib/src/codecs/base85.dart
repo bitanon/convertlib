@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import '../core/byte.dart';
+import '../core/chunked.dart';
 import '../core/codec.dart';
 import 'base85_groups.dart' if (dart.library.io) 'base85_groups_io.dart';
 
@@ -97,6 +98,63 @@ const int _z = 0x7a; // 'z', an all-zero group in Ascii85
 @pragma('vm:prefer-inline')
 bool _isSpace(int x) => x == 0x20 || (x >= 0x09 && x <= 0x0d);
 
+/// The sink of a chunked Ascii85 decoding.
+///
+/// Whitespace and `z` make the groups uneven, so the safe prefix is found by
+/// counting digits. The `<~` is stripped once it is seen at the start, and
+/// the last 2 characters other than whitespace are held back, as they may be
+/// the closing `~>`.
+class _Ascii85Sink extends ChunkedSink {
+  bool _started = false;
+
+  _Ascii85Sink(_Base85Decoder super.converter, super.sink);
+
+  @override
+  List<int> convert(List<int> data, int start, int end, bool last) {
+    final decoder = converter as _Base85Decoder;
+    return _started
+        ? decoder._decode(data, start, end, false, last)
+        : decoder.convert(data);
+  }
+
+  @override
+  void add(Iterable<int> chunk) {
+    final data = join(chunk);
+    int i, x, c = 0, m = 0, n = data.length, s = 0, b, e = n;
+    if (!_started) {
+      while (s < n && _isSpace(data[s])) {
+        s++;
+      }
+      if (s + 1 >= n) {
+        hold(data, 0);
+        return;
+      }
+      _started = true;
+      if (data[s] == 0x3c && data[s + 1] == 0x7e) {
+        s += 2; // <~
+      }
+    }
+    while (e > s && m < 2) {
+      if (!_isSpace(data[--e])) m++;
+    }
+    b = s;
+    for (i = s; i < e; i++) {
+      x = data[i];
+      if (_isSpace(x)) continue;
+      if (x == _z && c == 0) {
+        b = i + 1;
+      } else if (++c == 5) {
+        c = 0;
+        b = i + 1;
+      }
+    }
+    if (b > s) {
+      emit(convert(data, s, b, false));
+    }
+    hold(data, b);
+  }
+}
+
 /// Writes each group of 4 bytes as 5 characters: the group read as a
 /// big-endian 32-bit number, in radix 85, most significant digit first. A
 /// final group of 1 to 3 bytes is padded with zeros, and only its first 2 to
@@ -115,6 +173,11 @@ class _Base85Encoder extends ByteEncoder {
     this.zeroGroup = false,
     this.whole = false,
   }) : super(bits: 7);
+
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ChunkedSink(this, sink, block: 4);
 
   /// Throws:
   /// - [FormatException] if the codec needs whole groups and the [input]
@@ -174,15 +237,25 @@ class _Base85Decoder extends ByteDecoder {
     this.whole = false,
   }) : super(bits: 7);
 
+  @override
+  @pragma('vm:prefer-inline')
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
+      ascii85 ? _Ascii85Sink(this, sink) : ChunkedSink(this, sink, block: 5);
+
   /// Throws:
   /// - [FormatException] if the [encoded] input contains a character outside
   ///   the alphabet, a group above 2^32 - 1, or a final group of 1 character
   ///   (or any partial group, if the codec needs whole groups).
   @override
-  Uint8List convert(List<int> encoded) {
+  Uint8List convert(List<int> encoded) =>
+      _decode(encoded, 0, encoded.length, ascii85, ascii85);
+
+  // Decodes [encoded] from [s] to [e]. With Ascii85, [start] and [end] strip
+  // a leading `<~` and a trailing `~>`.
+  Uint8List _decode(List<int> encoded, int s, int e, bool start, bool end) {
     final table = alphabet;
     final int tlen = table.length;
-    int i, k, x, d, v, g = 0, c, p = 0, size, s = 0, e = encoded.length;
+    int i, k, x, d, v, g = 0, c, p = 0, size;
 
     if (ascii85) {
       while (s < e && _isSpace(encoded[s])) {
@@ -191,10 +264,13 @@ class _Base85Decoder extends ByteDecoder {
       while (e > s && _isSpace(encoded[e - 1])) {
         e--;
       }
-      if (e - s >= 2 && encoded[s] == 0x3c && encoded[s + 1] == 0x7e) {
+      if (start && e - s >= 2 && encoded[s] == 0x3c && encoded[s + 1] == 0x7e) {
         s += 2; // <~
       }
-      if (e - s >= 2 && encoded[e - 2] == 0x7e && encoded[e - 1] == 0x3e) {
+      if (end &&
+          e - s >= 2 &&
+          encoded[e - 2] == 0x7e &&
+          encoded[e - 1] == 0x3e) {
         e -= 2; // ~>
       }
     }

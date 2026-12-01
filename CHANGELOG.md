@@ -1,3 +1,11 @@
+# _next_
+
+- Support chunked conversion, so an encoder or decoder can convert a stream
+  with `bind`, with the same output as converting the whole input. Base-36,
+  Base-58, Base-62, and the IPv6 form of Base-85 still throw an
+  `UnsupportedError`. Streamed hex and binary decoding reject a partial group
+  at the end, and octal converts the whole stream when it closes.
+
 # 3.7.0
 
 - [**Breaking Changes**]

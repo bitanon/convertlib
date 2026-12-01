@@ -4,6 +4,7 @@
 import 'dart:typed_data';
 
 import 'byte.dart';
+import 'chunked.dart';
 
 /// A [ByteEncoder] that maps each output word to a character code through an
 /// [alphabet] lookup table, optionally appending a [padding] character.
@@ -34,6 +35,18 @@ class AlphabetEncoder extends ByteEncoder {
 
   @override
   int get target => bits;
+
+  /// Starts a chunked conversion that writes the encoded characters of each
+  /// chunk to [sink] as soon as its whole groups of bytes are known.
+  ///
+  /// The output is the same as [convert] of the whole input. Padding, if any,
+  /// is written when the conversion is closed.
+  @override
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) {
+    int g = bits & -bits;
+    if (g > 8) g = 8;
+    return ChunkedSink(this, sink, block: bits ~/ g);
+  }
 
   @override
   Uint8List convert(List<int> input) {
@@ -113,6 +126,19 @@ class AlphabetDecoder extends ByteDecoder {
 
   @override
   int get source => bits;
+
+  /// Starts a chunked conversion that writes the decoded bytes of each chunk
+  /// to [sink] as soon as its whole groups of characters are known.
+  ///
+  /// The output is the same as [convert] of the whole input, and so are the
+  /// inputs that throw a [FormatException], though the position in the
+  /// message counts from the start of a chunk instead of the input.
+  @override
+  Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) {
+    int g = bits & -bits;
+    if (g > 8) g = 8;
+    return ChunkedSink(this, sink, block: 8 ~/ g, padding: padding);
+  }
 
   @override
   Uint8List convert(List<int> encoded) {
