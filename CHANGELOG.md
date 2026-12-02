@@ -1,40 +1,24 @@
 # _next_
 
-- Support chunked conversion, so an encoder or decoder can convert a stream
-  with `bind`, with the same output as converting the whole input. Base-36,
-  Base-58, Base-62, and the IPv6 form of Base-85 still throw an
-  `UnsupportedError`. Streamed hex and binary decoding reject a partial group
-  at the end, and octal converts the whole stream when it closes.
-- Add the line-wrapped Base-64 codecs `Base64Codec.mime` (RFC 2045: lines of
-  76 characters separated by CRLF) and `Base64Codec.pem` (RFC 7468: lines of
-  64 characters separated by LF), and `Base64Codec.wrapped` for other line
-  lengths and separators. Their decoders skip every character outside the
-  alphabet, as RFC 2045 requires, including the `-` and `_` that
-  `Base64Codec.standard` decodes as URL-safe.
-- Add the quoted-printable codec (`QuotedPrintableCodec`, `toQuotedPrintable`,
-  `toQuotedPrintableBytes`, `fromQuotedPrintable`, `tryFromQuotedPrintable`)
-  of RFC 2045, with `standard` for text (each CRLF is a line break, and lines
-  are folded at 76 characters), `binary` (a CRLF is escaped too), and
-  `header` for the RFC 2047 "Q" encoding of header words. Decoding is
-  lenient, as RFC 2045 suggests. #17
-- Add the UTF-16 and UTF-32 codecs (`UTF16Codec`, `toUtf16`, `fromUtf16`,
-  `tryFromUtf16`, and the same for UTF-32), with `bigEndian`, `littleEndian`,
-  and `standard`, which writes a byte order mark and reads the byte order from
-  one. A `const` constructor makes any other combination of byte order, byte
-  order mark, and `allowMalformed`, which decodes malformed input to `U+FFFD`
-  as Python's `errors='replace'` does.
-- Add the IMAP modified UTF-7 codec of mailbox names, RFC 3501
-  (`ImapUtf7Codec`, `toImapUtf7`, `fromImapUtf7`, `tryFromImapUtf7`), with
-  `standard`, which decodes only the form an encoder writes, and `lenient`,
-  which decodes any input it can.
-- Add multibase (`Multibase`, `toMultibase`, `fromMultibase`,
-  `tryFromMultibase`): the `Multibase` enum has every encoding of the
-  multibase table except `proquint` and `base256emoji`, each checked against
-  the official test vectors, and `Multibase.of` finds the encoding of a text
-  from its prefix.
-- Make `fromBigInt` 7x faster at 32 bytes, 6x at 1 KB and 11x at 1 MB on the
-  VM, and up to 2x faster on the web, with the same output.
-- Make `fromUtf8` of short ASCII text faster (17% at 32 bytes).
+- New codecs, each with `to<Name>`, `from<Name>`, and `tryFrom<Name>`:
+  - Quoted-printable (RFC 2045): `QuotedPrintableCodec` with `standard`,
+    `binary` (escapes CRLF), and `header` (RFC 2047 "Q"). Also
+    `toQuotedPrintableBytes`. #17
+  - UTF-16 and UTF-32: `UTF16Codec` and `UTF32Codec` with `bigEndian`,
+    `littleEndian`, and `standard` (writes and reads a byte order mark). The
+    `const` constructor also takes `allowMalformed` (malformed input becomes
+    `U+FFFD`).
+  - IMAP modified UTF-7 (RFC 3501): `ImapUtf7Codec` with `standard` and
+    `lenient`.
+  - Multibase: the `Multibase` enum covers the multibase table except
+    `proquint` and `base256emoji`; `Multibase.of` detects the prefix.
+- Add the line-wrapped `Base64Codec.mime` (RFC 2045, 76 + CRLF),
+  `Base64Codec.pem` (RFC 7468, 64 + LF), and `Base64Codec.wrapped`. Their
+  decoders skip every character outside the alphabet, `-` and `_` included.
+- Support chunked conversion (`bind`) on all encoders and decoders except
+  Base-36, Base-58, Base-62, and Base-85 `ipv6`.
+- Speed up `fromBigInt` (6-11x on the VM, up to 2x on the web) and `fromUtf8`
+  of short ASCII text (17% at 32 bytes).
 
 # 3.7.0
 
