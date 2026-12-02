@@ -29,7 +29,10 @@ void main() {
 
   final benchBody = benchFile.readAsLinesSync();
 
-  final lines = readmeFile.readAsStringSync().split('\n');
+  // keep README's own line endings (CRLF on a Windows autocrlf checkout)
+  final readme = readmeFile.readAsStringSync();
+  final eol = readme.contains('\r\n') ? '\r\n' : '\n';
+  final lines = readme.split(eol);
   final output = <String>[];
   var skipping = false;
   var replaced = false;
@@ -63,6 +66,6 @@ void main() {
     return;
   }
 
-  readmeFile.writeAsStringSync(output.join('\n'));
+  readmeFile.writeAsStringSync(output.join(eol));
   stdout.writeln('sync_benchmark_readme: README.md benchmark section updated');
 }

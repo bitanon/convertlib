@@ -130,6 +130,29 @@ constant-divisor digit extraction alone, for the radix limbs; `Uint32List`
 limbs with more operations; a sum of products instead of Horner's rule for
 5 digits.
 
+**`BigInt` is slow where you don't expect it.** `toRadixString(16)` costs
+about 45 ns per byte on the VM. `fromBigInt` now reads 48 bits a step
+(`(x & mask).toInt()`, then `x >> 48`) after splitting the value in halves
+(`toUnsigned`, `>>`) down to 96-byte leaves: 7x faster at 32 B, 6x at 1 KB,
+11x at 1 MB, and 1.25-2x on node. Build the mask once per call:
+`toUnsigned(48)` per step was 2x slower, and top-level finals are banned. A
+192-byte leaf ties on the VM but loses 50% on node. Peeling alone, without
+the split, is quadratic: it lost to `toRadixString` from 4 KB.
+
+**`String.fromCharCodes` is only fast from a `Uint8List`.** A `Uint16List`
+costs 2.5-4.4 ns per unit, and so does a plain `List<int>`. `Int16List`,
+`Uint32List` and `Int32List` go through the generic `Iterable` path
+(`Uint32List` code points: 15 ns each). dart:convert allocates its strings
+privately, so decoding 32 mixed code points into a string cannot beat it:
+building the 40 units alone takes 85% of dart:convert's whole decode. Don't
+retry without a new string API.
+
+**Short input pays for setup.** A `Uint64List.view` costs more than it saves
+below 64 bytes: the ASCII scan ORs 4 bytes a step there instead (UTF-8
+decoding of 32 ASCII bytes went from 7.7 to 9.1 Gbps). Unrolling the long
+scan to 8 words gained 2-4% from 1 KB but lost 4% at 100-256 B, so it was
+dropped.
+
 ## 4. Benchmarking traps
 
 - **Test the input type the API passes.** `fromBase58(String)` hands the

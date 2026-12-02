@@ -3,8 +3,6 @@
 
 import 'dart:io';
 
-import 'package:convertlib/convertlib.dart' show Multibase;
-
 import '_base.dart';
 import 'base16.dart' as base16;
 import 'base2.dart' as base2;
@@ -20,7 +18,6 @@ import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'imap_utf7.dart' as imap;
-import 'multibase.dart' as multibase;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -95,20 +92,6 @@ Map<String, List<Benchmark>> buildEncoders(int size) {
     ],
     "IMAP UTF-7": [
       imap.ConvertlibImapUtf7Encode(size),
-    ],
-    "Multibase base58btc": [
-      multibase.ConvertlibMultibaseEncode(Multibase.base58Btc, size),
-      multibase.MultibasePackageEncode(Multibase.base58Btc, size),
-    ],
-    "Multibase base64urlpad": [
-      multibase.ConvertlibMultibaseEncode(Multibase.base64UrlPad, size),
-      multibase.MultibasePackageEncode(Multibase.base64UrlPad, size),
-    ],
-    "Multibase base8": [
-      multibase.ConvertlibMultibaseEncode(Multibase.base8, size),
-    ],
-    "Multibase base10": [
-      multibase.ConvertlibMultibaseEncode(Multibase.base10, size),
     ],
     "Percent": [
       percent.ConvertlibPercentEncode(size),
@@ -189,20 +172,6 @@ Map<String, List<Benchmark>> buildDecoders(int size) {
     ],
     "IMAP UTF-7": [
       imap.ConvertlibImapUtf7Decode(size),
-    ],
-    "Multibase base58btc": [
-      multibase.ConvertlibMultibaseDecode(Multibase.base58Btc, size),
-      multibase.MultibasePackageDecode(Multibase.base58Btc, size),
-    ],
-    "Multibase base64urlpad": [
-      multibase.ConvertlibMultibaseDecode(Multibase.base64UrlPad, size),
-      multibase.MultibasePackageDecode(Multibase.base64UrlPad, size),
-    ],
-    "Multibase base8": [
-      multibase.ConvertlibMultibaseDecode(Multibase.base8, size),
-    ],
-    "Multibase base10": [
-      multibase.ConvertlibMultibaseDecode(Multibase.base10, size),
     ],
     "Percent": [
       percent.ConvertlibPercentDecode(size),
@@ -308,10 +277,15 @@ String formatCell(Measurement result, double best, double mine, bool baseline) {
 /// codec name spans its libraries with `rowspan` - with one data column per
 /// entry in [columns], built by [build] for that column. convertlib is listed
 /// first in each row group and is the baseline for the ratios.
+///
+/// When [sizes] gives each column's payload size, a benchmark that caps its
+/// payload below it is not measured, and its cell is left empty rather than
+/// reporting the capped payload's speed under the column's size.
 Future<void> measureTable(
   List<String> columns,
-  Map<String, List<Benchmark>> Function(int column) build,
-) async {
+  Map<String, List<Benchmark>> Function(int column) build, [
+  List<int>? sizes,
+]) async {
   var maps = [for (var i = 0; i < columns.length; i++) build(i)];
 
   dump('<table>');
@@ -328,12 +302,16 @@ Future<void> measureTable(
 
   for (var name in maps.first.keys) {
     // measure every (library, column) and find the fastest library per column
-    var results = <List<Measurement>>[];
+    var results = <List<Measurement?>>[];
     var best = <double>[];
-    for (var map in maps) {
-      var row = <Measurement>[];
+    for (var ci = 0; ci < maps.length; ci++) {
+      var row = <Measurement?>[];
       var top = 0.0;
-      for (var benchmark in map[name]!) {
+      for (var benchmark in maps[ci][name]!) {
+        if (sizes != null && benchmark.size != sizes[ci]) {
+          row.add(null); // capped payload: not measured at this size
+          continue;
+        }
         var result = await measure(benchmark);
         row.add(result);
         if (result.speed > top) top = result.speed;
@@ -352,9 +330,17 @@ Future<void> measureTable(
       }
       dump('    <td>${libraries[li].name}</td>');
       for (var ci = 0; ci < maps.length; ci++) {
-        var mine = results[ci].first.speed;
-        var cell = formatCell(results[ci][li], best[ci], mine, li == 0);
-        dump('    <td>$cell</td>');
+        var result = results[ci][li];
+        var mine = results[ci].first;
+        if (result == null) {
+          dump('    <td></td>');
+        } else if (mine == null) {
+          // no convertlib baseline in this column, so no ratio
+          dump('    <td>${formatCell(result, best[ci], 0, true)}</td>');
+        } else {
+          var cell = formatCell(result, best[ci], mine.speed, li == 0);
+          dump('    <td>$cell</td>');
+        }
       }
       dump('  </tr>');
     }
@@ -374,6 +360,7 @@ Future<void> measureSection(
   await measureTable(
     [for (var column in columns) header(column)],
     (i) => build(columns[i]),
+    columns,
   );
   dump('');
 }
@@ -403,9 +390,9 @@ void dumpHeaders() {
   dump('');
   dump("> UTF-8 throughput is measured per source code point, not per byte.");
   dump("> Crypt throughput is measured per character of the hash string.");
-  dump("> Base-36, Base-58, Base-62 and multibase base10 are quadratic in the "
-      "input size, so their "
-      "payload is capped at ${formatSize(base58.base58MaxSize)}.");
+  dump("> Base-36, Base-58 and Base-62 are quadratic in the input size, so "
+      "they are measured only up to "
+      "${formatSize(base58.base58MaxSize)}; larger cells are left empty.");
   dump('');
 }
 

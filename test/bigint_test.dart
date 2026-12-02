@@ -243,5 +243,38 @@ void main() {
             reference(bytes, true));
       });
     });
+
+    // fromBigInt reads 48 bits a step, after splitting values above 96 bytes
+    // in halves. The value comes from BigInt.parse over hex digits formatted
+    // here, so the expected bytes are the input bytes themselves.
+    group('fromBigInt of BigInt.parse of the hex digits', () {
+      BigInt parse(List<int> msbBytes) => BigInt.parse(
+          msbBytes.map((x) => x.toRadixString(16).padLeft(2, '0')).join(),
+          radix: 16);
+
+      // around the 6-byte step, the 96-byte leaf, and deep splits
+      final sizes = [
+        for (int n = 1; n <= 64; n++) n,
+        for (int n = 90; n <= 103; n++) n,
+        255, 385, 1000, 4096, //
+      ];
+      List<List<int>> patterns(int n) => [
+            [1 + (randomBytes(1)[0] % 255), ...randomBytes(n - 1)],
+            List<int>.filled(n, 0xFF),
+            List<int>.filled(n, 0x80), // payload bits zero under every top bit
+            [0x80, ...List<int>.filled(n - 1, 0)], // 2^(8n-1)
+          ];
+      for (final msbFirst in [true, false]) {
+        test(msbFirst ? 'msbFirst' : 'lsbFirst', () {
+          for (final n in sizes) {
+            for (final bytes in patterns(n)) {
+              expect(fromBigInt(parse(bytes), msbFirst: msbFirst),
+                  msbFirst ? bytes : bytes.reversed.toList(),
+                  reason: 'length $n, ${bytes.take(2).toList()}');
+            }
+          }
+        });
+      }
+    });
   });
 }

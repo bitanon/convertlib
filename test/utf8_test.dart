@@ -251,6 +251,7 @@ void main() {
       group('ASCII prefix scan', () {
         final lengths = [
           for (int n = 0; n <= 40; n++) n,
+          for (int n = 56; n <= 72; n++) n, // the short-input loop ends at 64
           for (int n = 248; n <= 300; n++) n,
         ];
 

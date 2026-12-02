@@ -39,16 +39,16 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                               | What you get                                                                                                                                                            |
-| :-: | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).            |
-| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                            |
+|     | Feature                               | What you get                                                                                                                                                                                                                                                                            |
+| :-: | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).                                                                                                                            |
+| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                                                                                                                                            |
 | 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
-| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                    |
-| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                          |
-| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                           |
-| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                           |
-| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus a top-level `constantTimeEquals`. |
+| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                                                                                                         |
+| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                          |
+| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                                                                                                                                           |
+| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                           |
+| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus a top-level `constantTimeEquals`.                                                                                                                 |
 
 ## 📦 Install
 
@@ -100,30 +100,30 @@ Every snippet in this README is also a runnable program in the
 
 ## 🧬 Supported codecs
 
-| Encoding              | Class         | Encode                      | Decode                        |          Source          |
-| --------------------- | ------------- | --------------------------- | ----------------------------- | :----------------------: |
-| Binary (Base-2)       | `Base2Codec`  | `toBinary`, `toBinaryBytes` | `fromBinary`, `tryFromBinary` |            —             |
-| Octal (Base-8)        | `Base8Codec`  | `toOctal`, `toOctalBytes`   | `fromOctal`, `tryFromOctal`   |            —             |
-| Hexadecimal (Base-16) | `Base16Codec` | `toHex`, `toHexBytes`       | `fromHex`, `tryFromHex`       |   [RFC-4648][rfc4648]    |
-| Base-32               | `Base32Codec` | `toBase32`, `toBase32Bytes` | `fromBase32`, `tryFromBase32` |   [RFC-4648][rfc4648]    |
-| Base-36               | `Base36Codec` | `toBase36`, `toBase36Bytes` | `fromBase36`, `tryFromBase36` |            —             |
-| Base-45               | `Base45Codec` | `toBase45`, `toBase45Bytes` | `fromBase45`, `tryFromBase45` |   [RFC-9285][rfc9285]    |
-| Base-58               | `Base58Codec` | `toBase58`, `toBase58Bytes` | `fromBase58`, `tryFromBase58` |     [Draft][base58]      |
-| Base-62               | `Base62Codec` | `toBase62`, `toBase62Bytes` | `fromBase62`, `tryFromBase62` |            —             |
-| Base-64               | `Base64Codec` | `toBase64`, `toBase64Bytes` | `fromBase64`, `tryFromBase64` |   [RFC-4648][rfc4648]    |
-| Base-85               | `Base85Codec` | `toBase85`, `toBase85Bytes` | `fromBase85`, `tryFromBase85` |  [Ascii85][ascii85], [Z85][z85]  |
-| Bech32                | `Bech32Codec` | `toBech32`                  | `fromBech32`, `tryFromBech32` |   [BIP-173][bip173], [BIP-350][bip350]   |
-| SegWit address        | `SegwitCodec` | `toSegwitAddress`           | `fromSegwitAddress`, `tryFromSegwitAddress` |   [BIP-173][bip173], [BIP-350][bip350]   |
-| Punycode              | `PunycodeCodec` | `toPunycode`              | `fromPunycode`, `tryFromPunycode` |   [RFC-3492][rfc3492], [RFC-3490][rfc3490]   |
-| IMAP UTF-7            | `ImapUtf7Codec` | `toImapUtf7`              | `fromImapUtf7`, `tryFromImapUtf7` |   [RFC-3501][rfc3501]    |
-| Multibase             | `Multibase`   | `toMultibase`               | `fromMultibase`, `tryFromMultibase` |   [Multibase][multibase]   |
-| Percent (URL)         | `PercentCodec` | `toPercent`, `toPercentBytes` | `fromPercent`, `tryFromPercent` |   [RFC-3986][rfc3986]    |
-| Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` |   [RFC-2045][rfc2045], [RFC-2047][rfc2047]   |
-| BigInt                | `BigIntCodec` | `toBigInt`                  | `fromBigInt`, `tryFromBigInt` |            —             |
-| UTF-8                 | `UTF8Codec`   | `toUtf8`                    | `fromUtf8`, `tryFromUtf8`     |   [RFC-3629][rfc3629]    |
-| UTF-16                | `UTF16Codec`  | `toUtf16`                   | `fromUtf16`, `tryFromUtf16`   |   [RFC-2781][rfc2781]    |
-| UTF-32                | `UTF32Codec`  | `toUtf32`                   | `fromUtf32`, `tryFromUtf32`   |   [Unicode §3.9][u39]    |
-| Modular Crypt Format  | `CryptFormat` | `toCrypt`                   | `fromCrypt`                   | [PHC string format][phc] |
+| Encoding              | Class                  | Encode                                        | Decode                                          |                  Source                  |
+| --------------------- | ---------------------- | --------------------------------------------- | ----------------------------------------------- | :--------------------------------------: |
+| Binary (Base-2)       | `Base2Codec`           | `toBinary`, `toBinaryBytes`                   | `fromBinary`, `tryFromBinary`                   |                    —                     |
+| Octal (Base-8)        | `Base8Codec`           | `toOctal`, `toOctalBytes`                     | `fromOctal`, `tryFromOctal`                     |                    —                     |
+| Hexadecimal (Base-16) | `Base16Codec`          | `toHex`, `toHexBytes`                         | `fromHex`, `tryFromHex`                         |           [RFC-4648][rfc4648]            |
+| Base-32               | `Base32Codec`          | `toBase32`, `toBase32Bytes`                   | `fromBase32`, `tryFromBase32`                   |           [RFC-4648][rfc4648]            |
+| Base-36               | `Base36Codec`          | `toBase36`, `toBase36Bytes`                   | `fromBase36`, `tryFromBase36`                   |                    —                     |
+| Base-45               | `Base45Codec`          | `toBase45`, `toBase45Bytes`                   | `fromBase45`, `tryFromBase45`                   |           [RFC-9285][rfc9285]            |
+| Base-58               | `Base58Codec`          | `toBase58`, `toBase58Bytes`                   | `fromBase58`, `tryFromBase58`                   |             [Draft][base58]              |
+| Base-62               | `Base62Codec`          | `toBase62`, `toBase62Bytes`                   | `fromBase62`, `tryFromBase62`                   |                    —                     |
+| Base-64               | `Base64Codec`          | `toBase64`, `toBase64Bytes`                   | `fromBase64`, `tryFromBase64`                   |           [RFC-4648][rfc4648]            |
+| Base-85               | `Base85Codec`          | `toBase85`, `toBase85Bytes`                   | `fromBase85`, `tryFromBase85`                   |      [Ascii85][ascii85], [Z85][z85]      |
+| Bech32                | `Bech32Codec`          | `toBech32`                                    | `fromBech32`, `tryFromBech32`                   |   [BIP-173][bip173], [BIP-350][bip350]   |
+| SegWit address        | `SegwitCodec`          | `toSegwitAddress`                             | `fromSegwitAddress`, `tryFromSegwitAddress`     |   [BIP-173][bip173], [BIP-350][bip350]   |
+| Punycode              | `PunycodeCodec`        | `toPunycode`                                  | `fromPunycode`, `tryFromPunycode`               | [RFC-3492][rfc3492], [RFC-3490][rfc3490] |
+| IMAP UTF-7            | `ImapUtf7Codec`        | `toImapUtf7`                                  | `fromImapUtf7`, `tryFromImapUtf7`               |           [RFC-3501][rfc3501]            |
+| Multibase             | `Multibase`            | `toMultibase`                                 | `fromMultibase`, `tryFromMultibase`             |          [Multibase][multibase]          |
+| Percent (URL)         | `PercentCodec`         | `toPercent`, `toPercentBytes`                 | `fromPercent`, `tryFromPercent`                 |           [RFC-3986][rfc3986]            |
+| Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` | [RFC-2045][rfc2045], [RFC-2047][rfc2047] |
+| BigInt                | `BigIntCodec`          | `toBigInt`                                    | `fromBigInt`, `tryFromBigInt`                   |                    —                     |
+| UTF-8                 | `UTF8Codec`            | `toUtf8`                                      | `fromUtf8`, `tryFromUtf8`                       |           [RFC-3629][rfc3629]            |
+| UTF-16                | `UTF16Codec`           | `toUtf16`                                     | `fromUtf16`, `tryFromUtf16`                     |           [RFC-2781][rfc2781]            |
+| UTF-32                | `UTF32Codec`           | `toUtf32`                                     | `fromUtf32`, `tryFromUtf32`                     |           [Unicode §3.9][u39]            |
+| Modular Crypt Format  | `CryptFormat`          | `toCrypt`                                     | `fromCrypt`                                     |         [PHC string format][phc]         |
 
 [rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
@@ -144,212 +144,63 @@ Every snippet in this README is also a runnable program in the
 [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
 [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
 
-### 🔤 Alphabet variants
+### 🔤 Variants
 
-**Base-16** — `toHex(..., upper: true)` selects the uppercase alphabet:
+Each codec ships its variants as `static const` instances. Pick one with the
+flags of `to<Name>`/`from<Name>`, or pass any instance as `codec:`. The
+[API reference](https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html)
+documents the exact behavior of each.
 
-- `Base16Codec.upper` — `0123456789ABCDEF`
-- `Base16Codec.lower` — `0123456789abcdef` (default)
+**Alphabets** (the default is listed first):
 
-**Base-32** — pass `codec:` to pick an alphabet, `lower:`/`padding:` to tweak it:
+| Variant                  | Flag               | Alphabet                                                                                   |
+| ------------------------ | ------------------ | ------------------------------------------------------------------------------------------ |
+| `Base16Codec.lower`      |                    | `0123456789abcdef`                                                                         |
+| `Base16Codec.upper`      | `upper: true`      | `0123456789ABCDEF`                                                                         |
+| `Base32Codec.standard`   |                    | `ABCDEFGHIJKLMNOPQRSTUVWXYZ234567`                                                         |
+| `Base32Codec.lowercase`  | `lower: true`      | `abcdefghijklmnopqrstuvwxyz234567`                                                         |
+| `Base32Codec.hex`        |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUV`                                                         |
+| `Base32Codec.hexLower`   |                    | `0123456789abcdefghijklmnopqrstuv`                                                         |
+| `Base32Codec.crockford`  |                    | `0123456789ABCDEFGHJKMNPQRSTVWXYZ`                                                         |
+| `Base32Codec.geohash`    |                    | `0123456789bcdefghjkmnpqrstuvwxyz`                                                         |
+| `Base32Codec.z`          |                    | `ybndrfg8ejkmcpqxot1uwisza345h769`                                                         |
+| `Base32Codec.wordSafe`   |                    | `23456789CFGHJMPQRVWXcfghjmpqrvwx`                                                         |
+| `Base36Codec.standard`   |                    | `0123456789abcdefghijklmnopqrstuvwxyz`                                                     |
+| `Base36Codec.upper`      | `upper: true`      | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`                                                     |
+| `Base45Codec.standard`   |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:` (with a space)                             |
+| `Base58Codec.standard`   |                    | `123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz` (Bitcoin)                     |
+| `Base58Codec.flickr`     |                    | `123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ`                               |
+| `Base58Codec.ripple`     |                    | `rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz`                               |
+| `Base62Codec.standard`   |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`                           |
+| `Base62Codec.lowerFirst` | `lowerFirst: true` | `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`                           |
+| `Base64Codec.standard`   |                    | `A-Za-z0-9+/`                                                                              |
+| `Base64Codec.urlSafe`    | `url: true`        | `A-Za-z0-9-_`                                                                              |
+| `Base64Codec.bcrypt`     |                    | `./A-Za-z0-9`                                                                              |
+| `Base64Codec.imap`       |                    | `A-Za-z0-9+,`                                                                              |
+| `Base85Codec.standard`   |                    | `!` to `u` (Ascii85; `z` for a zero group)                                                 |
+| `Base85Codec.z85`        |                    | `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#`    |
+| `Base85Codec.git`        |                    | ``0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{\|}~`` |
 
-- `Base32Codec.standard` (RFC-4648) — `ABCDEFGHIJKLMNOPQRSTUVWXYZ234567` (default)
-- `Base32Codec.lowercase` — `abcdefghijklmnopqrstuvwxyz234567`
-- `Base32Codec.hex` / `.hexLower` — base32hex, `0-9A-V` / `0-9a-v`
-- `Base32Codec.crockford` — `0123456789ABCDEFGHJKMNPQRSTVWXYZ` (decoding is
-  case-insensitive and accepts `I`/`i`/`L`/`l` as `1` and `O`/`o` as `0`)
-- `Base32Codec.geohash` — `0123456789bcdefghjkmnpqrstuvwxyz`
-- `Base32Codec.z` — z-base-32, `ybndrfg8ejkmcpqxot1uwisza345h769`
-- `Base32Codec.wordSafe` — `23456789CFGHJMPQRVWXcfghjmpqrvwx`
+Base-32 and Base-64 take `padding:` to add or drop `=`. Base-36, Base-58 and
+Base-62 read the input as one number, writing each leading zero byte as the
+first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
+`0`.
 
-**Base-36** — `toBase36(..., upper: true)` selects the uppercase alphabet.
-Decoding accepts both cases. Each leading zero byte is written as `0`, and
-there is no padding:
+**Formats** (the default is listed first):
 
-- `Base36Codec.standard` — `0123456789abcdefghijklmnopqrstuvwxyz` (default)
-- `Base36Codec.upper` — `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`
-
-**Base-45** (RFC-9285, the alphanumeric mode of QR codes) — each group of 2
-bytes is written as 3 characters, and a final byte as 2. There is no padding,
-and decoding accepts only uppercase:
-
-- `Base45Codec.standard` — `` 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./: ``
-  (default; note the space)
-
-**Base-58** — pass a `codec:` to pick an alphabet. Each leading zero byte is
-written as the alphabet's first character, and there is no padding:
-
-- `Base58Codec.standard` (Bitcoin) —
-  `123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz` (default)
-- `Base58Codec.flickr` —
-  `123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ`
-- `Base58Codec.ripple` —
-  `rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz`
-
-**Base-62** — no standard fixes the letter order, so pass `lowerFirst: true`
-(to encode and to decode) or a `codec:` to match the other side. Each leading
-zero byte is written as `0`, and there is no padding:
-
-- `Base62Codec.standard` —
-  `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz` (default)
-- `Base62Codec.lowerFirst` —
-  `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`
-
-**Base-64** — pass `url: true` for URL/filename-safe output, `padding: false`
-to drop `=`, or a `codec:`:
-
-- `Base64Codec.standard` (RFC-4648) — `A-Za-z0-9+/` (default)
-- `Base64Codec.urlSafe` — `A-Za-z0-9-_`
-- `Base64Codec.bcrypt` — `./A-Za-z0-9`
-- `Base64Codec.imap` (RFC-3501) — `A-Za-z0-9+,`
-- `Base64Codec.mime` (RFC-2045) — `A-Za-z0-9+/`, padded, in lines of 76
-  characters separated by CRLF. Decoding skips every character outside the
-  alphabet, such as line breaks.
-- `Base64Codec.pem` (RFC-7468) — like `mime`, in lines of 64 characters
-  separated by LF, for the body of a PEM block.
-- `Base64Codec.wrapped(lineLength, lineSeparator: ...)` — like `mime`, with
-  your own line length (a multiple of 4) and separator.
-
-**Base-85** — pass a `codec:` to pick a variant. Each group of 4 bytes is
-written as 5 characters:
-
-- `Base85Codec.standard` (Ascii85, as in PostScript and PDF) — the 85
-  characters from `!` to `u` (default). An all-zero group is written as `z`;
-  decoding also accepts a `<~ ~>` frame and whitespace.
-- `Base85Codec.z85` (ZeroMQ) —
-  `` 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$# ``
-  (whole groups only: a multiple of 4 bytes)
-- `Base85Codec.git` (git binary patches, Python's `b85encode`) —
-  `` 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{|}~ ``
-- `Base85Codec.ipv6` (RFC 1924) — exactly 16 bytes as one 20-character
-  number, with the `git` alphabet
-
-**Bech32** — a human-readable part, the separator `1`, a data part of 5-bit
-words, and a 6-character checksum, with the alphabet
-`qpzry9x8gf2tvdw0s3jn54khce6mua7l`. `toBech32(hrp, bytes)` regroups bytes into
-5-bit words, as Nostr keys do; `fromBech32` returns a `Bech32Data` with the
-`hrp`, the `words`, and the `bytes`. Pass `m: true` or a `codec:`:
-
-- `Bech32Codec.bech32` (BIP-173) — checksum constant `1`, at most 90
-  characters (default)
-- `Bech32Codec.bech32m` (BIP-350) — checksum constant `0x2bc830a3`, at most 90
-  characters
-- `Bech32Codec.lightning` — Bech32 without the length limit, as BOLT 11
-  invoices use it
-
-`toSegwitAddress(hrp, version, program)` and `fromSegwitAddress(address)`
-handle Bitcoin SegWit addresses, choosing Bech32 for version 0 and Bech32m for
-later versions such as Taproot.
-
-**Punycode** (RFC 3492) — the encoding of internationalized domain names: the
-ASCII characters, a `-`, then the other characters as base-36 numbers with the
-digits `abcdefghijklmnopqrstuvwxyz0123456789` (decoding accepts both cases).
-Pass `domain: true` or a `codec:`:
-
-- `PunycodeCodec.standard` — the whole string, without a prefix:
-  `bücher` ⇄ `bcher-kva` (default)
-- `PunycodeCodec.domain` — each non-ASCII label of a domain name, with the
-  IDNA prefix `xn--`: `münchen.de` ⇄ `xn--mnchen-3ya.de`. It does not
-  lowercase or normalize the labels (Nameprep / UTS #46).
-
-**IMAP UTF-7** (RFC 3501) — the modified UTF-7 of IMAP mailbox names: printable
-ASCII as it is, `&` as `&-`, and each run of other characters as `&`, the
-modified Base-64 (`A-Za-z0-9+,`, as in `Base64Codec.imap`) of
-its UTF-16BE, and `-`: `Entwürfe` ⇄ `Entw&APw-rfe`. Pass `lenient: true` or a
-`codec:`:
-
-- `ImapUtf7Codec.standard` — decoding accepts only the one form an encoder
-  writes, so a name that would encode differently throws (default)
-- `ImapUtf7Codec.lenient` — decoding also accepts printable ASCII in Base-64,
-  two runs in a row, a run without its `-`, a stray `&`, and raw non-ASCII.
-  Both still throw on a run that cannot be decoded.
-
-**Multibase** — self-describing text: a prefix character names the encoding
-of the rest (`z` base58btc, `m` Base-64, `f` hex, …), so `fromMultibase` needs
-no other argument. `toMultibase(utf8.encode('yes mani !'), Multibase.base58Btc)`
-is `z7paNL19xttacUY`, and `Multibase.of(text)` tells which encoding a text
-uses. The `Multibase` enum has every encoding of the [multibase table][multibase]
-except `proquint` and `base256emoji`, each checked against its official test
-vectors: `base2`, `base8`, `base10`, `base16`, `base16Upper`, the base32 family
-(`base32`, `base32Upper`, `base32Pad`, `base32PadUpper`, `base32Hex`,
-`base32HexUpper`, `base32HexPad`, `base32HexPadUpper`, `base32Z`), `base36`,
-`base36Upper`, `base45`, `base58Btc`, `base58Flickr`, and the base64 family
-(`base64`, `base64Pad`, `base64Url`, `base64UrlPad`). Leading zero bytes are
-kept, and base16, base32 and base36 decode in either case. Multibase `base8`
-groups bits from the start, as RFC 4648 does, unlike `toOctal`.
-
-**Percent / URL** (RFC 3986) — each byte outside the unreserved characters is
-written as `%` and two uppercase hex digits: the UTF-8 of `a b/é` ⇄
-`a%20b%2F%C3%A9`. It encodes any bytes, unlike `Uri.encodeComponent`, which
-encodes the UTF-8 of a string. Decoding accepts both cases and keeps any other
-ASCII character. Pass `component: true`, `form: true`, or a `codec:`:
-
-- `PercentCodec.standard` — keeps the RFC 3986 unreserved characters
-  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~ ``
-  (default)
-- `PercentCodec.component` — also keeps `!'()*`, matching
-  `Uri.encodeComponent` and JavaScript's `encodeURIComponent`:
-  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!'()* ``
-- `PercentCodec.form` — HTML form query strings, matching
-  `Uri.encodeQueryComponent`: keeps
-  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~ ``,
-  and writes a space as `+` (decoding reads `+` as a space)
-- `PercentCodec.custom(unreserved, spaceAsPlus: false)` — keeps exactly the
-  ASCII characters you list
-
-**Quoted-Printable** (RFC 2045, RFC 2047) — the encoding of MIME email bodies
-and headers. Each printable ASCII byte is written as it is, and every other
-byte as `=` and two uppercase hex digits: the UTF-8 of `café = 1` ⇄
-`caf=C3=A9 =3D 1`. Decoding is lenient, as RFC 2045 suggests: it accepts
-lowercase hex, keeps a `=` that starts no escape (with the character after
-it), and throws only on a character above U+00FF. Pass `binary: true`,
-`header: true`, or a `codec:`:
-
-- `QuotedPrintableCodec.standard` — for text (default). It keeps
-  `` !"#$%&'()*+,-./0123456789:;<>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~ ``
-  and the space and tab, except at the end of a line. Each CRLF is a line
-  break, a lone CR or LF is escaped, and longer lines are folded at 76
-  characters with a soft line break (`=` and CRLF). A line of a single `.` is
-  written as `=2E`, so SMTP does not read it as the end of the message.
-  Decoding drops soft line breaks and the spaces at the end of a line.
-- `QuotedPrintableCodec.binary` — like `standard`, but a CRLF is escaped too
-  (`=0D=0A`), for data that is not text
-- `QuotedPrintableCodec.header` — the "Q" encoding of header words
-  (RFC 2047): keeps only
-  `` ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!*+-/ ``,
-  writes a space as `_`, and does not fold lines. It encodes only the text
-  inside `=?charset?Q?...?=`.
-
-**BigInt** — endianness is selectable via `msbFirst` or an explicit codec:
-
-- `BigIntCodec.msbFirst` — treats bytes in big-endian order
-- `BigIntCodec.lsbFirst` — treats bytes in little-endian order (default)
-
-**UTF-8** — pass `allowMalformed: true` (or a `codec:`) to decode ill-formed
-input instead of throwing:
-
-- `UTF8Codec.standard` — rejects ill-formed input with a `FormatException`
-  (default)
-- `UTF8Codec.lenient` — clips input values outside `0..255` to their low 8 bits
-  and replaces each ill-formed sequence with `U+FFFD`, as `dart:convert` does
-
-**UTF-16 and UTF-32** (RFC 2781, Unicode §3.9) — pass `littleEndian: true`,
-`bom: true`, `allowMalformed: true`, or a `codec:`. `toUtf16('a😀')` is
-`00 61 D8 3D DE 00`, and `toUtf32('a😀')` is `00 00 00 61 00 01 F6 00`:
-
-- `UTF16Codec.bigEndian` / `UTF32Codec.bigEndian` — high byte first, no byte
-  order mark; a leading U+FEFF is decoded as it is (default)
-- `UTF16Codec.littleEndian` / `UTF32Codec.littleEndian` — low byte first, no
-  byte order mark
-- `UTF16Codec.standard` / `UTF32Codec.standard` — encodes a byte order mark,
-  then big-endian, as Java's `UTF-16` does. Decoding reads the byte order from
-  a mark at the start and removes it, and reads big-endian without one, as
-  RFC 2781 says.
-- `UTF16Codec(littleEndian: ..., bom: ..., allowMalformed: ...)` (and
-  `UTF32Codec(...)`) — any other combination, as a `const`. With
-  `allowMalformed`, each unpaired surrogate, code unit above U+10FFFF, or
-  incomplete last code unit decodes to `U+FFFD`, as Python's
-  `errors='replace'` does, instead of throwing.
+| Codec                      | Variants                                                                                                                                                 | Flags                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `Base64Codec`              | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                                                             |                                            |
+| `Base85Codec`              | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                                                                   |                                            |
+| `Bech32Codec`              | `bech32` (BIP-173), `bech32m` (BIP-350), `lightning` (no length limit)                                                                                   | `m: true`                                  |
+| `PunycodeCodec`            | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                                                                       | `domain: true`                             |
+| `ImapUtf7Codec`            | `standard` (strict decoding), `lenient`                                                                                                                  | `lenient: true`                            |
+| `PercentCodec`             | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`                                                          | `component: true`, `form: true`            |
+| `QuotedPrintableCodec`     | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                                                                  | `binary: true`, `header: true`             |
+| `BigIntCodec`              | `lsbFirst`, `msbFirst`                                                                                                                                   | `msbFirst: true`                           |
+| `UTF8Codec`                | `standard` (throws), `lenient` (`U+FFFD`)                                                                                                                | `allowMalformed: true`                     |
+| `UTF16Codec`, `UTF32Codec` | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor                                                   | `littleEndian:`, `bom:`, `allowMalformed:` |
+| `Multibase`                | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it, so `fromMultibase` takes no other argument |                                            |
 
 ### 🧰 Bytes, non-throwing decode, and constant-time compare
 
@@ -613,7 +464,7 @@ your input and the expected output.
 
 > UTF-8 throughput is measured per source code point, not per byte.
 > Crypt throughput is measured per character of the hash string.
-> Base-36, Base-58 and Base-62 are quadratic in the input size, so their payload is capped at 1KB.
+> Base-36, Base-58 and Base-62 are quadratic in the input size, so they are measured only up to 1KB; larger cells are left empty.
 
 ### Encoding
 
@@ -631,198 +482,226 @@ your input and the expected output.
   <tr>
     <td>Base-2</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.23 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.13 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.27 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.15 Gbps</b> &#127775;</small></td>
     <td><code>████████████████</code> <br> <small><b>1.42 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>Base-8</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>2.88 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.98 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.14 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.97 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.04 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.05 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="4">Base-16</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>3.5 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.24 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.39 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.83 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.58 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.53 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>169 Mbps &#128315;20.69x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>156 Mbps &#128315;27.13x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>153 Mbps &#128315;22.16x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>173 Mbps &#128315;22.14x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>160 Mbps &#128315;28.59x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>154 Mbps &#128315;22.92x</small></td>
   </tr>
   <tr>
     <td>convert</td>
-    <td><code>███████████████░</code> <br> <small>3.35 Gbps &#128315;1.05x</small></td>
-    <td><code>███████████████░</code> <br> <small>3.98 Gbps &#128315;1.06x</small></td>
-    <td><code>███████████████░</code> <br> <small>3.09 Gbps &#128315;1.09x</small></td>
+    <td><code>██████████████░░</code> <br> <small>3.3 Gbps &#128315;1.16x</small></td>
+    <td><code>██████████████░░</code> <br> <small>4.03 Gbps &#128315;1.14x</small></td>
+    <td><code>██████████████░░</code> <br> <small>3.08 Gbps &#128315;1.15x</small></td>
   </tr>
   <tr>
     <td>hex</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>140 Mbps &#128315;25.08x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>130 Mbps &#128315;32.69x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>128 Mbps &#128315;26.54x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>136 Mbps &#128315;28.16x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>128 Mbps &#128315;35.84x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>125 Mbps &#128315;28.24x</small></td>
   </tr>
   <tr>
     <td rowspan="3">Base-32</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>3.66 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.26 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.22 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.7 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.38 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.24 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>305 Mbps &#128315;11.99x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>250 Mbps &#128315;17.07x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>219 Mbps &#128315;14.67x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>307 Mbps &#128315;12.05x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>254 Mbps &#128315;17.24x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>224 Mbps &#128315;14.46x</small></td>
   </tr>
   <tr>
     <td>base32</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>244 Kbps &#128315;14965.61x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>60.23 Mbps &#128315;70.74x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>63.16 Mbps &#128315;50.96x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>244 Kbps &#128315;15163.93x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>58.5 Mbps &#128315;74.87x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>59.98 Mbps &#128315;54.02x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-36</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>201 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>201 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.13 Gbps</b> &#127775;</small></td>
+    <td></td>
+    <td><code>████████████████</code> <br> <small><b>199 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.12 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>BigInt</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.62 Mbps &#128315;35.74x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.62 Mbps &#128315;35.7x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>20.59 Mbps &#128315;54.8x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.59 Mbps &#128315;35.6x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>20.13 Mbps &#128315;55.64x</small></td>
   </tr>
   <tr>
     <td>Base-45</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.15 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.83 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.77 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.39 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>5.18 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.97 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-58</td>
     <td>convertlib</td>
+    <td></td>
     <td><code>████████████████</code> <br> <small><b>164 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>164 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.31 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.35 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.39 Mbps &#128315;68.7x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.39 Mbps &#128315;68.82x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>54.77 Mbps &#128315;23.86x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.07 Mbps &#128315;79.23x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>51.53 Mbps &#128315;26.18x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-62</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>213 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>211 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.23 Gbps</b> &#127775;</small></td>
+    <td></td>
+    <td><code>████████████████</code> <br> <small><b>210 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.22 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_x</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>3.68 Mbps &#128315;57.89x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>3.68 Mbps &#128315;57.48x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>47.83 Mbps &#128315;25.76x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>3.55 Mbps &#128315;59.02x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>46.13 Mbps &#128315;26.38x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-64</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.33 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>5.02 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.81 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.35 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>5.04 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.75 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>█████████████░░░</code> <br> <small>3.5 Gbps &#128315;1.24x</small></td>
-    <td><code>█████████████░░░</code> <br> <small>3.98 Gbps &#128315;1.26x</small></td>
-    <td><code>████████████░░░░</code> <br> <small>2.87 Gbps &#128315;1.33x</small></td>
+    <td><code>████████████░░░░</code> <br> <small>3.33 Gbps &#128315;1.31x</small></td>
+    <td><code>████████████░░░░</code> <br> <small>3.72 Gbps &#128315;1.36x</small></td>
+    <td><code>████████████░░░░</code> <br> <small>2.72 Gbps &#128315;1.38x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.11 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.68 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.64 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.03 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.6 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.57 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>████████░░░░░░░░</code> <br> <small>2.02 Gbps &#128315;2.03x</small></td>
-    <td><code>████████░░░░░░░░</code> <br> <small>2.41 Gbps &#128315;1.95x</small></td>
-    <td><code>██████░░░░░░░░░░</code> <br> <small>1.26 Gbps &#128315;2.9x</small></td>
+    <td><code>████████░░░░░░░░</code> <br> <small>1.98 Gbps &#128315;2.04x</small></td>
+    <td><code>████████░░░░░░░░</code> <br> <small>2.38 Gbps &#128315;1.93x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>1.29 Gbps &#128315;2.76x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Z85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.02 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.62 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.62 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.99 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.56 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.58 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█████████░░░░░░░</code> <br> <small>2.35 Gbps &#128315;1.71x</small></td>
-    <td><code>█████████░░░░░░░</code> <br> <small>2.62 Gbps &#128315;1.76x</small></td>
-    <td><code>█████████░░░░░░░</code> <br> <small>2 Gbps &#128315;1.81x</small></td>
+    <td><code>█████████░░░░░░░</code> <br> <small>2.29 Gbps &#128315;1.74x</small></td>
+    <td><code>█████████░░░░░░░</code> <br> <small>2.58 Gbps &#128315;1.77x</small></td>
+    <td><code>█████████░░░░░░░</code> <br> <small>1.96 Gbps &#128315;1.83x</small></td>
   </tr>
   <tr>
     <td>Bech32</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.27 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.35 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>987 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.21 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.3 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>953 Mbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>Punycode</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>773 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>818 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>812 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>751 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>782 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>777 Mbps</b> &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>IMAP UTF-7</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>1.06 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.15 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.08 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">Percent</td>
     <td>convertlib</td>
     <td><code>████████████████</code> <br> <small><b>1.87 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>2.16 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.65 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.19 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.64 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:core</td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>470 Mbps &#128315;3.98x</small></td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>496 Mbps &#128315;4.36x</small></td>
-    <td><code>███░░░░░░░░░░░░░</code> <br> <small>339 Mbps &#128315;4.88x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>486 Mbps &#128315;3.84x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>512 Mbps &#128315;4.27x</small></td>
+    <td><code>███░░░░░░░░░░░░░</code> <br> <small>340 Mbps &#128315;4.82x</small></td>
+  </tr>
+  <tr>
+    <td>Quoted-Printable</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>1.32 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.52 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.2 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>2.66 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>2.91 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>2.38 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.57 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.82 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.3 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>███████████░░░░░</code> <br> <small>1.86 Gbps &#128315;1.43x</small></td>
-    <td><code>███████████░░░░░</code> <br> <small>1.97 Gbps &#128315;1.48x</small></td>
-    <td><code>███████████░░░░░</code> <br> <small>1.65 Gbps &#128315;1.44x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>1.82 Gbps &#128315;1.41x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>1.95 Gbps &#128315;1.45x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>1.63 Gbps &#128315;1.41x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (ASCII)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>7.36 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>7.82 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>7.34 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>7.86 Gbps</b> &#127775;</small></td>
     <td><code>████████████████</code> <br> <small><b>7.03 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████░░░░░░░░</code> <br> <small>3.77 Gbps &#128315;1.95x</small></td>
-    <td><code>████████░░░░░░░░</code> <br> <small>3.87 Gbps &#128315;2.02x</small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>3.01 Gbps &#128315;2.33x</small></td>
+    <td><code>████████░░░░░░░░</code> <br> <small>3.72 Gbps &#128315;1.97x</small></td>
+    <td><code>████████░░░░░░░░</code> <br> <small>3.91 Gbps &#128315;2.01x</small></td>
+    <td><code>███████░░░░░░░░░</code> <br> <small>2.97 Gbps &#128315;2.37x</small></td>
+  </tr>
+  <tr>
+    <td>UTF-16</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>2.47 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.7 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.18 Gbps</b> &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>UTF-32</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>2.25 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.67 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.18 Gbps</b> &#127775;</small></td>
   </tr>
 </tbody>
 </table>
@@ -843,198 +722,226 @@ your input and the expected output.
   <tr>
     <td>Base-2</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.27 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.3 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.24 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.26 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.31 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.25 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>Base-8</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>3.29 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.57 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.28 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.59 Gbps</b> &#127775;</small></td>
     <td><code>████████████████</code> <br> <small><b>3.06 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="4">Base-16</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.55 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.84 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.53 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.69 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.86 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.63 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>164 Mbps &#128315;9.45x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>165 Mbps &#128315;11.17x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>162 Mbps &#128315;9.46x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>160 Mbps &#128315;10.56x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>164 Mbps &#128315;11.34x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>158 Mbps &#128315;10.32x</small></td>
   </tr>
   <tr>
     <td>convert</td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>658 Mbps &#128315;2.35x</small></td>
-    <td><code>██████░░░░░░░░░░</code> <br> <small>687 Mbps &#128315;2.68x</small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>622 Mbps &#128315;2.46x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>682 Mbps &#128315;2.48x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>692 Mbps &#128315;2.69x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>636 Mbps &#128315;2.56x</small></td>
   </tr>
   <tr>
     <td>hex</td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>155 Mbps &#128315;9.98x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>159 Mbps &#128315;11.59x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>148 Mbps &#128315;10.31x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>159 Mbps &#128315;10.63x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>162 Mbps &#128315;11.48x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>149 Mbps &#128315;10.94x</small></td>
   </tr>
   <tr>
     <td rowspan="3">Base-32</td>
     <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>3.09 Gbps</b> &#127775;</small></td>
     <td><code>████████████████</code> <br> <small><b>3.16 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.21 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>2.61 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.57 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>188 Mbps &#128315;16.82x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>177 Mbps &#128315;18.08x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>183 Mbps &#128315;14.27x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>203 Mbps &#128315;15.23x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>204 Mbps &#128315;15.49x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>182 Mbps &#128315;14.15x</small></td>
   </tr>
   <tr>
     <td>base32</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>100 Mbps &#128315;31.52x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>150 Mbps &#128315;21.36x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>118 Mbps &#128315;22.12x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>104 Mbps &#128315;29.63x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>152 Mbps &#128315;20.79x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>119 Mbps &#128315;21.68x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-36</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>408 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>408 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.65 Gbps</b> &#127775;</small></td>
+    <td></td>
+    <td><code>████████████████</code> <br> <small><b>409 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.7 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>BigInt</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>27.05 Mbps &#128315;15.09x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>27.12 Mbps &#128315;15.05x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>46.99 Mbps &#128315;35.19x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>27.14 Mbps &#128315;15.07x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>47.25 Mbps &#128315;35.87x</small></td>
   </tr>
   <tr>
     <td>Base-45</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>3.47 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.52 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.14 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.63 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.73 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.29 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-58</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>396 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>396 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.79 Gbps</b> &#127775;</small></td>
+    <td></td>
+    <td><code>████████████████</code> <br> <small><b>397 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.84 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.34 Mbps &#128315;169.21x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.34 Mbps &#128315;169.15x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>63.61 Mbps &#128315;28.22x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.34 Mbps &#128315;169.54x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>63.08 Mbps &#128315;29.17x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-62</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>406 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>406 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.64 Gbps</b> &#127775;</small></td>
+    <td></td>
+    <td><code>████████████████</code> <br> <small><b>407 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.84 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_x</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.12 Mbps &#128315;79.24x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.12 Mbps &#128315;79.22x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>166 Mbps &#128315;9.92x</small></td>
+    <td></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.11 Mbps &#128315;79.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>161 Mbps &#128315;11.43x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-64</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>3.76 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.83 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.13 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.61 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.72 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.05 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>█████████░░░░░░░</code> <br> <small>2.21 Gbps &#128315;1.7x</small></td>
-    <td><code>█████████░░░░░░░</code> <br> <small>2.23 Gbps &#128315;1.72x</small></td>
-    <td><code>█████████░░░░░░░</code> <br> <small>1.81 Gbps &#128315;1.73x</small></td>
+    <td><code>██████████░░░░░░</code> <br> <small>2.21 Gbps &#128315;1.63x</small></td>
+    <td><code>██████████░░░░░░</code> <br> <small>2.24 Gbps &#128315;1.66x</small></td>
+    <td><code>██████████░░░░░░</code> <br> <small>1.82 Gbps &#128315;1.68x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.2 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.26 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.22 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.45 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.58 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.33 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>41.18 Mbps &#128315;102.1x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>46.58 Mbps &#128315;91.49x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>40.55 Mbps &#128315;79.46x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>41.14 Mbps &#128315;108.17x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>47.28 Mbps &#128315;96.87x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>40.9 Mbps &#128315;81.45x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Z85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>4.2 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>4.27 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>3.43 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.45 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>4.59 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.55 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>50.99 Mbps &#128315;82.43x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>52.13 Mbps &#128315;81.97x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>46.71 Mbps &#128315;73.36x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>51.53 Mbps &#128315;86.36x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>51.28 Mbps &#128315;89.51x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>47.3 Mbps &#128315;75.08x</small></td>
   </tr>
   <tr>
     <td>Bech32</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>906 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>914 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>710 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>834 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>878 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>683 Mbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>Punycode</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>623 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>633 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>667 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>612 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>629 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>610 Mbps</b> &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>IMAP UTF-7</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>511 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>531 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>457 Mbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">Percent</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.55 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.64 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.34 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.62 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.68 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.37 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:core</td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>218 Mbps &#128315;7.14x</small></td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>439 Mbps &#128315;3.74x</small></td>
-    <td><code>█████░░░░░░░░░░░</code> <br> <small>396 Mbps &#128315;3.39x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>213 Mbps &#128315;7.61x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>442 Mbps &#128315;3.8x</small></td>
+    <td><code>█████░░░░░░░░░░░</code> <br> <small>395 Mbps &#128315;3.47x</small></td>
+  </tr>
+  <tr>
+    <td>Quoted-Printable</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>2.06 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>2.12 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.68 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>1.34 Gbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.41 Gbps</b> &#127775;</small></td>
-    <td><code>████████████░░░░</code> <br> <small>923 Mbps </small></td>
+    <td><code>████████████████</code> <br> <small><b>1.21 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.29 Gbps</b> &#127775;</small></td>
+    <td><code>████████████░░░░</code> <br> <small>843 Mbps </small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>█████████████░░░</code> <br> <small>1.12 Gbps &#128315;1.2x</small></td>
-    <td><code>███████████████░</code> <br> <small>1.32 Gbps &#128315;1.06x</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.21 Gbps</b> &#128314;1.31x</small></td>
+    <td><code>████████████████</code> <br> <small>1.21 Gbps &#128315;1x</small></td>
+    <td><code>███████████████░</code> <br> <small>1.24 Gbps &#128315;1.04x</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.13 Gbps</b> &#128314;1.34x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (ASCII)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small>35.31 Gbps </small></td>
-    <td><code>████████████████</code> <br> <small><b>82.4 Gbps</b> &#127775;</small></td>
-    <td><code>████████████░░░░</code> <br> <small>8.8 Gbps </small></td>
+    <td><code>████████████████</code> <br> <small>28.6 Gbps </small></td>
+    <td><code>███████████████░</code> <br> <small>76.68 Gbps </small></td>
+    <td><code>██████████████░░</code> <br> <small>9.51 Gbps </small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████████████</code> <br> <small><b>35.57 Gbps</b> &#128314;1.01x</small></td>
-    <td><code>███████████████░</code> <br> <small>78.09 Gbps &#128315;1.06x</small></td>
-    <td><code>████████████████</code> <br> <small><b>11.3 Gbps</b> &#128314;1.28x</small></td>
+    <td><code>████████████████</code> <br> <small><b>28.74 Gbps</b> &#128314;1x</small></td>
+    <td><code>████████████████</code> <br> <small><b>81.86 Gbps</b> &#128314;1.07x</small></td>
+    <td><code>████████████████</code> <br> <small><b>10.71 Gbps</b> &#128314;1.13x</small></td>
+  </tr>
+  <tr>
+    <td>UTF-16</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>705 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>727 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>562 Mbps</b> &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>UTF-32</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>587 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>606 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>498 Mbps</b> &#127775;</small></td>
   </tr>
 </tbody>
 </table>
@@ -1055,40 +962,40 @@ your input and the expected output.
   <tr>
     <td rowspan="3">bytes → BigInt</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>494 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>568 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>660 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>504 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>583 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>692 Mbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>hex + BigInt.parse</td>
-    <td><code>██████░░░░░░░░░░</code> <br> <small>200 Mbps &#128315;2.48x</small></td>
-    <td><code>█████░░░░░░░░░░░</code> <br> <small>183 Mbps &#128315;3.1x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>93.96 Mbps &#128315;7.02x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>187 Mbps &#128315;2.7x</small></td>
+    <td><code>█████░░░░░░░░░░░</code> <br> <small>182 Mbps &#128315;3.2x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>93.45 Mbps &#128315;7.4x</small></td>
   </tr>
   <tr>
     <td>pointycastle</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>12.42 Mbps &#128315;39.82x</small></td>
-    <td><code>███░░░░░░░░░░░░░</code> <br> <small>101 Mbps &#128315;5.63x</small></td>
-    <td><code>█████░░░░░░░░░░░</code> <br> <small>193 Mbps &#128315;3.42x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>12.42 Mbps &#128315;40.57x</small></td>
+    <td><code>███░░░░░░░░░░░░░</code> <br> <small>102 Mbps &#128315;5.72x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>188 Mbps &#128315;3.68x</small></td>
   </tr>
   <tr>
     <td rowspan="3">BigInt → bytes</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>139 Mbps</b> &#127775;</small></td>
-    <td><code>██████████░░░░░░</code> <br> <small>137 Mbps </small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>126 Mbps </small></td>
+    <td><code>████████████████</code> <br> <small><b>818 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>957 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>991 Mbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>toRadixString + fromHex</td>
-    <td><code>████████████████</code> <br> <small>139 Mbps &#128315;1x</small></td>
-    <td><code>██████████░░░░░░</code> <br> <small>136 Mbps &#128315;1x</small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>125 Mbps &#128315;1.01x</small></td>
+    <td><code>███░░░░░░░░░░░░░</code> <br> <small>147 Mbps &#128315;5.56x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>145 Mbps &#128315;6.6x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>130 Mbps &#128315;7.62x</small></td>
   </tr>
   <tr>
     <td>pointycastle</td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>38.61 Mbps &#128315;3.61x</small></td>
-    <td><code>████████████████</code> <br> <small><b>224 Mbps</b> &#128314;1.64x</small></td>
-    <td><code>████████████████</code> <br> <small><b>293 Mbps</b> &#128314;2.33x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>32.95 Mbps &#128315;24.81x</small></td>
+    <td><code>███░░░░░░░░░░░░░</code> <br> <small>192 Mbps &#128315;4.98x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>273 Mbps &#128315;3.63x</small></td>
   </tr>
 </tbody>
 </table>
@@ -1108,14 +1015,14 @@ your input and the expected output.
   <tr>
     <td>fromCrypt</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>999 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.39 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>997 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.43 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
     <td>toCrypt</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>660 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.12 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>655 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.06 Gbps</b> &#127775;</small></td>
   </tr>
 </tbody>
 </table>

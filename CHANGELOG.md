@@ -32,6 +32,9 @@
   multibase table except `proquint` and `base256emoji`, each checked against
   the official test vectors, and `Multibase.of` finds the encoding of a text
   from its prefix.
+- Make `fromBigInt` 7x faster at 32 bytes, 6x at 1 KB and 11x at 1 MB on the
+  VM, and up to 2x faster on the web, with the same output.
+- Make `fromUtf8` of short ASCII text faster (17% at 32 bytes).
 
 # 3.7.0
 
