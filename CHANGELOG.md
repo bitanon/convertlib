@@ -1,4 +1,4 @@
-# _next_
+# 3.8.0
 
 - New codecs, each with `to<Name>`, `from<Name>`, and `tryFrom<Name>`:
   - Quoted-printable (RFC 2045): `QuotedPrintableCodec` with `standard`,
