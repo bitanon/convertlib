@@ -1,3 +1,10 @@
+# _next_
+
+- Streaming Base-8 holds its input as bytes, using about 7x less memory
+  (936 MB -> 128 MB peak for a 32 MB stream), and runs 6x faster.
+- `UTF16Encoder.encode` writes into an exact-size buffer instead of a 2x one
+  trimmed by a copy.
+
 # 3.8.0
 
 - New codecs, each with `to<Name>`, `from<Name>`, and `tryFrom<Name>`:

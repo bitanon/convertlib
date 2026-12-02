@@ -467,7 +467,20 @@ void main() {
         expect(toUtf16(text, littleEndian: true), _hex(v[2]), reason: v[0]);
         expect(toUtf16(text, codec: bom), _hex(v[3]), reason: v[0]);
         expect(be.encoder.convert(_codes(v[0])), _hex(v[1]), reason: v[0]);
+        expect(
+            UTF16Codec.littleEndian.encoder.convert(_codes(v[0])), _hex(v[2]),
+            reason: v[0]);
+        expect(bom.encoder.convert(_codes(v[0])), _hex(v[3]), reason: v[0]);
       }
+    });
+
+    test('code points U+1F600, A, U+10FFFF (RFC 2781, section 2.1)', () {
+      // U+1F600 = D83D DE00 and U+10FFFF = DBFF DFFF
+      const codes = [0x1F600, 0x41, 0x10FFFF];
+      expect(be.encoder.convert(codes), _hex('d83dde000041dbffdfff'));
+      expect(UTF16Codec.littleEndian.encoder.convert(codes),
+          _hex('3dd800de4100ffdbffdf'));
+      expect(bom.encoder.convert(codes), _hex('feffd83dde000041dbffdfff'));
     });
 
     test('a byte order mark alone for an empty input', () {

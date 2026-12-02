@@ -64,7 +64,7 @@ class UTF16Encoder extends BitEncoder {
   /// - [FormatException] if the [input] has a value outside
   ///   `U+0000..U+10FFFF`, or a surrogate that is not part of a pair.
   @override
-  Uint8List convert(List<int> input) => _encode(input, bom);
+  Uint8List convert(List<int> input) => _encode(input, bom, 4);
 
   /// Encodes the UTF-16 code units of [input] into UTF-16 octets.
   ///
@@ -73,15 +73,16 @@ class UTF16Encoder extends BitEncoder {
   /// Throws:
   /// - [FormatException] if the [input] has a surrogate that is not part of
   ///   a pair.
-  Uint8List encode(String input) => _encode(input.codeUnits, bom);
+  Uint8List encode(String input) => _encode(input.codeUnits, bom, 2);
 
-  // Encodes [input], after a byte order mark if [mark] is true.
-  Uint8List _encode(List<int> input, bool mark) {
+  // Encodes [input], after a byte order mark if [mark] is true, into a buffer
+  // of [width] octets per element: 2 fits code units exactly, as a unit takes
+  // 2 octets and a pair of units 4, and 4 fits any code points.
+  Uint8List _encode(List<int> input, bool mark, int width) {
     final int len = input.length;
     final le = littleEndian;
     int i, p = 0, x, y, hi, lo;
-    // a code point above U+FFFF takes 4 octets, as does a pair of 2 units
-    final out = Uint8List(4 * len + 2);
+    final out = Uint8List(width * len + (mark ? 2 : 0));
     if (mark) {
       out[0] = le ? 0xFF : 0xFE;
       out[1] = le ? 0xFE : 0xFF;
@@ -155,7 +156,7 @@ class _UTF16EncoderSink extends ChunkedSink {
     final encoder = converter as UTF16Encoder;
     final mark = encoder.bom && !_marked;
     _marked = true;
-    return encoder._encode(data.sublist(start, end), mark);
+    return encoder._encode(data.sublist(start, end), mark, 4);
   }
 
   @override
@@ -165,7 +166,7 @@ class _UTF16EncoderSink extends ChunkedSink {
       // Nothing was written yet: the byte order mark comes before the
       // held-back input, or alone, as for an empty input.
       _marked = true;
-      emit(encoder._encode(const <int>[], true));
+      emit(encoder._encode(const <int>[], true, 4));
     }
     super.close();
   }

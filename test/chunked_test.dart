@@ -444,6 +444,41 @@ void main() {
       expect(String.fromCharCodes(collect.out), toOctal([1, 2, 3, 4]));
     });
 
+    test('octal encodes foo held across byte and plain chunks', () {
+      // 0x666f6f = 011 001 100 110 111 101 101 111
+      final collect = _Collect();
+      final sink = Base8Codec.standard.encoder.startChunkedConversion(collect);
+      sink.add(Uint8List.fromList([0x66]));
+      sink.add(const <int>[]);
+      sink.add([0x6f].map((x) => x));
+      sink.add(Uint8List.fromList([0x6f]));
+      sink.close();
+      expect(String.fromCharCodes(collect.out), '31467557');
+    });
+
+    test('octal holds values outside a byte as convert sees them', () {
+      for (final wide in const [0x1C3, -1, 0x100, 0x130, 0x137]) {
+        final input = [0x30, 0x31, wide, 0x32, 0x33, 0x37];
+        final whole = outcome(() => Base8Codec.standard.decoder.convert(input));
+        for (final cut in const [0, 1, 2]) {
+          final collect = _Collect();
+          final sink =
+              Base8Codec.standard.decoder.startChunkedConversion(collect);
+          expect(
+            outcome(() {
+              sink.add(Uint8List.fromList(input.sublist(0, cut)));
+              sink.add(input.sublist(cut, 4));
+              sink.add(Uint8List.fromList(input.sublist(4)));
+              sink.close();
+              return collect.out;
+            }),
+            whole,
+            reason: 'value $wide, cut at $cut',
+          );
+        }
+      }
+    });
+
     test('Base-64 accepts more padding after padding', () {
       final collect = _Collect();
       final sink = Base64Codec.standard.decoder.startChunkedConversion(collect);

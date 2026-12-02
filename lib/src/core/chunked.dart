@@ -37,6 +37,11 @@ class ChunkedSink implements Sink<Iterable<int>> {
   List<int> _rest = <int>[];
   bool _padded = false;
 
+  // With [block] 0: the number of elements of [_rest] in use while it is a
+  // byte buffer, and whether a value outside a byte made it a plain list.
+  int _size = 0;
+  bool _wide = false;
+
   /// Creates a new [ChunkedSink] instance.
   ///
   /// Parameters:
@@ -119,7 +124,7 @@ class ChunkedSink implements Sink<Iterable<int>> {
       return;
     }
     if (block == 0) {
-      _rest.addAll(chunk);
+      _keep(chunk);
       return;
     }
     final data = join(chunk);
@@ -136,9 +141,44 @@ class ChunkedSink implements Sink<Iterable<int>> {
     hold(data, k);
   }
 
+  // Holds the [chunk] after the input before it, when [block] is 0. Bytes go
+  // into a buffer that doubles as it fills, at one octet each, where a plain
+  // list takes a word each; after a value outside a byte, the input is held
+  // as a plain list instead.
+  void _keep(Iterable<int> chunk) {
+    final List<int> data = chunk is List<int> ? chunk : List<int>.of(chunk);
+    if (_wide) {
+      _rest.addAll(data);
+      return;
+    }
+    int i, x, n = data.length, m = _size + n;
+    var rest = _rest;
+    if (data is! Uint8List) {
+      for (i = 0; i < n; i++) {
+        x = data[i];
+        if (x < 0 || x > 0xFF) {
+          _wide = true;
+          _rest = List<int>.of(rest.getRange(0, _size))..addAll(data);
+          return;
+        }
+      }
+    }
+    if (m > rest.length) {
+      i = rest.length << 1;
+      final grown = Uint8List(m > i ? m : i);
+      grown.setRange(0, _size, rest);
+      rest = _rest = grown;
+    }
+    rest.setRange(_size, m, data);
+    _size = m;
+  }
+
   @override
   void close() {
-    final rest = _rest;
+    var rest = _rest;
+    if (block == 0 && !_wide && _size > 0) {
+      rest = Uint8List.sublistView(rest as Uint8List, 0, _size);
+    }
     if (rest.isNotEmpty) {
       if (partial != null) {
         throw FormatException(partial!);
