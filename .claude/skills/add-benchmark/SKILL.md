@@ -1,6 +1,6 @@
 ---
 name: add-benchmark
-description: Add a convertlib benchmark for a codec or a competing package - the benchmark/<codec>.dart classes, its standalone main(), and the rows in benchmark/benchmark.dart's tables. Use when adding a codec (the new-codec skill's benchmark step), comparing against another pub.dev package, or when asked to "add benchmarks". For before/after numbers on a speed change, use perf-compare instead.
+description: Add a convertlib benchmark: benchmark/<codec>.dart and its rows in benchmark/benchmark.dart. Use for a new codec, a competing package, or "add benchmarks". For before/after numbers use benchmark.
 ---
 
 # Add a benchmark: one file, one registration
@@ -60,5 +60,6 @@ dart run benchmark/<codec>.dart       # the new file on its own
 Read the output: every library should produce a speed, and the ratios should
 be plausible. Benchmark on the VM only (AOT and JIT); skip node.
 
-**Never commit a regenerated BENCHMARK.md** from anything but the owner's
-M3 Pro (`sh scripts/benchmark.sh`). Leave BENCHMARK.md for the owner.
+**Never commit a regenerated BENCHMARK.md** from anything but one of the
+owner's reference machines (the ones `sh scripts/benchmark.sh` and
+`scripts\benchmark.bat` name in their footer). Leave BENCHMARK.md for the owner.

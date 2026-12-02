@@ -1,11 +1,11 @@
 ---
 name: optimize
-description: Playbook for making a convertlib hot loop faster - what the Dart VM and dart2js actually charge for, the arithmetic tricks that paid off (and the ones that did not), and how to prototype, verify and cover an optimization. Use before optimizing any encoder/decoder, when asked to "optimize", "make it faster" or "push the algorithm further", and together with perf-compare for the before/after numbers.
+description: Measured playbook for making a convertlib hot loop faster: VM/dart2js/wasm costs, tricks that paid off, traps, proof. Read before optimizing, "make it faster", or "push the algorithm further".
 ---
 
 # Optimize: measured lessons, not folklore
 
-Every claim below was measured with AOT on an AMD Ryzen 7 5800X, Dart 3.14,
+Every claim below was measured with AOT on x64, Dart 3.14,
 while optimizing UTF-8 and the radix codecs (`lib/src/core/radix_convert*.dart`,
 Base-58). Re-measure before relying on a number, but start from these.
 
@@ -21,7 +21,7 @@ Base-58). Re-measure before relying on a number, but start from these.
    radixes, sizes and data patterns, then timing. Compile with
    `dart compile exe` (AOT); JIT ranks differently.
 3. **Confirm in the real build** with `benchmark/<codec>.dart` compiled to an
-   exe, before vs after, alternating runs (perf-compare skill). The harness is
+   exe, before vs after, alternating runs (benchmark skill). The harness is
    only for ranking ideas: whole-program AOT inlines differently (section 4).
 4. **Port, then prove coverage and correctness** (section 6).
 
@@ -60,7 +60,11 @@ Base-58). Re-measure before relying on a number, but start from these.
   Punycode encoding went from 310 to 780 Mbps, decoding 275 to 590 Mbps.
 - **Typed data stores truncate.** `uint32list[j] = x` keeps the low 32 bits,
   so it replaces `& 0xFFFFFFFF`, and a `for` loop copy beats `setRange` for
-  short runs (calls are costly).
+  short runs (calls are costly). **Except on dart2wasm through a view:**
+  storing an out-of-range value into a `Uint8List` view over a `Uint32List`
+  buffer did not truncate there, so cipherlib's GCM `counter[15]++` carried
+  into the next byte and corrupted the keystream (cipherlib 4c199f3). Mask
+  explicitly when storing through a view, and run `dart test -P wasm`.
 - **`Uint32List` is not automatically faster.** Limbs in a `Uint64List` with
   L = 58^6 beat a `Uint32List` with L = 58^5 at every size: the operation count
   matters more than the element width. Compare whole algorithms, not lists.

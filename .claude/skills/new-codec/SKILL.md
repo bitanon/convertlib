@@ -1,6 +1,6 @@
 ---
 name: new-codec
-description: Scaffold a new codec or alphabet variant for convertlib the house way - generated alphabet tables, codec class with static const instances, top-level to/from functions, the six standard test groups with differential checks, README/CHANGELOG/example updates, and exports. Use when adding any new encoding (a new baseN, an alphabet like base58/base85/z85, or a format codec).
+description: Add a codec or alphabet variant to convertlib the house way: generated tables, static const instances, to/from API, the six test groups, README/CHANGELOG/example, exports. Use for any new encoding.
 ---
 
 # New codec: ten places, one pass
@@ -82,7 +82,7 @@ class BaseNCodec extends IterableCodec {
 - One documented `static const` per variant, with family names (`standard`,
   `standardNoPadding`, `lowercase`, `hex`, …).
 - Hand-specialize private `_<Name>Encoder`/`_<Name>Decoder` (like
-  `codecs/base16.dart`) **only if the `perf-compare` skill proves** the
+  `codecs/base16.dart`) **only if the `benchmark` skill proves** the
   generic path slow.
 
 ## 4. Public API: `lib/src/<name>.dart`

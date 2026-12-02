@@ -2,9 +2,10 @@
 
 Operating manual for AI coding agents in this repository (applies repo-wide).
 
-`convertlib` is a **zero-dependency, pure Dart** codec library (base2/8/16/32/64,
-UTF-8, BigInt, PHC/crypt string format) published to pub.dev by Sudipto Chandra
-(`bitanon/convertlib`). `hashlib` depends on it, and `hashlib`'s `HashDigest`
+`convertlib` is a **zero-dependency, pure Dart** codec library (the Base-N
+family, Bech32, Punycode, percent and quoted-printable, UTF-8/16/32, BigInt,
+multibase, PHC/crypt; README.md has the full list) published to pub.dev by
+Sudipto Chandra (`bitanon/convertlib`). `hashlib` depends on it, and `hashlib`'s `HashDigest`
 extends our `ByteCollector`. Priorities, in order: **correctness, speed, a
 perfect pub.dev score**.
 
@@ -14,15 +15,15 @@ perfect pub.dev score**.
 dart pub get                       # once per checkout
 dart test                          # FULL suite: vm AND node (dart_test.yaml)
 dart test -p vm                    # quick iteration
-dart test -P wasm                  # dart2wasm on Chrome
+dart test -P wasm                  # dart2wasm on Chrome; run it on its own
 dart format .                      # 80-col; CI fails on any diff
 dart analyze --fatal-infos         # CI fails on ANY info
 cd test_integration && dart pub get && dart run main.dart   # public-API smoke test
-bash scripts/globals.sh            # one-time: coverage/cobertura/junitreport/pana
-bash scripts/coverage.sh           # coverage into coverage/ (gitignored)
+sh scripts/globals.sh              # one-time: coverage/cobertura/junitreport/pana
+sh scripts/coverage.sh             # coverage into coverage/ (gitignored)
 dart run tool/check_coverage.dart  # fails, listing lines, unless lib/ is 100%
 dart run benchmark/<file>.dart     # perf vs other packages
-sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README (M3 Pro only)
+sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README (see below)
 dart run tool/sync_benchmark_readme.dart  # re-splice BENCHMARK.md into README
 dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
 ```
@@ -30,14 +31,20 @@ dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
 No build step. `master` is the only branch. Every `scripts/*.sh` has a `.bat`
 twin for Windows development. Keep both, and change them together.
 
+**Benchmark numbers come from a reference machine only:** the owner's
+machines that `sh scripts/benchmark.sh` and `scripts\benchmark.bat` name in the
+footer they write. Each script regenerates BENCHMARK.md wholesale and
+re-embeds it in README. Never commit numbers from any other machine, and
+never mix runs in one file.
+
 **Skills** (`.claude/skills/`). Use them instead of improvising:
 
 | Skill | Use when |
 |---|---|
-| `preflight` | before any commit or "is this ready?": CI gates, coverage, multi-seed fuzz |
+| `preflight` | before any commit or "is this ready?": every CI gate, coverage, multi-seed fuzz |
 | `new-codec` | adding a codec or alphabet variant: all ten touch points |
 | `optimize` | before optimizing a hot loop: measured costs, tricks that paid off, traps |
-| `perf-compare` | any speed-motivated change: before/after numbers + identical output |
+| `benchmark` | any speed-motivated change: before/after numbers + identical output |
 | `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
 | `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
 
@@ -168,40 +175,36 @@ Put unreleased changes under `# _next_` at the top (create it if missing); the
 owner renames it at release. Never edit a released `# X.Y.Z` section. CI copies
 the top entry into the GitHub release notes.
 
-**Releases.** Use the `release` skill. Pushing tag `vX.Y.Z` triggers CI:
-tag == pubspec check → `test.yml` with `release: true` (adds beta SDK + pana) →
-`dart pub publish` (OIDC; never publish locally) → GitHub release. The version
-bump, CHANGELOG heading, and tag must match exactly, in one commit. `v3.1.1` was
-tagged but never published because they didn't match. Never move or reuse a tag.
-Afterwards, bump `convertlib: ^X.Y.Z` in the hashlib checkout (usually
-`../hashlib`, but locate it) as its own commit.
+**Releases.** Only through the `release` skill: one `Version X.Y.Z` commit
+whose pubspec version, CHANGELOG heading and tag `vX.Y.Z` match exactly (v3.1.1
+didn't, and never published); CI publishes, never you; tags are never moved or
+reused.
 
 ## Definition of done
 
-**Every change:**
+**Every change:** the `preflight` skill reports all green. That is:
 
 - [ ] `dart format --output=none --set-exit-if-changed .` exits 0
 - [ ] `dart analyze --fatal-infos` reports "No issues found!"
-- [ ] `dart test` passes (vm **and** node)
+- [ ] `dart test -p vm`, `dart test -p node` and `dart test -P wasm` pass
 - [ ] `test_integration` runs without error
 - [ ] `dart run tool/check_coverage.dart` exits 0 (100% `lib/` line coverage,
       after regenerating coverage); new public symbols are documented
 
 **Bug fix:** a regression test that fails before and passes after, named for
-the failing value, with its expected value from a cited external source. Check
+the failing value, with its expected value from a cited external source.
+Check "fails before" in a separate copy (`git worktree add
+../convertlib-baseline HEAD`, copy the new test in, run it, `git worktree
+remove`), never by `git stash`, `checkout` or `restore` in the working tree:
+the owner edits and stages files while you work. Check
 sibling code for the same bug (e.g. 2-byte mask bug → check 3- and 4-byte
 paths). If output changed, the owner approved it and the CHANGELOG and version
 reflect it.
 
-**New codec/alphabet:** follow the `new-codec` skill. That means generated
-tables (script section kept), a private ctor with documented `static const`
-instances (alphabet block + spec link), `to`/`from` with `codec:`, the export,
-all six test groups plus the alphabet-string test, the README, the CHANGELOG,
-and the example/integration updates.
+**New codec/alphabet:** every step of the `new-codec` skill.
 
-**Performance change:** benchmark numbers before and after in the commit
-message or summary, differential tests proving byte-identical output, and no
-allocation or `sync*` added to hot loops.
+**Performance change:** the `benchmark` skill's before/after numbers and
+byte-identical output; no allocation or `sync*` added to hot loops.
 
 **Docs change:** every alphabet string in README is checked by actually
 encoding it; links resolve; untouched files stay untouched.

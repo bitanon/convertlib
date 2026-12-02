@@ -1,20 +1,20 @@
 ---
-name: perf-compare
-description: Measure a convertlib performance change before and after, and prove the output is byte-identical. Use when optimizing an encoder/decoder or hot loop, when asked "is this faster", or before committing any change justified by speed. AGENTS.md requires before/after numbers for every perf change.
+name: benchmark
+description: Measure a convertlib performance change before and after, and prove the output is byte-identical. Use for any speed-motivated change, when optimizing a hot loop, or "is this faster?".
 ---
 
-# Perf compare: baseline vs change, same machine, same run
+# Benchmark: baseline vs change, same machine, same run
 
 A perf change ships only with **both numbers** and **identical output**.
 
 ## 1. Pick the benchmark
 
-Every `benchmark/<codec>.dart` (`base16`, `base2`, `base8`, `base32`,
-`base36`, `base58`, `base64`, `bigint`, `utf8`, `alphabet`, `bit`, `crypt`)
-has its own `main()`. Use the
-one for the code you touched. `benchmark/benchmark.dart` is the full suite
+Every `benchmark/<codec>.dart` (`ls benchmark/`) has its own `main()`. Use
+the one for the code you touched; if none covers it, add one with the
+`add-benchmark` skill first. `benchmark/benchmark.dart` is the full suite
 that produces BENCHMARK.md. Don't run it for a single-codec change, and never
-commit a regenerated BENCHMARK.md from a machine other than the M3 Pro.
+commit a regenerated BENCHMARK.md from a machine other than the owner's
+reference machines (named in the footer the benchmark scripts write).
 
 ## 2. Baseline from a clean worktree
 
