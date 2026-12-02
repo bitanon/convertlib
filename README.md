@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  Binary&nbsp;&middot;&nbsp;Octal&nbsp;&middot;&nbsp;Hex&nbsp;&middot;&nbsp;Base-32&nbsp;&middot;&nbsp;Base-36&nbsp;&middot;&nbsp;Base-45&nbsp;&middot;&nbsp;Base-58&nbsp;&middot;&nbsp;Base-62&nbsp;&middot;&nbsp;Base-64&nbsp;&middot;&nbsp;Base-85&nbsp;&middot;&nbsp;Bech32&nbsp;&middot;&nbsp;Punycode&nbsp;&middot;&nbsp;IMAP&nbsp;UTF&#8209;7&nbsp;&middot;&nbsp;Multibase&nbsp;&middot;&nbsp;Percent&nbsp;/&nbsp;URL&nbsp;&middot;&nbsp;Quoted&#8209;Printable&nbsp;&middot;&nbsp;BigInt&nbsp;&middot;&nbsp;UTF-8&nbsp;/&nbsp;16&nbsp;/&nbsp;32&nbsp;&middot;&nbsp;PHC&nbsp;/&nbsp;Modular&nbsp;Crypt
+  Binary &middot; Octal &middot; Hex &middot; Base-32 &middot; Base-36 &middot; Base-45 &middot; Base-58 &middot; Base-62 &middot; Base-64 &middot; Base-85 &middot; Bech32 &middot; Punycode &middot; IMAP UTF-7 &middot; Multibase &middot; Percent / URL &middot; Quoted-Printable &middot; BigInt &middot; UTF-8/16/32 &middot; PHC / Modular Crypt
 </p>
 
 <p align="center">
@@ -451,6 +451,7 @@ your input and the expected output.
 [open an issue]: https://github.com/bitanon/convertlib/issues
 
 <!-- file: BENCHMARK.md -->
+
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -1032,6 +1033,7 @@ your input and the expected output.
 > All benchmarks are done on _AMD Ryzen 7 5800X_ CPU + _3200MHz_ RAM using compiled _exe_
 >
 > Dart SDK version: 3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on "windows_x64"
+
 <!-- end BENCHMARK.md -->
 
 ## 📄 License
