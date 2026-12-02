@@ -53,6 +53,40 @@ void main() {
       expect(c.base64(urlSafe: true, padding: false), '_w');
     });
 
+    test('base32 codec: RFC 4648 base32hex "foobar"', () {
+      final c = TestCollector(Uint8List.fromList('foobar'.codeUnits));
+      expect(c.base32(codec: Base32Codec.hex), 'CPNMUOJ1E8======');
+      expect(c.base32(codec: Base32Codec.hex, padding: false), 'CPNMUOJ1E8');
+      // the codec overrides upper
+      expect(
+          c.base32(codec: Base32Codec.hex, upper: false), 'CPNMUOJ1E8======');
+      // Crockford: 0xff = 11111 111(00) = 31, 28
+      final ff = TestCollector(Uint8List.fromList([0xff]));
+      expect(ff.base32(codec: Base32Codec.crockford), 'ZW');
+    });
+
+    test('base64 codec: "foobar" in the bcrypt alphabet', () {
+      // RFC 4648 "Zm9vYmFy" is indices 25 38 61 47 24 38 5 50, which are
+      // X k 7 t W k D w in ./A-Za-z0-9
+      final c = TestCollector(Uint8List.fromList('foobar'.codeUnits));
+      expect(c.base64(), 'Zm9vYmFy');
+      expect(c.base64(codec: Base64Codec.bcrypt), 'Xk7tWkDw');
+      expect(c.base64(codec: Base64Codec.bcrypt, urlSafe: true), 'Xk7tWkDw');
+      final f = TestCollector(Uint8List.fromList('f'.codeUnits));
+      expect(f.base64(codec: Base64Codec.urlSafe), 'Zg==');
+      expect(f.base64(codec: Base64Codec.urlSafe, padding: false), 'Zg');
+    });
+
+    test('multibase spec "yes mani !"', () {
+      // github.com/multiformats/multibase, tests/basic.csv
+      final c = TestCollector(Uint8List.fromList('yes mani !'.codeUnits));
+      expect(c.multibase(), 'z7paNL19xttacUY');
+      expect(c.multibase(Multibase.base58Btc), 'z7paNL19xttacUY');
+      expect(c.multibase(Multibase.base16), 'f796573206d616e692021');
+      expect(c.multibase(Multibase.base32), 'bpfsxgidnmfxgsibb');
+      expect(c.multibase(Multibase.base64), 'meWVzIG1hbmkgIQ');
+    });
+
     test('base36 vs BigInt.toRadixString', () {
       final c = TestCollector(Uint8List.fromList([0xab, 0xcd, 0xef]));
       final ref = BigInt.parse('abcdef', radix: 16).toRadixString(36);
@@ -235,6 +269,30 @@ void main() {
       expect(() => TestCollector(bad).utf8(), throwsFormatException);
       expect(TestCollector(bad).utf8(allowMalformed: true),
           cvt.utf8.decode(bad, allowMalformed: true));
+    });
+
+    test('utf16 decodes big and little endian, byte order marks', () {
+      TestCollector c(List<int> b) => TestCollector(Uint8List.fromList(b));
+      expect(c([0x00, 0x41, 0xD8, 0x3D, 0xDE, 0x00]).utf16(), 'A\u{1F600}');
+      expect(c([0x41, 0x00]).utf16(littleEndian: true), 'A');
+      expect(c([0xFF, 0xFE, 0x41, 0x00]).utf16(bom: true), 'A');
+      expect(c([0xFE, 0xFF, 0x00, 0x41]).utf16(), '﻿A');
+      expect(c([0x41, 0x00]).utf16(codec: UTF16Codec.littleEndian), 'A');
+      expect(() => c([0x00, 0x41, 0x00]).utf16(), throwsFormatException);
+      expect(() => c([0xD8, 0x00]).utf16(), throwsFormatException);
+      expect(c([0xD8, 0x00]).utf16(allowMalformed: true), '�');
+    });
+
+    test('utf32 decodes big and little endian, byte order marks', () {
+      TestCollector c(List<int> b) => TestCollector(Uint8List.fromList(b));
+      expect(c([0, 0, 0, 0x41, 0, 0x01, 0xF6, 0x00]).utf32(), 'A\u{1F600}');
+      expect(c([0x41, 0, 0, 0]).utf32(littleEndian: true), 'A');
+      expect(c([0xFF, 0xFE, 0, 0, 0x41, 0, 0, 0]).utf32(bom: true), 'A');
+      expect(c([0, 0, 0xFE, 0xFF, 0, 0, 0, 0x41]).utf32(), '﻿A');
+      expect(c([0x41, 0, 0, 0]).utf32(codec: UTF32Codec.littleEndian), 'A');
+      expect(() => c([0, 0, 0x41]).utf32(), throwsFormatException);
+      expect(() => c([0, 0, 0xD8, 0]).utf32(), throwsFormatException);
+      expect(c([0, 0, 0xD8, 0]).utf32(allowMalformed: true), '�');
     });
 
     test('to(encoding)', () {

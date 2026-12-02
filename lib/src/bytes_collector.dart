@@ -17,19 +17,28 @@ import 'base8.dart' show toOctal;
 import 'base85.dart' show toBase85;
 import 'bech32.dart' show toBech32;
 import 'bigint.dart' show toBigInt;
+import 'codecs/base32.dart' show Base32Codec;
 import 'codecs/base58.dart' show Base58Codec;
 import 'codecs/base62.dart' show Base62Codec;
+import 'codecs/base64.dart' show Base64Codec;
 import 'codecs/base85.dart' show Base85Codec;
 import 'codecs/bech32.dart' show Bech32Codec;
+import 'codecs/multibase.dart' show Multibase;
+import 'codecs/utf16.dart' show UTF16Codec;
+import 'codecs/utf32.dart' show UTF32Codec;
 import 'constant_time.dart' show constantTimeEquals;
+import 'multibase.dart' show toMultibase;
+import 'utf16.dart' show fromUtf16;
+import 'utf32.dart' show fromUtf32;
 import 'utf8.dart' show fromUtf8;
 
 /// A container for digest bytes produced by a hash or encoding function.
 ///
 /// It provides a rich set of methods to extract the underlying bytes as
 /// different encoded strings (hex, binary, octal, Base-32, Base-36, Base-45,
-/// Base-58, Base-62, Base-64, Base-85, Bech32),
-/// `BigInt`, numbers of arbitrary length, or decode them as ASCII or UTF-8.
+/// Base-58, Base-62, Base-64, Base-85, Bech32, multibase),
+/// `BigInt`, numbers of arbitrary length, or decode them as ASCII, UTF-8,
+/// UTF-16 or UTF-32.
 ///
 /// It also features convenient equality checks and utilities for converting
 /// and comparing digests across representations.
@@ -64,17 +73,29 @@ abstract class ByteCollector extends Object {
 
   /// The message digest as a Base-32 string.
   ///
-  /// If [upper] is true, the output will have uppercase alphabets.
-  /// If [padding] is true, the output will have `=` padding at the end.
-  String base32({bool upper = true, bool padding = true}) =>
-      toBase32(bytes, lower: !upper, padding: padding);
+  /// Parameters:
+  /// - If [upper] is true, the output will have uppercase alphabets.
+  /// - If [padding] is true, the output will have `=` padding at the end.
+  /// - [codec] is the [Base32Codec] to use, such as [Base32Codec.crockford]
+  ///   or [Base32Codec.z]. It overrides [upper], and [padding] can only take
+  ///   away the padding it writes.
+  String base32({bool upper = true, bool padding = true, Base32Codec? codec}) =>
+      toBase32(bytes, lower: !upper, padding: padding, codec: codec);
 
   /// The message digest as a Base-64 string.
   ///
-  /// If [urlSafe] is true, the output will have URL-safe base64 alphabets.
-  /// If [padding] is true, the output will have `=` padding at the end.
-  String base64({bool urlSafe = false, bool padding = true}) =>
-      toBase64(bytes, padding: padding, url: urlSafe);
+  /// Parameters:
+  /// - If [urlSafe] is true, the output will have URL-safe base64 alphabets.
+  /// - If [padding] is true, the output will have `=` padding at the end.
+  /// - [codec] is the [Base64Codec] to use, such as [Base64Codec.bcrypt] or
+  ///   [Base64Codec.mime]. It overrides [urlSafe], and [padding] can only
+  ///   take away the padding it writes.
+  String base64({
+    bool urlSafe = false,
+    bool padding = true,
+    Base64Codec? codec,
+  }) =>
+      toBase64(bytes, padding: padding, url: urlSafe, codec: codec);
 
   /// The message digest as a Base-36 string.
   ///
@@ -139,6 +160,17 @@ abstract class ByteCollector extends Object {
   String bech32(String hrp, {bool m = false, Bech32Codec? codec}) =>
       toBech32(hrp, bytes, m: m, codec: codec);
 
+  /// The message digest as [multibase][spec] text: the prefix character of
+  /// [base], then the digest in that encoding.
+  ///
+  /// Parameters:
+  /// - [base] is the encoding. Default: [Multibase.base58Btc] (prefix `z`),
+  ///   as IPFS writes a CID.
+  ///
+  /// [spec]: https://github.com/multiformats/multibase
+  String multibase([Multibase base = Multibase.base58Btc]) =>
+      toMultibase(bytes, base);
+
   /// The message digest as a BigInt.
   ///
   /// If [endian] is [Endian.little], it will treat the digest bytes as a little
@@ -198,6 +230,66 @@ abstract class ByteCollector extends Object {
   ///   [allowMalformed] is true.
   String utf8({bool allowMalformed = false}) =>
       fromUtf8(bytes, allowMalformed: allowMalformed);
+
+  /// The message digest decoded as UTF-16 octets, as `fromUtf16` does.
+  ///
+  /// Parameters:
+  /// - If [littleEndian] is true, the octets are read as UTF-16LE instead of
+  ///   UTF-16BE, unless a byte order mark says otherwise.
+  /// - If [bom] is true, a byte order mark at the start chooses the byte order
+  ///   and is removed. Otherwise, it is decoded as U+FEFF.
+  /// - If [allowMalformed] is true, each surrogate that is not part of a
+  ///   pair, and an odd last byte, decode to `U+FFFD` instead of throwing.
+  /// - [codec] overrides [littleEndian], [bom] and [allowMalformed] when
+  ///   given.
+  ///
+  /// Throws:
+  /// - [FormatException] if the digest has an odd length or a surrogate that
+  ///   is not part of a pair, unless [allowMalformed] is true.
+  String utf16({
+    bool littleEndian = false,
+    bool bom = false,
+    bool allowMalformed = false,
+    UTF16Codec? codec,
+  }) =>
+      fromUtf16(
+        bytes,
+        littleEndian: littleEndian,
+        bom: bom,
+        allowMalformed: allowMalformed,
+        codec: codec,
+      );
+
+  /// The message digest decoded as UTF-32 octets, as `fromUtf32` does.
+  ///
+  /// Parameters:
+  /// - If [littleEndian] is true, the octets are read as UTF-32LE instead of
+  ///   UTF-32BE, unless a byte order mark says otherwise.
+  /// - If [bom] is true, a byte order mark at the start chooses the byte order
+  ///   and is removed. Otherwise, it is decoded as U+FEFF.
+  /// - If [allowMalformed] is true, each code unit that is a surrogate or
+  ///   above U+10FFFF, and 1 to 3 bytes left at the end, decode to `U+FFFD`
+  ///   instead of throwing.
+  /// - [codec] overrides [littleEndian], [bom] and [allowMalformed] when
+  ///   given.
+  ///
+  /// Throws:
+  /// - [FormatException] if the digest has a length that is not a multiple
+  ///   of 4, or a code unit that is a surrogate or above U+10FFFF, unless
+  ///   [allowMalformed] is true.
+  String utf32({
+    bool littleEndian = false,
+    bool bom = false,
+    bool allowMalformed = false,
+    UTF32Codec? codec,
+  }) =>
+      fromUtf32(
+        bytes,
+        littleEndian: littleEndian,
+        bom: bom,
+        allowMalformed: allowMalformed,
+        codec: codec,
+      );
 
   /// Returns the digest in the given [encoding]
   String to(cvt.Encoding encoding) => encoding.decode(bytes);

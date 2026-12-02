@@ -1,10 +1,3 @@
-# _next_
-
-- Streaming Base-8 holds its input as bytes, using about 7x less memory
-  (936 MB -> 128 MB peak for a 32 MB stream), and runs 6x faster.
-- `UTF16Encoder.encode` writes into an exact-size buffer instead of a 2x one
-  trimmed by a copy.
-
 # 3.8.0
 
 - New codecs, each with `to<Name>`, `from<Name>`, and `tryFrom<Name>`:
@@ -26,6 +19,13 @@
   Base-36, Base-58, Base-62, and Base-85 `ipv6`.
 - Speed up `fromBigInt` (6-11x on the VM, up to 2x on the web) and `fromUtf8`
   of short ASCII text (17% at 32 bytes).
+- Streaming Base-8 holds its input as bytes, using about 7x less memory
+  (936 MB -> 128 MB peak for a 32 MB stream), and runs 6x faster.
+- `UTF16Encoder.encode` writes into an exact-size buffer instead of a 2x one
+  trimmed by a copy.
+- `ByteCollector`: add `multibase([base])`, `utf16()` and `utf32()`, and a
+  `codec:` parameter on `base32()` and `base64()` for the other alphabets
+  (Crockford, z-base-32, geohash, bcrypt, MIME, ...).
 
 # 3.7.0
 
