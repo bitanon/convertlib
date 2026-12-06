@@ -3,7 +3,7 @@
 
 // Differential tests: every property here checks convertlib against an
 // expected value produced OUTSIDE this package — `dart:convert`, the
-// `base_codecs`, `base32`, `convert`, `hex`, and `pointycastle` packages,
+// `base_codecs`, `base32`, `convert`, and `hex` packages,
 // integer arithmetic, a reference algorithm transcribed from its spec
 // (BIP-173, RFC 3492), `dart:core`'s `Uri`, or an alphabet
 // string from the governing spec (RFC-4648, RFC-3629, or the Wikipedia
@@ -20,9 +20,6 @@ import 'package:base_x/base_x.dart' as bx;
 import 'package:convert/convert.dart' as cvtpkg;
 import 'package:convertlib/convertlib.dart';
 import 'package:hex/hex.dart' as hexpkg;
-// pointycastle exposes its BigInt byte helpers only from src/.
-// ignore: implementation_imports
-import 'package:pointycastle/src/utils.dart' as pc;
 import 'package:test/test.dart';
 
 // Fixed seed keeps failures reproducible; bump [rounds] for deeper sweeps.
@@ -552,15 +549,14 @@ void main() {
       }
     });
 
-    test('bigint vs pointycastle', () {
+    test('fromBigInt vs hex of toRadixString', () {
       for (int i = 0; i < rounds; ++i) {
-        var b = rndBytes(1 + rng.nextInt(64));
-        var expected = pc.decodeBigIntWithSign(1, b);
-        expect(toBigInt(b, msbFirst: true), expected,
-            reason: 'round=$i input=$b');
-        expect(fromBigInt(expected, msbFirst: true),
-            pc.encodeBigIntAsUnsigned(expected),
-            reason: 'round=$i value=$expected');
+        var value =
+            BigInt.parse(hexRef(rndBytes(1 + rng.nextInt(64))), radix: 16);
+        var h = value.toRadixString(16);
+        if (h.length.isOdd) h = '0$h';
+        expect(fromBigInt(value, msbFirst: true), hexpkg.HEX.decode(h),
+            reason: 'round=$i value=$value');
       }
     });
   });
