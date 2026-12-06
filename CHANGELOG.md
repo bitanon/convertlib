@@ -6,6 +6,7 @@
     they can no longer be extended or implemented outside the package.
     `ByteCollector` and the core classes (`IterableCodec`, `BitEncoder`,
     `ByteEncoder`, `AlphabetEncoder`, `RadixEncoder`, ...) stay open.
+- UTF-8 decoding of ASCII text is about 13% faster at 1 KB.
 
 # 3.8.0
 

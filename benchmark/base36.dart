@@ -4,6 +4,8 @@
 import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
+// ignore: implementation_imports
+import 'package:pointycastle/src/utils.dart' as pc;
 
 import 'package:microbench/microbench.dart';
 
@@ -31,17 +33,18 @@ class ConvertlibBase36Encode extends SyncBenchmark {
   }
 }
 
-/// `BigInt.toRadixString(36)` of the bytes as a big-endian number.
+/// `BigInt.toRadixString(36)` of the bytes as a big-endian number, read by
+/// pointycastle so that none of convertlib's code is timed in this row.
 class BigIntBase36Encode extends SyncBenchmark {
   final Uint8List input;
 
   BigIntBase36Encode(int size)
       : input = randomBytes(_capped(size)),
-        super('BigInt', _capped(size));
+        super('BigInt + pointycastle', _capped(size));
 
   @override
   Object? run() {
-    return toBigInt(input, msbFirst: true).toRadixString(36);
+    return pc.decodeBigIntWithSign(1, input).toRadixString(36);
   }
 }
 
@@ -64,14 +67,15 @@ class ConvertlibBase36Decode extends SyncBenchmark {
   }
 }
 
-/// `BigInt.parse(radix: 36)` back to big-endian bytes.
+/// `BigInt.parse(radix: 36)` back to big-endian bytes, written by
+/// pointycastle so that none of convertlib's code is timed in this row.
 class BigIntBase36Decode extends SyncBenchmark {
   final Uint8List input;
   String encoded = '';
 
   BigIntBase36Decode(int size)
       : input = randomBytes(_capped(size)),
-        super('BigInt', _capped(size));
+        super('BigInt + pointycastle', _capped(size));
 
   @override
   void setup() {
@@ -80,7 +84,7 @@ class BigIntBase36Decode extends SyncBenchmark {
 
   @override
   Object? run() {
-    return fromBigInt(BigInt.parse(encoded, radix: 36), msbFirst: true);
+    return pc.encodeBigIntAsUnsigned(BigInt.parse(encoded, radix: 36));
   }
 }
 

@@ -548,13 +548,13 @@ your input and the expected output.
     <td>convertlib</td>
     <td></td>
     <td><code>████████████████</code> <br> <small><b>197 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.11 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.1 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
-    <td>BigInt</td>
+    <td>BigInt + pointycastle</td>
     <td></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.51 Mbps &#128315;35.73x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>19.78 Mbps &#128315;56.2x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.78 Mbps &#128315;41.18x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>17.96 Mbps &#128315;61.21x</small></td>
   </tr>
   <tr>
     <td>Base-45</td>
@@ -787,14 +787,14 @@ your input and the expected output.
     <td rowspan="2">Base-36</td>
     <td>convertlib</td>
     <td></td>
-    <td><code>████████████████</code> <br> <small><b>408 Mbps</b> &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.67 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>409 Mbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.61 Gbps</b> &#127775;</small></td>
   </tr>
   <tr>
-    <td>BigInt</td>
+    <td>BigInt + pointycastle</td>
     <td></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>32.29 Mbps &#128315;12.64x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>70.87 Mbps &#128315;23.58x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>23.89 Mbps &#128315;17.13x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>59.64 Mbps &#128315;27.05x</small></td>
   </tr>
   <tr>
     <td>Base-45</td>
@@ -912,28 +912,28 @@ your input and the expected output.
   <tr>
     <td rowspan="2">UTF-8</td>
     <td>convertlib</td>
-    <td><code>███████████████░</code> <br> <small>1.15 Gbps</small></td>
-    <td><code>███████████████░</code> <br> <small>1.21 Gbps</small></td>
-    <td><code>██████████░░░░░░</code> <br> <small>758 Mbps</small></td>
+    <td><code>████████████████</code> <br> <small>1.17 Gbps</small></td>
+    <td><code>████████████████</code> <br> <small>1.23 Gbps</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>781 Mbps</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████████████</code> <br> <small><b>1.21 Gbps</b> &#128314;1.05x</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.33 Gbps</b> &#128314;1.1x</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.22 Gbps</b> &#128314;1.6x</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.2 Gbps</b> &#128314;1.02x</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.27 Gbps</b> &#128314;1.03x</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.17 Gbps</b> &#128314;1.5x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (ASCII)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small>27.44 Gbps</small></td>
-    <td><code>██████████████░░</code> <br> <small>80.48 Gbps</small></td>
-    <td><code>████████████░░░░</code> <br> <small>8.87 Gbps</small></td>
+    <td><code>████████████████</code> <br> <small><b>31.03 Gbps</b> &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>95.68 Gbps</b> &#127775;</small></td>
+    <td><code>████████████░░░░</code> <br> <small>8.41 Gbps</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████████████</code> <br> <small><b>27.58 Gbps</b> &#128314;1.01x</small></td>
-    <td><code>████████████████</code> <br> <small><b>90.36 Gbps</b> &#128314;1.12x</small></td>
-    <td><code>████████████████</code> <br> <small><b>11.65 Gbps</b> &#128314;1.31x</small></td>
+    <td><code>████████████████</code> <br> <small>30.81 Gbps &#128315;1.01x</small></td>
+    <td><code>█████████████░░░</code> <br> <small>79.49 Gbps &#128315;1.2x</small></td>
+    <td><code>████████████████</code> <br> <small><b>11 Gbps</b> &#128314;1.31x</small></td>
   </tr>
   <tr>
     <td>UTF-16</td>
