@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // Every byte value in turn, so about a quarter are written as they are and
 // the rest as `%XX`. `dart:core` encodes a string, not bytes, so its input is
@@ -24,7 +24,7 @@ class ConvertlibPercentEncode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toPercent(input, form: true);
   }
 }
@@ -37,7 +37,7 @@ class DartCorePercentEncode extends SyncBenchmark {
         super('dart:core', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return Uri.encodeQueryComponent(input, encoding: latin1);
   }
 }
@@ -56,7 +56,7 @@ class ConvertlibPercentDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromPercent(encoded, form: true);
   }
 }
@@ -75,7 +75,7 @@ class DartCorePercentDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return Uri.decodeQueryComponent(encoded, encoding: latin1);
   }
 }

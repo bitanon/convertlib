@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // No other pub.dev package in the dev dependencies implements Base-45, so
 // these rows have no comparison.
@@ -18,7 +18,7 @@ class ConvertlibBase45Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase45(input);
   }
 }
@@ -37,7 +37,7 @@ class ConvertlibBase45Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase45(encoded);
   }
 }
@@ -46,9 +46,9 @@ void main() async {
   print('--------- Base-45 ----------');
   for (var size in [1 << 20, 1 << 10, 1 << 5]) {
     print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase45Encode(size).measureDiff();
+    await ConvertlibBase45Encode(size).measureRate();
     print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase45Decode(size).measureDiff();
+    await ConvertlibBase45Decode(size).measureRate();
     print('');
   }
 }

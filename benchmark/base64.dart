@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 class ConvertlibBase64Encode extends SyncBenchmark {
   final Uint8List input;
@@ -16,7 +16,7 @@ class ConvertlibBase64Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase64(input);
   }
 }
@@ -32,7 +32,7 @@ class ConvertlibBase64EncodeStripped extends SyncBenchmark {
         super('convertlib (strip)', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase64(input, codec: Base64Codec.standard, padding: false);
   }
 }
@@ -45,7 +45,7 @@ class ConvertBase64Encode extends SyncBenchmark {
         super('dart:convert', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return cvt.base64.encode(input);
   }
 }
@@ -64,7 +64,7 @@ class ConvertlibBase64Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase64(encoded);
   }
 }
@@ -83,7 +83,7 @@ class ConvertBase64Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return cvt.base64.decode(encoded);
   }
 }

@@ -14,13 +14,16 @@ libraries) or `benchmark/bigint.dart` (a non-alphabet conversion).
 **A comparison is not mandatory.** Compare against another package when one
 exists (`base_codecs`, `base_x`, `dart:convert`, ...), or against `BigInt` for
 number conversions. When nothing comparable exists, a convertlib-only
-benchmark is fine: call `measureDiff()` with no others, and the table row has
-only the convertlib column. Never add a dependency just to have a peer; any
-new dev dependency needs the owner's approval first (AGENTS.md).
+benchmark is fine: call `measureRate()` instead of `measureDiff`, and the
+table row has only the convertlib column. Never add a dependency just to
+have a peer; any new dev dependency needs the owner's approval first
+(AGENTS.md).
 
 - Header: the `// Copyright (c) <year>, Sudipto Chandra` lines.
 - Imports: `package:convertlib/convertlib.dart`, each compared package with a
-  short prefix (`as bc`), and `'_base.dart'`.
+  short prefix (`as bc`), and `package:microbench/microbench.dart` (the
+  harness: `SyncBenchmark`, `measureDiff`, `formatSize`; see
+  [microbench](https://bitanon.dev/microbench/)).
 - One `SyncBenchmark` subclass per (library, direction), named
   `Convertlib<Codec>Encode`, `<Library><Codec>Encode`, and the same with
   `Decode`. The name passed to `super` is the library as it appears in the
@@ -35,19 +38,23 @@ new dev dependency needs the owner's approval first (AGENTS.md).
 
 **Superlinear codecs** (Base-58, BigInt) cannot run at 1 MB: one conversion
 takes minutes. Cap the payload in the constructors, pass the capped size to
-`super` so throughput stays honest, and add a `dump("> ...")` note in
-`dumpHeaders()` in `benchmark.dart` (see `base58MaxSize`).
+`super` so throughput stays honest, and add an `out.writeln("> ...")` note in
+`writeHeaders()` in `benchmark.dart` (see `base58MaxSize`). The suite skips a
+benchmark whose size differs from its column's, so those cells stay empty.
 
 ## 2. Register it in `benchmark/benchmark.dart`
 
 - `import '<codec>.dart' as <codec>;` in alphabetical order.
-- Add a `"<Codec name>": [...]` group to **both** `buildEncoders` and
-  `buildDecoders`, in the same position as the README codec table.
-  **convertlib is listed first**; it is the baseline for every ratio.
-- Use a separate section (`buildBigInt`, `buildCrypt`) only when the columns
-  are not payload sizes.
+- Add one `Codec('<Codec name>', <encode>, <decode>)` entry to `codecs`, in the
+  same position as the README codec table. `<encode>` and `<decode>` are each
+  `(size) => [...]`, one benchmark per library, **convertlib listed first**;
+  it is the baseline for every ratio. Encoding and Decoding come from the same
+  entry, so they can never drift apart.
+- Add a `Group(...)` to `bigints` or `crypts` only when the columns are not
+  payload sizes. `measureSizes` skips a benchmark whose capped size differs
+  from its column's.
 - A new package needs a `- **Name** : https://pub.dev/packages/...` line in
-  `dumpHeaders()` and an entry under `dev_dependencies` only (never
+  `writeHeaders()` and an entry under `dev_dependencies` only (never
   `dependencies`).
 
 ## 3. Check
@@ -55,6 +62,8 @@ takes minutes. Cap the payload in the constructors, pass the capped size to
 ```sh
 dart analyze --fatal-infos            # benchmark/ is analyzed too
 dart run benchmark/<codec>.dart       # the new file on its own
+dart run benchmark/benchmark.dart --quick --filter='<Codec name> /'
+                                      # its rows in the suite's tables
 ```
 
 Read the output: every library should produce a speed, and the ratios should

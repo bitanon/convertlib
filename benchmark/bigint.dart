@@ -8,7 +8,7 @@ import 'package:convertlib/convertlib.dart';
 // ignore: implementation_imports
 import 'package:pointycastle/src/utils.dart' as pc;
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// A big-endian byte pattern that avoids leading zeros so the round-trip
 /// preserves [size] bytes in both directions.
@@ -27,7 +27,7 @@ class ConvertlibBigIntEncode extends SyncBenchmark {
         super(msbFirst ? 'convertlib (msb)' : 'convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBigInt(input, msbFirst: msbFirst);
   }
 }
@@ -42,7 +42,7 @@ class HexParseBigIntEncode extends SyncBenchmark {
         super('hex + BigInt.parse', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return BigInt.parse(toHex(input), radix: 16);
   }
 }
@@ -62,7 +62,7 @@ class ConvertlibBigIntDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBigInt(value, msbFirst: msbFirst);
   }
 }
@@ -83,7 +83,7 @@ class HexParseBigIntDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromHex(value.toRadixString(16));
   }
 }
@@ -99,7 +99,7 @@ class PointyCastleBigIntEncode extends SyncBenchmark {
         super('pointycastle', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return pc.decodeBigIntWithSign(1, input);
   }
 }
@@ -120,7 +120,7 @@ class PointyCastleBigIntDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return pc.encodeBigIntAsUnsigned(value);
   }
 }

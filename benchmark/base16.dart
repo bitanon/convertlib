@@ -8,7 +8,7 @@ import 'package:convert/convert.dart' as cvt;
 import 'package:convertlib/convertlib.dart';
 import 'package:hex/hex.dart' as hexpkg;
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 class ConvertlibHexEncode extends SyncBenchmark {
   final Uint8List input;
@@ -18,7 +18,7 @@ class ConvertlibHexEncode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toHex(input);
   }
 }
@@ -31,7 +31,7 @@ class BaseCodecsHexEncode extends SyncBenchmark {
         super('base_codecs', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base16Encode(input);
   }
 }
@@ -52,10 +52,10 @@ class ConvertlibHexDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return [
       fromHex(encodedLower),
-      fromHex(encodedLower),
+      fromHex(encodedUpper),
     ];
   }
 }
@@ -76,7 +76,7 @@ class BaseCodecsHexDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return [
       bc.base16Decode(encodedLower),
       bc.base16Decode(encodedUpper),
@@ -92,7 +92,7 @@ class ConvertHexEncode extends SyncBenchmark {
         super('convert', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return cvt.hex.encode(input);
   }
 }
@@ -113,7 +113,7 @@ class ConvertHexDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return [
       cvt.hex.decode(encodedLower),
       cvt.hex.decode(encodedUpper),
@@ -129,7 +129,7 @@ class HexPackageHexEncode extends SyncBenchmark {
         super('hex', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return hexpkg.HEX.encode(input);
   }
 }
@@ -150,7 +150,7 @@ class HexPackageHexDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return [
       hexpkg.HEX.decode(encodedLower),
       hexpkg.HEX.decode(encodedUpper),

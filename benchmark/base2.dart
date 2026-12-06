@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 class ConvertlibBinaryEncode extends SyncBenchmark {
   final Uint8List input;
@@ -15,7 +15,7 @@ class ConvertlibBinaryEncode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBinary(input);
   }
 }
@@ -34,7 +34,7 @@ class ConvertlibBinaryDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBinary(encoded);
   }
 }

@@ -6,7 +6,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// Deterministic text mixing 1, 2, 3, and 4-byte UTF-8 sequences.
 String makeText(int length) {
@@ -43,7 +43,7 @@ class ConvertlibUtf8Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toUtf8(text);
   }
 }
@@ -56,7 +56,7 @@ class ConvertlibUtf8ByteEncode extends SyncBenchmark {
         super('convertlib[convert]', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return UTF8Codec.standard.encode(text);
   }
 }
@@ -69,7 +69,7 @@ class DartConvertUtf8Encode extends SyncBenchmark {
         super('dart:convert', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return cvt.utf8.encode(text);
   }
 }
@@ -82,7 +82,7 @@ class ConvertlibUtf8Decode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromUtf8(encoded);
   }
 }
@@ -95,7 +95,7 @@ class ConvertlibUtf8ByteDecode extends SyncBenchmark {
         super('convertlib[convert]', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return UTF8Codec.standard.decode(encoded);
   }
 }
@@ -108,7 +108,7 @@ class DartConvertUtf8Decode extends SyncBenchmark {
         super('dart:convert', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return cvt.utf8.decode(encoded);
   }
 }

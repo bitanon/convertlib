@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // Benchmarks the generic `BitEncoder`/`BitDecoder` engine from
 // `lib/src/core/bit.dart`. These abstract classes are the reference
@@ -47,7 +47,7 @@ class BitEncode extends SyncBenchmark {
         super('BitEncoder(8->$target)', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return enc.convert(input);
   }
 }
@@ -70,7 +70,7 @@ class BitDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return dec.convert(encoded);
   }
 }
@@ -88,7 +88,7 @@ class SpecializedBase64Encode extends SyncBenchmark {
         super('Base64Encoder', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return Base64Codec.standard.encoder.convert(input);
   }
 }
@@ -102,7 +102,7 @@ class GenericAlphabetEncode extends SyncBenchmark {
         super('AlphabetEncoder(6)', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return enc.convert(input);
   }
 }

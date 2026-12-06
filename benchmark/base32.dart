@@ -7,7 +7,7 @@ import 'package:base32/base32.dart' as b32;
 import 'package:base_codecs/base_codecs.dart' as bc;
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 class ConvertlibBase32Encode extends SyncBenchmark {
   final Uint8List input;
@@ -17,7 +17,7 @@ class ConvertlibBase32Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase32(input);
   }
 }
@@ -33,7 +33,7 @@ class ConvertlibBase32EncodeStripped extends SyncBenchmark {
         super('convertlib (strip)', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase32(input, codec: Base32Codec.standard, padding: false);
   }
 }
@@ -46,7 +46,7 @@ class BaseCodecsBase32Encode extends SyncBenchmark {
         super('base_codecs', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base32RfcEncode(input);
   }
 }
@@ -59,7 +59,7 @@ class Base32PackageEncode extends SyncBenchmark {
         super('base32', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return b32.base32.encode(input);
   }
 }
@@ -78,7 +78,7 @@ class ConvertlibBase32Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase32(encoded);
   }
 }
@@ -97,7 +97,7 @@ class BaseCodecsBase32Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base32RfcDecode(encoded);
   }
 }
@@ -116,7 +116,7 @@ class Base32PackageDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return b32.base32.decode(encoded);
   }
 }

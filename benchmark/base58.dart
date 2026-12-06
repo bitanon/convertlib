@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:base_codecs/base_codecs.dart' as bc;
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// Base-58 converts the whole input as one big number, so its cost grows with
 /// the square of the input size: one 1 MB conversion would take minutes. The
@@ -27,7 +27,7 @@ class ConvertlibBase58Encode extends SyncBenchmark {
         super('convertlib', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase58(input);
   }
 }
@@ -40,7 +40,7 @@ class BaseCodecsBase58Encode extends SyncBenchmark {
         super('base_codecs', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base58BitcoinEncode(input);
   }
 }
@@ -59,7 +59,7 @@ class ConvertlibBase58Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase58(encoded);
   }
 }
@@ -78,7 +78,7 @@ class BaseCodecsBase58Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base58BitcoinDecode(encoded);
   }
 }

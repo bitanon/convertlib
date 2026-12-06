@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // Every byte value in turn, so about a third are written as they are and the
 // rest as `=XX`, folded into lines of 76 characters. No package on pub.dev
@@ -22,7 +22,7 @@ class ConvertlibQuotedPrintableEncode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toQuotedPrintable(input);
   }
 }
@@ -41,7 +41,7 @@ class ConvertlibQuotedPrintableDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromQuotedPrintable(encoded);
   }
 }
@@ -50,9 +50,9 @@ void main() async {
   print('----- Quoted-Printable -----');
   for (var size in [1 << 20, 1 << 10, 1 << 5]) {
     print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibQuotedPrintableEncode(size).measureDiff();
+    await ConvertlibQuotedPrintableEncode(size).measureRate();
     print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibQuotedPrintableDecode(size).measureDiff();
+    await ConvertlibQuotedPrintableDecode(size).measureRate();
     print('');
   }
 }

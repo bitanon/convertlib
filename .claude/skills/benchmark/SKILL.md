@@ -12,9 +12,16 @@ A perf change ships only with **both numbers** and **identical output**.
 Every `benchmark/<codec>.dart` (`ls benchmark/`) has its own `main()`. Use
 the one for the code you touched; if none covers it, add one with the
 `add-benchmark` skill first. `benchmark/benchmark.dart` is the full suite
-that produces BENCHMARK.md. Don't run it for a single-codec change, and never
-commit a regenerated BENCHMARK.md from a machine other than the owner's
-reference machines (named in the footer the benchmark scripts write).
+that produces BENCHMARK.md. Don't run all of it for a single-codec change:
+`--filter='Encoding / Base-64 /'` (a regex over `title / codec / library`)
+runs just those rows. Never commit a regenerated BENCHMARK.md from a machine
+other than the owner's reference machines (named in the footer the
+benchmark scripts write).
+
+The harness is [microbench](https://bitanon.dev/microbench/) (a dev
+dependency). Within one run it measures rows in alternating rounds and marks
+a difference that is probably noise with `≈` (`(≈ same)` in text). Treat a
+`≈` row as unchanged.
 
 ## 2. Baseline from a clean worktree
 
@@ -25,11 +32,24 @@ dart run benchmark/<codec>.dart > "$TMP/after.txt"
 git worktree remove ../convertlib-baseline
 ```
 
+Or let microbench do the comparison for suite rows, with a significance test
+per cell. `dart run microbench <file>` compiles the file to a native
+executable first (add `--target=jit` for the JIT):
+
+```sh
+(cd ../convertlib-baseline && dart run microbench benchmark/benchmark.dart --filter='Base-64 /' --save="$TMP/before.jsonl")
+dart run microbench benchmark/benchmark.dart --filter='Base-64 /' --baseline="$TMP/before.jsonl"
+```
+
+The second run prints a Before/After/Change/Verdict table. A `regression`
+verdict needs a change past `--threshold` (default 5%) that is also
+significant.
+
 Use `$TMP`, or the session scratchpad, for output, not the repo. Run each side
 at least twice and check the runs agree within a few percent. On a noisy
-machine, alternate before/after runs. For hot-path claims, also compile
-(`dart compile exe benchmark/<codec>.dart -o "$TMP/b.exe"`) on both sides. JIT
-and AOT can disagree.
+machine, alternate before/after runs. For hot-path claims, also run
+`dart run microbench benchmark/<codec>.dart` (AOT) on both sides. JIT and AOT
+can disagree.
 
 Numbers from a standalone scratch harness only rank ideas: the full AOT build
 inlines differently, and once kept a hot helper out of line that the harness

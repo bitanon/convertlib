@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:base_x/base_x.dart' as bx;
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// Base-62 converts the whole input as one big number, so its cost grows with
 /// the square of the input size. The payload is capped at this many bytes,
@@ -29,7 +29,7 @@ class ConvertlibBase62Encode extends SyncBenchmark {
         super('convertlib', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase62(input);
   }
 }
@@ -42,7 +42,7 @@ class BaseXBase62Encode extends SyncBenchmark {
         super('base_x', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return _baseX.encode(input);
   }
 }
@@ -61,7 +61,7 @@ class ConvertlibBase62Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase62(encoded);
   }
 }
@@ -80,7 +80,7 @@ class BaseXBase62Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return _baseX.decode(encoded);
   }
 }

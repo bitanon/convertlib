@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // Benchmarks the generic `AlphabetEncoder`/`AlphabetDecoder` fallback engine
 // (used by custom-alphabet codecs) against the hand-specialized Base-64 path,
@@ -36,7 +36,7 @@ class GenericAlphabetEncode extends SyncBenchmark {
         super('AlphabetEncoder', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return enc.convert(input);
   }
 }
@@ -49,7 +49,7 @@ class SpecializedBase64Encode extends SyncBenchmark {
         super('Base64Encoder', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return Base64Codec.standard.encoder.convert(input);
   }
 }
@@ -70,7 +70,7 @@ class GenericAlphabetDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return dec.convert(encoded);
   }
 }
@@ -89,7 +89,7 @@ class SpecializedBase64Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return Base64Codec.standard.decoder.convert(encoded);
   }
 }

@@ -3,7 +3,7 @@
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // No other pub.dev package in the dev dependencies implements Punycode, so
 // these rows have no comparison. Bootstring is quadratic in the length of one
@@ -30,7 +30,7 @@ class ConvertlibPunycodeEncode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toPunycode(input, domain: true);
   }
 }
@@ -49,7 +49,7 @@ class ConvertlibPunycodeDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromPunycode(encoded, domain: true);
   }
 }
@@ -58,9 +58,9 @@ void main() async {
   print('--------- Punycode ----------');
   for (var size in [1 << 20, 1 << 10, 1 << 5]) {
     print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibPunycodeEncode(size).measureDiff();
+    await ConvertlibPunycodeEncode(size).measureRate();
     print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibPunycodeDecode(size).measureDiff();
+    await ConvertlibPunycodeDecode(size).measureRate();
     print('');
   }
 }

@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// Base-36 is quadratic in the input size, so the payload is capped
 /// at this many bytes, and throughput is reported for the capped payload.
@@ -24,7 +24,7 @@ class ConvertlibBase36Encode extends SyncBenchmark {
         super('convertlib', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase36(input);
   }
 }
@@ -38,7 +38,7 @@ class BigIntBase36Encode extends SyncBenchmark {
         super('BigInt', _capped(size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBigInt(input, msbFirst: true).toRadixString(36);
   }
 }
@@ -57,7 +57,7 @@ class ConvertlibBase36Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase36(encoded);
   }
 }
@@ -77,7 +77,7 @@ class BigIntBase36Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBigInt(BigInt.parse(encoded, radix: 36), msbFirst: true);
   }
 }

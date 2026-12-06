@@ -3,7 +3,7 @@
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 /// Typical hash strings: an Argon2 PHC string with a version and parameters,
 /// and a bcrypt Modular Crypt Format string. Both run every check in
@@ -20,7 +20,7 @@ class ConvertlibCryptDecode extends SyncBenchmark {
   ConvertlibCryptDecode(String name, this.input) : super(name, input.length);
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromCrypt(input);
   }
 }
@@ -33,7 +33,7 @@ class ConvertlibCryptEncode extends SyncBenchmark {
         super(name, input.length);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toCrypt(data);
   }
 }

@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 // No other pub.dev package in the dev dependencies implements Bech32, so
 // these rows have no comparison. Bech32 strings stop at 90 characters, so the
@@ -19,7 +19,7 @@ class ConvertlibBech32Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBech32('lnbc', input, codec: Bech32Codec.lightning);
   }
 }
@@ -38,7 +38,7 @@ class ConvertlibBech32Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBech32(encoded, codec: Bech32Codec.lightning).bytes;
   }
 }
@@ -47,9 +47,9 @@ void main() async {
   print('--------- Bech32 ----------');
   for (var size in [1 << 20, 1 << 10, 1 << 5]) {
     print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBech32Encode(size).measureDiff();
+    await ConvertlibBech32Encode(size).measureRate();
     print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBech32Decode(size).measureDiff();
+    await ConvertlibBech32Decode(size).measureRate();
     print('');
   }
 }

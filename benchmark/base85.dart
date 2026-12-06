@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:base_codecs/base_codecs.dart' as bc;
 import 'package:convertlib/convertlib.dart';
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 
 class ConvertlibBase85Encode extends SyncBenchmark {
   final Uint8List input;
@@ -16,7 +16,7 @@ class ConvertlibBase85Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase85(input);
   }
 }
@@ -30,7 +30,7 @@ class BaseCodecsBase85Encode extends SyncBenchmark {
         super('base_codecs', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base85AsciiEncode(input);
   }
 }
@@ -50,7 +50,7 @@ class ConvertlibBase85Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase85(encoded);
   }
 }
@@ -69,7 +69,7 @@ class BaseCodecsBase85Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base85AsciiDecode(encoded);
   }
 }
@@ -82,7 +82,7 @@ class ConvertlibZ85Encode extends SyncBenchmark {
         super('convertlib', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return toBase85(input, codec: Base85Codec.z85);
   }
 }
@@ -95,7 +95,7 @@ class BaseCodecsZ85Encode extends SyncBenchmark {
         super('base_codecs', size);
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base85ZEncode(input);
   }
 }
@@ -114,7 +114,7 @@ class ConvertlibZ85Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromBase85(encoded, codec: Base85Codec.z85);
   }
 }
@@ -133,7 +133,7 @@ class BaseCodecsZ85Decode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return bc.base85ZDecode(encoded);
   }
 }

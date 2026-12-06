@@ -22,9 +22,11 @@ cd test_integration && dart pub get && dart run main.dart   # public-API smoke t
 sh scripts/globals.sh              # one-time: coverage/cobertura/junitreport/pana
 sh scripts/coverage.sh             # coverage into coverage/ (gitignored)
 dart run tool/check_coverage.dart  # fails, listing lines, unless lib/ is 100%
-dart run benchmark/<file>.dart     # perf vs other packages
+dart run benchmark/<file>.dart     # perf vs other packages (JIT)
+dart run microbench benchmark/<file>.dart  # the same, compiled to a native exe
 sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README (see below)
 dart run tool/sync_benchmark_readme.dart  # re-splice BENCHMARK.md into README
+dart run benchmark/benchmark.dart --quick --filter='Base-64 /'  # one suite row, fast
 dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
 ```
 

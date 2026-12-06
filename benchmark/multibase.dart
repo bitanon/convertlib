@@ -6,7 +6,7 @@ import 'dart:typed_data';
 import 'package:convertlib/convertlib.dart';
 import 'package:multibase/multibase.dart' as mb;
 
-import '_base.dart';
+import 'package:microbench/microbench.dart';
 import 'base58.dart' show base58MaxSize;
 
 // The `multibase` package supports base16, base32, base58btc and base64, but
@@ -37,7 +37,7 @@ class ConvertlibMultibaseEncode extends SyncBenchmark {
         super('convertlib', _capped(base, size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return toMultibase(input, base);
   }
 }
@@ -57,7 +57,7 @@ class ConvertlibMultibaseDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return fromMultibase(encoded);
   }
 }
@@ -84,7 +84,7 @@ class MultibasePackageEncode extends SyncBenchmark {
         super('multibase', _capped(base, size));
 
   @override
-  dynamic run() {
+  Object? run() {
     return mb.multibaseEncode(base, input);
   }
 }
@@ -104,7 +104,7 @@ class MultibasePackageDecode extends SyncBenchmark {
   }
 
   @override
-  dynamic run() {
+  Object? run() {
     return mb.multibaseDecode(encoded);
   }
 }
@@ -124,9 +124,9 @@ void main() async {
     }
     for (final base in [Multibase.base8, Multibase.base10]) {
       print('---- ${base.code} encode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseEncode(base, size).measureDiff();
+      await ConvertlibMultibaseEncode(base, size).measureRate();
       print('---- ${base.code} decode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseDecode(base, size).measureDiff();
+      await ConvertlibMultibaseDecode(base, size).measureRate();
     }
     print('');
   }
