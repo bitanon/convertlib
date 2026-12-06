@@ -37,7 +37,8 @@ twin for Windows development. Keep both, and change them together.
 machines that `sh scripts/benchmark.sh` and `scripts\benchmark.bat` name in the
 footer they write. Each script regenerates BENCHMARK.md wholesale and
 re-embeds it in README. Never commit numbers from any other machine, and
-never mix runs in one file.
+never mix runs in one file, or pick the best of several runs per row: that
+favors whichever side got lucky. More runs are pooled, never cherry-picked.
 
 **Skills** (`.claude/skills/`). Use them instead of improvising:
 

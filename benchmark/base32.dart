@@ -125,22 +125,23 @@ class Base32PackageDecode extends SyncBenchmark {
 
 void main(List<String> args) => runMain(args, () async {
       await measureSizes(
-          'Base-32',
-          {
-            'encode': (size) => [
-                  ConvertlibBase32Encode(size),
-                  BaseCodecsBase32Encode(size),
-                  Base32PackageEncode(size),
-                ],
-            'encode, padding stripped': (size) => [
-                  ConvertlibBase32EncodeStripped(size),
-                  ConvertlibBase32Encode(size),
-                ],
-            'decode': (size) => [
-                  ConvertlibBase32Decode(size),
-                  BaseCodecsBase32Decode(size),
-                  Base32PackageDecode(size),
-                ],
-          },
-          groupHeader: 'Operation');
+        'Base-32',
+        {
+          'encode': (size) => [
+                ConvertlibBase32Encode(size),
+                BaseCodecsBase32Encode(size),
+                Base32PackageEncode(size),
+              ],
+          'encode, padding stripped': (size) => [
+                ConvertlibBase32EncodeStripped(size),
+                ConvertlibBase32Encode(size),
+              ],
+          'decode': (size) => [
+                ConvertlibBase32Decode(size),
+                BaseCodecsBase32Decode(size),
+                Base32PackageDecode(size),
+              ],
+        },
+        groupHeader: 'Operation',
+      );
     });
