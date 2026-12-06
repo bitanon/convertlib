@@ -5,15 +5,8 @@ import 'dart:typed_data';
 
 import 'codecs/base16.dart';
 
-Base16Codec _codecFromParameters({
-  bool upper = false,
-}) {
-  if (upper) {
-    return Base16Codec.upper;
-  } else {
-    return Base16Codec.lower;
-  }
-}
+Base16Codec _codecFromParameters({bool upper = false}) =>
+    upper ? Base16Codec.upper : Base16Codec.lower;
 
 /// Converts 8-bit integer sequence to 4-bit Base-16 character sequence.
 ///

@@ -28,7 +28,7 @@ import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 /// sequence. Based on [RFC-3629][rfc].
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc3629
-class UTF8Encoder extends BitEncoder {
+final class UTF8Encoder extends BitEncoder {
   /// Creates a new [UTF8Encoder] instance.
   const UTF8Encoder();
 
@@ -189,7 +189,7 @@ class UTF8Encoder extends BitEncoder {
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc3629
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
-class UTF8Decoder extends BitDecoder {
+final class UTF8Decoder extends BitDecoder {
   /// Whether ill-formed input is tolerated instead of rejected.
   ///
   /// If true, an input element outside `0..255` is clipped to its low 8 bits,
@@ -511,7 +511,7 @@ class _UTF8DecoderSink extends ChunkedSink {
 ///
 /// Based on [RFC-3629](https://datatracker.ietf.org/doc/html/rfc3629). See
 /// [standard] for the codec instance.
-class UTF8Codec extends IterableCodec {
+final class UTF8Codec extends IterableCodec {
   @override
   final UTF8Encoder encoder;
 

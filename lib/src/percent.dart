@@ -9,15 +9,10 @@ import 'codecs/percent.dart';
 PercentCodec _codecFromParameters({
   bool component = false,
   bool form = false,
-}) {
-  if (form) {
-    return PercentCodec.form;
-  } else if (component) {
-    return PercentCodec.component;
-  } else {
-    return PercentCodec.standard;
-  }
-}
+}) =>
+    form
+        ? PercentCodec.form
+        : (component ? PercentCodec.component : PercentCodec.standard);
 
 /// Converts 8-bit integer sequence to a percent-encoded string
 /// ([RFC 3986][rfc3986]).

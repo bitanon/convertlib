@@ -156,7 +156,7 @@ class _Base45Decoder extends ByteDecoder {
 /// encoding of the EU Digital COVID Certificate QR codes.
 ///
 /// [rfc9285]: https://www.rfc-editor.org/rfc/rfc9285
-class Base45Codec extends IterableCodec {
+final class Base45Codec extends IterableCodec {
   @override
   final ByteEncoder encoder;
 

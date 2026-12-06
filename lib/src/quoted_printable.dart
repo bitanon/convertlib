@@ -9,15 +9,12 @@ import 'codecs/quoted_printable.dart';
 QuotedPrintableCodec _codecFromParameters({
   bool binary = false,
   bool header = false,
-}) {
-  if (header) {
-    return QuotedPrintableCodec.header;
-  } else if (binary) {
-    return QuotedPrintableCodec.binary;
-  } else {
-    return QuotedPrintableCodec.standard;
-  }
-}
+}) =>
+    header
+        ? QuotedPrintableCodec.header
+        : (binary
+            ? QuotedPrintableCodec.binary
+            : QuotedPrintableCodec.standard);
 
 /// Converts 8-bit integer sequence to a quoted-printable string
 /// ([RFC 2045][rfc2045]).

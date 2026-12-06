@@ -10,11 +10,13 @@ import 'package:hex/hex.dart' as hexpkg;
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibHexEncode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibHexEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -27,7 +29,7 @@ class BaseCodecsHexEncode extends SyncBenchmark {
   final Uint8List input;
 
   BaseCodecsHexEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -42,7 +44,7 @@ class ConvertlibHexDecode extends SyncBenchmark {
   String encodedUpper = '';
 
   ConvertlibHexDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -66,7 +68,7 @@ class BaseCodecsHexDecode extends SyncBenchmark {
   String encodedUpper = '';
 
   BaseCodecsHexDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -88,7 +90,7 @@ class ConvertHexEncode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertHexEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convert', size);
 
   @override
@@ -103,7 +105,7 @@ class ConvertHexDecode extends SyncBenchmark {
   String encodedUpper = '';
 
   ConvertHexDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convert', size);
 
   @override
@@ -125,7 +127,7 @@ class HexPackageHexEncode extends SyncBenchmark {
   final Uint8List input;
 
   HexPackageHexEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('hex', size);
 
   @override
@@ -140,7 +142,7 @@ class HexPackageHexDecode extends SyncBenchmark {
   String encodedUpper = '';
 
   HexPackageHexDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('hex', size);
 
   @override
@@ -158,21 +160,22 @@ class HexPackageHexDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-16 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibHexEncode(size).measureDiff([
-      BaseCodecsHexEncode(size),
-      ConvertHexEncode(size),
-      HexPackageHexEncode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibHexDecode(size).measureDiff([
-      BaseCodecsHexDecode(size),
-      ConvertHexDecode(size),
-      HexPackageHexDecode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-16',
+          {
+            'encode': (size) => [
+                  ConvertlibHexEncode(size),
+                  BaseCodecsHexEncode(size),
+                  ConvertHexEncode(size),
+                  HexPackageHexEncode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibHexDecode(size),
+                  BaseCodecsHexDecode(size),
+                  ConvertHexDecode(size),
+                  HexPackageHexDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

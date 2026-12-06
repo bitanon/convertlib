@@ -8,6 +8,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// Base-62 converts the whole input as one big number, so its cost grows with
 /// the square of the input size. The payload is capped at this many bytes,
 /// and throughput is reported for the capped payload.
@@ -25,7 +27,7 @@ class ConvertlibBase62Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase62Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -38,7 +40,7 @@ class BaseXBase62Encode extends SyncBenchmark {
   final Uint8List input;
 
   BaseXBase62Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('base_x', _capped(size));
 
   @override
@@ -52,7 +54,7 @@ class ConvertlibBase62Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase62Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -71,7 +73,7 @@ class BaseXBase62Decode extends SyncBenchmark {
   String encoded = '';
 
   BaseXBase62Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('base_x', _capped(size));
 
   @override
@@ -85,17 +87,19 @@ class BaseXBase62Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-62 ----------');
-  for (var size in base62Sizes) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase62Encode(size).measureDiff([
-      BaseXBase62Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase62Decode(size).measureDiff([
-      BaseXBase62Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-62',
+          {
+            'encode': (size) => [
+                  ConvertlibBase62Encode(size),
+                  BaseXBase62Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase62Decode(size),
+                  BaseXBase62Decode(size),
+                ],
+          },
+          groupHeader: 'Operation',
+          sizes: base62Sizes);
+    });

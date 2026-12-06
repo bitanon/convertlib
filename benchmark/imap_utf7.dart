@@ -4,6 +4,8 @@
 import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
+
+import '_common.dart';
 import 'utf8.dart' show makeText;
 
 // The same mixed text as the UTF-8 benchmark: runs of ASCII letters between
@@ -42,13 +44,16 @@ class ConvertlibImapUtf7Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('-------- IMAP UTF-7 --------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibImapUtf7Encode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibImapUtf7Decode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'IMAP UTF-7',
+          {
+            'encode': (size) => [
+                  ConvertlibImapUtf7Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibImapUtf7Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

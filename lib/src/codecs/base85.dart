@@ -461,7 +461,7 @@ class _Ipv6Decoder extends ByteDecoder {
 /// in their alphabet and in how they handle zeros, partial groups and
 /// whitespace: [standard] (Ascii85), [z85], and [git]. [ipv6] encodes one
 /// 16-byte value instead of groups.
-class Base85Codec extends IterableCodec {
+final class Base85Codec extends IterableCodec {
   @override
   final ByteEncoder encoder;
 

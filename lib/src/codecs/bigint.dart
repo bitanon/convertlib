@@ -160,7 +160,7 @@ void _split(BigInt x, Uint8List out, int s, int c, bool msb, BigInt mask) {
 ///
 /// See [msbFirst] (big-endian) and [lsbFirst] (little-endian) for the two byte
 /// orderings.
-class BigIntCodec extends Codec<Iterable<int>, BigInt> {
+final class BigIntCodec extends Codec<Iterable<int>, BigInt> {
   @override
   final BigIntEncoder encoder;
 

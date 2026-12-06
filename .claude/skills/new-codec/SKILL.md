@@ -58,7 +58,7 @@ const int __ = -1;
 // <generated tables>
 
 /// <summary + spec link>
-class BaseNCodec extends IterableCodec {
+final class BaseNCodec extends IterableCodec {
   @override
   final AlphabetEncoder encoder;
   @override

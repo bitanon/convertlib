@@ -3,6 +3,8 @@
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 import 'base16.dart' as base16;
 import 'base2.dart' as base2;
 import 'base32.dart' as base32;
@@ -272,10 +274,7 @@ final crypts = <Group<MapEntry<String, String>>>[
 // Main
 // ---------------------------------------------------------------------
 
-final messageSizes = [1 << 20, 1 << 10, 1 << 5];
 final bigintSizes = [1 << 12, 1 << 8, 1 << 5];
-
-String _sizeHeader(int size) => '${formatSize(size)} message';
 
 String _cryptHeader(MapEntry<String, String> sample) =>
     '${sample.key} (${sample.value.length} chars)';
@@ -294,43 +293,13 @@ Future<void> measureTable<T>(
     title: title,
     groupHeader: 'Codec',
     rowHeader: 'Library',
+    renderer: renderer,
     columns: [for (final input in inputs) label(input)],
     groups: {
       for (final group in groups) group.name: (c) => group.build(inputs[c]),
     },
   );
 }
-
-/// Measures a table of [groups] over payloads of [sizes] bytes.
-///
-/// A benchmark that caps its payload below a column's size is skipped there,
-/// leaving the cell empty rather than reporting the capped payload's speed
-/// under the column's size.
-Future<void> measureSizes(
-  String title,
-  List<int> sizes,
-  List<Group<int>> groups,
-) {
-  return measureTable<int>(title, sizes, _sizeHeader, [
-    for (final group in groups)
-      Group(
-          group.name,
-          (size) => [
-                for (final b in group.build(size))
-                  b.size == size ? b : SkippedBenchmark(b.name),
-              ]),
-  ]);
-}
-
-/// The encoders of every [codecs] entry, as groups.
-List<Group<int>> get encodeGroups => [
-      for (final codec in codecs) Group(codec.name, codec.encode),
-    ];
-
-/// The decoders of every [codecs] entry, as groups.
-List<Group<int>> get decodeGroups => [
-      for (final codec in codecs) Group(codec.name, codec.decode),
-    ];
 
 void writeHeaders(StringSink out) {
   out.writeln("## 🚀 Benchmarks");
@@ -363,9 +332,12 @@ void writeHeaders(StringSink out) {
 /// `dart run benchmark/benchmark.dart --quick --filter=Base-64`.
 Future<void> main(List<String> args) => runMain(args, () async {
       writeHeaders(BenchmarkSettings.current.out!);
-      await measureSizes('Encoding', messageSizes, encodeGroups);
-      await measureSizes('Decoding', messageSizes, decodeGroups);
-      await measureSizes('BigInt', bigintSizes, bigints);
+      await measureSizes(
+          'Encoding', {for (final c in codecs) c.name: c.encode});
+      await measureSizes(
+          'Decoding', {for (final c in codecs) c.name: c.decode});
+      await measureSizes('BigInt', {for (final g in bigints) g.name: g.build},
+          sizes: bigintSizes);
       await measureTable<MapEntry<String, String>>(
         'Crypt',
         crypt.samples.entries.toList(),

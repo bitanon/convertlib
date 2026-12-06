@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 import 'package:multibase/multibase.dart' as mb;
 
 import 'package:microbench/microbench.dart';
+
+import '_common.dart';
 import 'base58.dart' show base58MaxSize;
 
 // The `multibase` package supports base16, base32, base58btc and base64, but
@@ -25,8 +27,7 @@ int _capped(Multibase base, int size) =>
         ? base58MaxSize
         : size;
 
-Uint8List _input(Multibase base, int size) =>
-    Uint8List.fromList(List.filled(_capped(base, size), 0x3f));
+Uint8List _input(Multibase base, int size) => randomBytes(_capped(base, size));
 
 class ConvertlibMultibaseEncode extends SyncBenchmark {
   final Multibase base;
@@ -109,25 +110,39 @@ class MultibasePackageDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Multibase --------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    for (final base in [Multibase.base58Btc, Multibase.base64UrlPad]) {
-      print('---- ${base.code} encode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseEncode(base, size).measureDiff([
-        MultibasePackageEncode(base, size),
-      ]);
-      print('---- ${base.code} decode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseDecode(base, size).measureDiff([
-        MultibasePackageDecode(base, size),
-      ]);
-    }
-    for (final base in [Multibase.base8, Multibase.base10]) {
-      print('---- ${base.code} encode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseEncode(base, size).measureRate();
-      print('---- ${base.code} decode: ${formatSize(size)} ----');
-      await ConvertlibMultibaseDecode(base, size).measureRate();
-    }
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      // base8 and base10 have no peer in package:multibase.
+      await measureSizes(
+          'Multibase',
+          {
+            'z encode': (size) => [
+                  ConvertlibMultibaseEncode(Multibase.base58Btc, size),
+                  MultibasePackageEncode(Multibase.base58Btc, size),
+                ],
+            'z decode': (size) => [
+                  ConvertlibMultibaseDecode(Multibase.base58Btc, size),
+                  MultibasePackageDecode(Multibase.base58Btc, size),
+                ],
+            'U encode': (size) => [
+                  ConvertlibMultibaseEncode(Multibase.base64UrlPad, size),
+                  MultibasePackageEncode(Multibase.base64UrlPad, size),
+                ],
+            'U decode': (size) => [
+                  ConvertlibMultibaseDecode(Multibase.base64UrlPad, size),
+                  MultibasePackageDecode(Multibase.base64UrlPad, size),
+                ],
+            '7 encode': (size) => [
+                  ConvertlibMultibaseEncode(Multibase.base8, size),
+                ],
+            '7 decode': (size) => [
+                  ConvertlibMultibaseDecode(Multibase.base8, size),
+                ],
+            '9 encode': (size) => [
+                  ConvertlibMultibaseEncode(Multibase.base10, size),
+                ],
+            '9 decode': (size) => [
+                  ConvertlibMultibaseDecode(Multibase.base10, size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

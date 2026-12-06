@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // Benchmarks the generic `AlphabetEncoder`/`AlphabetDecoder` fallback engine
 // (used by custom-alphabet codecs) against the hand-specialized Base-64 path,
 // using the standard Base-64 alphabet for both so the comparison is apples to
@@ -24,7 +26,7 @@ List<int> _decodeTable() {
   return table;
 }
 
-Uint8List _sample(int size) => Uint8List.fromList(List.filled(size, 0x3f));
+Uint8List _sample(int size) => randomBytes(size);
 
 class GenericAlphabetEncode extends SyncBenchmark {
   final Uint8List input;
@@ -94,17 +96,18 @@ class SpecializedBase64Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Generic Alphabet (base64 alphabet) ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await GenericAlphabetEncode(size).measureDiff([
-      SpecializedBase64Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await GenericAlphabetDecode(size).measureDiff([
-      SpecializedBase64Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Generic Alphabet (base64 alphabet)',
+          {
+            'encode': (size) => [
+                  GenericAlphabetEncode(size),
+                  SpecializedBase64Encode(size),
+                ],
+            'decode': (size) => [
+                  GenericAlphabetDecode(size),
+                  SpecializedBase64Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

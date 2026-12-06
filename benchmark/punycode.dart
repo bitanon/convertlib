@@ -5,6 +5,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // No other pub.dev package in the dev dependencies implements Punycode, so
 // these rows have no comparison. Bootstring is quadratic in the length of one
 // string, so the input is a domain name of short labels, as IDNA uses it, and
@@ -54,13 +56,16 @@ class ConvertlibPunycodeDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Punycode ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibPunycodeEncode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibPunycodeDecode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Punycode',
+          {
+            'encode': (size) => [
+                  ConvertlibPunycodeEncode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibPunycodeDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

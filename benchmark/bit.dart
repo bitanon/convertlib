@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // Benchmarks the generic `BitEncoder`/`BitDecoder` engine from
 // `lib/src/core/bit.dart`. These abstract classes are the reference
 // bit-regrouping implementation; every shipped codec overrides `convert` with a
@@ -35,7 +37,7 @@ class _BitDecoder extends BitDecoder {
   const _BitDecoder(this.source, this.target);
 }
 
-Uint8List _sample(int size) => Uint8List.fromList(List.filled(size, 0x5a));
+Uint8List _sample(int size) => randomBytes(size);
 
 class BitEncode extends SyncBenchmark {
   final int target;
@@ -107,28 +109,31 @@ class GenericAlphabetEncode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- BitEncoder (raw regroup engine) ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await BitEncode(size, 6).measureRate();
-    await BitEncode(size, 5).measureRate();
-    await BitEncode(size, 4).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await BitDecode(size, 6).measureRate();
-    await BitDecode(size, 5).measureRate();
-    await BitDecode(size, 4).measureRate();
-    print('');
-  }
-
-  print('--------- BitEncoder(8->6) vs specialized paths ----------');
-  print('(engine does no table lookup or padding; not a like-for-like race)');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await BitEncode(size, 6).measureDiff([
-      GenericAlphabetEncode(size),
-      SpecializedBase64Encode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'BitEncoder (raw regroup engine)',
+          {
+            'encode': (size) => [
+                  BitEncode(size, 6),
+                  BitEncode(size, 5),
+                  BitEncode(size, 4),
+                ],
+            'decode': (size) => [
+                  BitDecode(size, 6),
+                  BitDecode(size, 5),
+                  BitDecode(size, 4),
+                ],
+          },
+          groupHeader: 'Operation');
+      // The engine does no table lookup or padding: not a like-for-like race.
+      await measureSizes(
+          'BitEncoder(8->6) vs specialized paths',
+          {
+            'encode': (size) => [
+                  BitEncode(size, 6),
+                  GenericAlphabetEncode(size),
+                  SpecializedBase64Encode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

@@ -62,7 +62,9 @@ Three layers; put new code in the right one.
 2. **`lib/src/codecs/<name>.dart`**: one file per codec (subfolder if
    multi-file, e.g. `codecs/crypt/`). It holds private `const` alphabet tables
    (forward = ASCII codes; reverse = sparse, `__` (-1) = invalid), a codec class
-   with a **private constructor** and **`static const` instances** per variant
+   that is **`final`** (public converters too; only `lib/src/core/` and
+   `ByteCollector` stay open for extension) with a **private constructor**
+   and **`static const` instances** per variant
    (`standard`, `lowercase`, `crockford`, …). Hot codecs get hand-specialized
    private encoders/decoders (see `_Base16Encoder`).
 3. **`lib/src/<name>.dart`**: public API. Top-level `to<Name>()`/`from<Name>()`
@@ -85,10 +87,10 @@ If a task requires breaking one of these, the task is wrong: stop and say so.
 - **Zero runtime dependencies.** `pubspec.yaml` has no `dependencies:` section.
   Reference packages (`base_codecs`, `base32`) are dev-only. Write pure Dart in
   `lib/src/core/` instead.
-- **SDK floor 2.19.0.** No records, patterns, class modifiers
-  (`sealed`/`final`/`base`), `switch` expressions, or inline classes. Before
-  using any language feature not already used in this repo, confirm it exists
-  in Dart 2.19. CI tests on 2.19 across all three OSes.
+- **SDK floor 3.0.0.** Dart 3.0 features (records, patterns, `switch`
+  expressions, class modifiers) are allowed; nothing newer: no extension
+  types (3.3), digit separators (3.6), wildcard `_` variables (3.7) or
+  null-aware elements (3.8). CI tests on 3.0 across all three OSes.
 - **Everything runs on the web.** Ints on node are JS doubles (53-bit, 32-bit
   shifts). Run plain `dart test` (which includes node) before calling tests
   green. Genuinely VM-only tests get `@Tags(['vm-only'])`.

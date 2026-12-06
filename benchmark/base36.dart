@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// Base-36 is quadratic in the input size, so the payload is capped
 /// at this many bytes, and throughput is reported for the capped payload.
 const int base36MaxSize = 1 << 10;
@@ -20,7 +22,7 @@ class ConvertlibBase36Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase36Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -34,7 +36,7 @@ class BigIntBase36Encode extends SyncBenchmark {
   final Uint8List input;
 
   BigIntBase36Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('BigInt', _capped(size));
 
   @override
@@ -48,7 +50,7 @@ class ConvertlibBase36Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase36Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -68,7 +70,7 @@ class BigIntBase36Decode extends SyncBenchmark {
   String encoded = '';
 
   BigIntBase36Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('BigInt', _capped(size));
 
   @override
@@ -82,17 +84,19 @@ class BigIntBase36Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-36 ----------');
-  for (var size in base36Sizes) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase36Encode(size).measureDiff([
-      BigIntBase36Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase36Decode(size).measureDiff([
-      BigIntBase36Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-36',
+          {
+            'encode': (size) => [
+                  ConvertlibBase36Encode(size),
+                  BigIntBase36Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase36Decode(size),
+                  BigIntBase36Decode(size),
+                ],
+          },
+          groupHeader: 'Operation',
+          sizes: base36Sizes);
+    });

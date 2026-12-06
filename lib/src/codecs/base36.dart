@@ -54,7 +54,7 @@ const _base36Decoding = <int>[
 /// See [standard] and [upper] for the codec instances.
 ///
 /// [wiki]: https://en.wikipedia.org/wiki/Base36
-class Base36Codec extends IterableCodec {
+final class Base36Codec extends IterableCodec {
   @override
   final RadixEncoder encoder;
 

@@ -8,6 +8,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // Every byte value in turn, so about a quarter are written as they are and
 // the rest as `%XX`. `dart:core` encodes a string, not bytes, so its input is
 // the same bytes as a latin1 string, and both sides use the form variant,
@@ -80,17 +82,18 @@ class DartCorePercentDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Percent ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibPercentEncode(size).measureDiff([
-      DartCorePercentEncode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibPercentDecode(size).measureDiff([
-      DartCorePercentDecode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Percent',
+          {
+            'encode': (size) => [
+                  ConvertlibPercentEncode(size),
+                  DartCorePercentEncode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibPercentDecode(size),
+                  DartCorePercentDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

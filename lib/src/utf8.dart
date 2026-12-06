@@ -5,15 +5,8 @@ import 'dart:typed_data';
 
 import 'codecs/utf8.dart';
 
-UTF8Codec _codecFromParameters({
-  bool allowMalformed = false,
-}) {
-  if (allowMalformed) {
-    return UTF8Codec.lenient;
-  } else {
-    return UTF8Codec.standard;
-  }
-}
+UTF8Codec _codecFromParameters({bool allowMalformed = false}) =>
+    allowMalformed ? UTF8Codec.lenient : UTF8Codec.standard;
 
 /// Converts UTF-8 character code points to 8-bit UTF-8 octet sequence.
 ///

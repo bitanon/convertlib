@@ -105,7 +105,7 @@ const _base64DecodingMime = <int>[
 /// Processes the input 3 bytes at a time into 4 characters, writing directly
 /// into a single correctly-sized (and, if applicable, padded) output buffer.
 /// This avoids the multiple regroup/lookup/pad passes of the generic engine.
-class Base64Encoder extends AlphabetEncoder {
+final class Base64Encoder extends AlphabetEncoder {
   /// Creates a new [Base64Encoder] instance.
   ///
   /// Parameters:
@@ -180,7 +180,7 @@ class Base64Encoder extends AlphabetEncoder {
 ///
 /// Every intermediate value stays within 8 bits, so it is safe on the
 /// JavaScript platform.
-class Base64Decoder extends AlphabetDecoder {
+final class Base64Decoder extends AlphabetDecoder {
   /// Creates a new [Base64Decoder] instance.
   ///
   /// Parameters:
@@ -275,7 +275,7 @@ class Base64Decoder extends AlphabetDecoder {
 
 /// Writes padded Base-64 in lines of [lineLength] characters, separated by
 /// [separator], with no separator after the last line.
-class _WrappedEncoder extends Base64Encoder {
+final class _WrappedEncoder extends Base64Encoder {
   /// The number of characters in a line, a positive multiple of 4.
   final int lineLength;
 
@@ -388,7 +388,7 @@ List<int> _stripMime(List<int> encoded) {
 
 /// Decodes Base-64 with the RFC 4648 alphabet, ignoring every other
 /// character, as MIME does.
-class _MimeDecoder extends Base64Decoder {
+final class _MimeDecoder extends Base64Decoder {
   const _MimeDecoder()
       : super(alphabet: _base64DecodingMime, padding: _padding);
 
@@ -424,7 +424,7 @@ class _MimeSink extends ChunkedSink {
 /// [standardNoPadding] (RFC 4648), [urlSafe] and [urlSafeNoPadding],
 /// [bcrypt], [imap] (RFC 3501), and the line-wrapped [mime] (RFC 2045) and
 /// [pem] (RFC 7468). [Base64Codec.wrapped] makes other line-wrapped codecs.
-class Base64Codec extends IterableCodec {
+final class Base64Codec extends IterableCodec {
   @override
   final Base64Encoder encoder;
 

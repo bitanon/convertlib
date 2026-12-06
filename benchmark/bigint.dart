@@ -10,6 +10,8 @@ import 'package:pointycastle/src/utils.dart' as pc;
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// A big-endian byte pattern that avoids leading zeros so the round-trip
 /// preserves [size] bytes in both directions.
 Uint8List makeBytes(int size) {
@@ -125,22 +127,27 @@ class PointyCastleBigIntDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- BigInt ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- bytes -> BigInt: ${formatSize(size)} ----');
-    await ConvertlibBigIntEncode(size).measureDiff([
-      ConvertlibBigIntEncode(size, msbFirst: true),
-      HexParseBigIntEncode(size),
+void main(List<String> args) => runMain(args, () async {
       // pointycastle is O(n^2); 1MB would take hours.
-      if (size <= 1 << 12) PointyCastleBigIntEncode(size),
-    ]);
-    print('---- BigInt -> bytes: ${formatSize(size)} ----');
-    await ConvertlibBigIntDecode(size).measureDiff([
-      ConvertlibBigIntDecode(size, msbFirst: true),
-      HexParseBigIntDecode(size),
-      if (size <= 1 << 12) PointyCastleBigIntDecode(size),
-    ]);
-    print('');
-  }
-}
+      await measureSizes(
+          'BigInt',
+          {
+            'bytes -> BigInt': (size) => [
+                  ConvertlibBigIntEncode(size),
+                  ConvertlibBigIntEncode(size, msbFirst: true),
+                  HexParseBigIntEncode(size),
+                  size <= 1 << 12
+                      ? PointyCastleBigIntEncode(size)
+                      : const SkippedBenchmark('pointycastle', 'O(n^2)'),
+                ],
+            'BigInt -> bytes': (size) => [
+                  ConvertlibBigIntDecode(size),
+                  ConvertlibBigIntDecode(size, msbFirst: true),
+                  HexParseBigIntDecode(size),
+                  size <= 1 << 12
+                      ? PointyCastleBigIntDecode(size)
+                      : const SkippedBenchmark('pointycastle', 'O(n^2)'),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

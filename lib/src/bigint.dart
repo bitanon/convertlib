@@ -5,15 +5,8 @@ import 'dart:typed_data';
 
 import 'codecs/bigint.dart';
 
-BigIntCodec _codecFromParameters({
-  bool msbFirst = false,
-}) {
-  if (msbFirst) {
-    return BigIntCodec.msbFirst;
-  } else {
-    return BigIntCodec.lsbFirst;
-  }
-}
+BigIntCodec _codecFromParameters({bool msbFirst = false}) =>
+    msbFirst ? BigIntCodec.msbFirst : BigIntCodec.lsbFirst;
 
 /// Converts 8-bit integer sequence to [BigInt].
 ///

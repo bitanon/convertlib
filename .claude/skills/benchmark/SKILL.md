@@ -20,8 +20,9 @@ benchmark scripts write).
 
 The harness is [microbench](https://bitanon.dev/microbench/) (a dev
 dependency). Within one run it measures rows in alternating rounds and marks
-a difference that is probably noise with `≈` (`(≈ same)` in text). Treat a
-`≈` row as unchanged.
+a difference that is probably noise with `(≈ same)` in text (🔶 in Markdown
+and HTML). Treat such a row as unchanged. Every file takes the suite's
+options: `--quick`, `--filter`, `--save`, `--baseline`.
 
 ## 2. Baseline from a clean worktree
 

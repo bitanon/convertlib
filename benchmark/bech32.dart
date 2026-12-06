@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // No other pub.dev package in the dev dependencies implements Bech32, so
 // these rows have no comparison. Bech32 strings stop at 90 characters, so the
 // benchmark uses `Bech32Codec.lightning`, which has no limit.
@@ -15,7 +17,7 @@ class ConvertlibBech32Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBech32Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -29,7 +31,7 @@ class ConvertlibBech32Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBech32Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -43,13 +45,16 @@ class ConvertlibBech32Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Bech32 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBech32Encode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBech32Decode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Bech32',
+          {
+            'encode': (size) => [
+                  ConvertlibBech32Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBech32Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

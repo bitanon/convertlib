@@ -25,7 +25,7 @@ import 'crypt_data.dart';
 /// fields are not split into their MCF meanings.
 ///
 /// [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
-class CryptFormat extends Codec<CryptData, String> {
+final class CryptFormat extends Codec<CryptData, String> {
   /// Creates a new [CryptFormat] instance.
   const CryptFormat();
 
@@ -37,7 +37,7 @@ class CryptFormat extends Codec<CryptData, String> {
 }
 
 /// The encoder used by the [CryptFormat] codec
-class CryptEncoder extends Converter<CryptData, String> {
+final class CryptEncoder extends Converter<CryptData, String> {
   /// Creates a new [CryptEncoder] instance.
   const CryptEncoder();
 
@@ -67,7 +67,7 @@ class CryptEncoder extends Converter<CryptData, String> {
 }
 
 /// The decoder used by the [CryptFormat] codec
-class CryptDecoder extends Converter<String, CryptData> {
+final class CryptDecoder extends Converter<String, CryptData> {
   /// Creates a new [CryptDecoder] instance.
   const CryptDecoder();
 

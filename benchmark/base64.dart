@@ -8,11 +8,13 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibBase64Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase64Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -28,7 +30,7 @@ class ConvertlibBase64EncodeStripped extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase64EncodeStripped(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib (strip)', size);
 
   @override
@@ -41,7 +43,7 @@ class ConvertBase64Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertBase64Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('dart:convert', size);
 
   @override
@@ -55,7 +57,7 @@ class ConvertlibBase64Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase64Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -74,7 +76,7 @@ class ConvertBase64Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertBase64Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('dart:convert', size);
 
   @override
@@ -88,21 +90,22 @@ class ConvertBase64Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-64 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase64Encode(size).measureDiff([
-      ConvertBase64Encode(size),
-    ]);
-    print('---- encode, padding stripped: ${formatSize(size)} ----');
-    await ConvertlibBase64EncodeStripped(size).measureDiff([
-      ConvertlibBase64Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase64Decode(size).measureDiff([
-      ConvertBase64Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-64',
+          {
+            'encode': (size) => [
+                  ConvertlibBase64Encode(size),
+                  ConvertBase64Encode(size),
+                ],
+            'encode, padding stripped': (size) => [
+                  ConvertlibBase64EncodeStripped(size),
+                  ConvertlibBase64Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase64Decode(size),
+                  ConvertBase64Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

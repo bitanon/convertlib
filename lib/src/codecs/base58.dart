@@ -86,7 +86,7 @@ const _base58DecodingRipple = <int>[
 /// See [standard], [flickr], and [ripple] for the codec instances.
 ///
 /// [spec]: https://datatracker.ietf.org/doc/html/draft-msporny-base58-03
-class Base58Codec extends IterableCodec {
+final class Base58Codec extends IterableCodec {
   @override
   final RadixEncoder encoder;
 

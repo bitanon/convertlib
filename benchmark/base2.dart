@@ -7,11 +7,13 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibBinaryEncode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBinaryEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -25,7 +27,7 @@ class ConvertlibBinaryDecode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBinaryDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -39,13 +41,16 @@ class ConvertlibBinaryDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-2 (Binary) ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBinaryEncode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBinaryDecode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-2 (Binary)',
+          {
+            'encode': (size) => [
+                  ConvertlibBinaryEncode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBinaryDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

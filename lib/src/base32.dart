@@ -8,17 +8,10 @@ import 'codecs/base32.dart';
 Base32Codec _codecFromParameters({
   bool lower = false,
   bool padding = false,
-}) {
-  if (lower && padding) {
-    return Base32Codec.lowercase;
-  } else if (lower) {
-    return Base32Codec.lowercaseNoPadding;
-  } else if (padding) {
-    return Base32Codec.standard;
-  } else {
-    return Base32Codec.standardNoPadding;
-  }
-}
+}) =>
+    lower
+        ? (padding ? Base32Codec.lowercase : Base32Codec.lowercaseNoPadding)
+        : (padding ? Base32Codec.standard : Base32Codec.standardNoPadding);
 
 /// Converts 8-bit integer sequence to 5-bit Base-32 character sequence.
 ///

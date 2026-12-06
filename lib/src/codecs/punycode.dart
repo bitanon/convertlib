@@ -448,7 +448,7 @@ class _PunycodeDecoder extends Converter<String, String> {
 /// labels of a domain name with the `xn--` prefix.
 ///
 /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
-class PunycodeCodec extends Codec<String, String> {
+final class PunycodeCodec extends Codec<String, String> {
   @override
   final Converter<String, String> encoder;
 

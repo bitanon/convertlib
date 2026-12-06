@@ -5,6 +5,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// Typical hash strings: an Argon2 PHC string with a version and parameters,
 /// and a bcrypt Modular Crypt Format string. Both run every check in
 /// `CryptData.validate`, which encoding and decoding each call.
@@ -38,14 +40,22 @@ class ConvertlibCryptEncode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  // Size is the length of the hash string; throughput is per character.
-  print('--------- Crypt ----------');
-  for (final e in samples.entries) {
-    print('---- fromCrypt: ${e.key} (${e.value.length} chars) ----');
-    await ConvertlibCryptDecode('convertlib', e.value).measureRate();
-    print('---- toCrypt: ${e.key} (${e.value.length} chars) ----');
-    await ConvertlibCryptEncode('convertlib', e.value).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      // Size is the length of the hash string; throughput is per character.
+      final entries = samples.entries.toList();
+      await runComparison(
+        title: 'Crypt',
+        groupHeader: 'Operation',
+        rowHeader: 'Library',
+        renderer: renderer,
+        columns: [
+          for (final e in entries) '${e.key} (${e.value.length} chars)'
+        ],
+        groups: {
+          'fromCrypt': (c) =>
+              [ConvertlibCryptDecode('convertlib', entries[c].value)],
+          'toCrypt': (c) =>
+              [ConvertlibCryptEncode('convertlib', entries[c].value)],
+        },
+      );
+    });

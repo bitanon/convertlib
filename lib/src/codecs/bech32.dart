@@ -131,19 +131,12 @@ String _encode(String hrp, List<int> words, int constant, int limit) {
 }
 
 /// A Bech32 string split into its parts, before the checksum is compared.
-class _Parsed {
-  /// The human-readable part, in lowercase.
-  final String hrp;
-
-  /// The data part without the checksum, as 5-bit values.
-  final Uint8List words;
-
-  /// The checksum state over the whole string: the constant of the variant
-  /// it was written with, if it is valid.
-  final int residue;
-
-  const _Parsed(this.hrp, this.words, this.residue);
-}
+///
+/// - `hrp`: the human-readable part, in lowercase.
+/// - `words`: the data part without the checksum, as 5-bit values.
+/// - `residue`: the checksum state over the whole string: the constant of the
+///   variant it was written with, if it is valid.
+typedef _Parsed = ({String hrp, Uint8List words, int residue});
 
 /// Checks the format of [input] (length, characters, case, separator) and
 /// computes its checksum state.
@@ -194,7 +187,7 @@ _Parsed _parse(String input, int limit) {
       words[i - sep - 1] = w;
     }
   }
-  return _Parsed(hrp, words, chk);
+  return (hrp: hrp, words: words, residue: chk);
 }
 
 /// Regroups bytes into 5-bit values, padding the last one with zero bits.
@@ -341,7 +334,7 @@ class _Bech32Decoder extends Converter<String, Bech32Data> {
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
 /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
-class Bech32Codec extends Codec<Bech32Data, String> {
+final class Bech32Codec extends Codec<Bech32Data, String> {
   @override
   final Converter<Bech32Data, String> encoder;
 
@@ -488,7 +481,7 @@ class _SegwitDecoder extends Converter<String, SegwitAddress> {
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
 /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
-class SegwitCodec extends Codec<SegwitAddress, String> {
+final class SegwitCodec extends Codec<SegwitAddress, String> {
   @override
   final Converter<SegwitAddress, String> encoder;
 

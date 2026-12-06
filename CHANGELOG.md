@@ -1,3 +1,12 @@
+# _next_
+
+- **Breaking Changes**:
+  - Requires Dart 3.0.
+  - The codec classes and their public encoders and decoders are now `final`:
+    they can no longer be extended or implemented outside the package.
+    `ByteCollector` and the core classes (`IterableCodec`, `BitEncoder`,
+    `ByteEncoder`, `AlphabetEncoder`, `RadixEncoder`, ...) stay open.
+
 # 3.8.0
 
 - New codecs, each with `to<Name>`, `from<Name>`, and `tryFrom<Name>`:

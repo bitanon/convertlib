@@ -8,6 +8,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// Deterministic text mixing 1, 2, 3, and 4-byte UTF-8 sequences.
 String makeText(int length) {
   var codes = List<int>.generate(length, (i) {
@@ -113,31 +115,31 @@ class DartConvertUtf8Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  // Size counts source code points; throughput is reported per code point.
-  print('--------- UTF-8 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} message ----');
-    await ConvertlibUtf8Encode(size).measureDiff([
-      ConvertlibUtf8ByteEncode(size),
-      DartConvertUtf8Encode(size),
-    ]);
-    print('---- encode: ${formatSize(size)} ASCII-only message ----');
-    await ConvertlibUtf8Encode(size, ascii: true).measureDiff([
-      ConvertlibUtf8ByteEncode(size),
-      DartConvertUtf8Encode(size, ascii: true),
-    ]);
-    print('');
-    print('---- decode: ${formatSize(size)} message ----');
-    await ConvertlibUtf8Decode(size).measureDiff([
-      ConvertlibUtf8ByteDecode(size),
-      DartConvertUtf8Decode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ASCII-only message ----');
-    await ConvertlibUtf8Decode(size, ascii: true).measureDiff([
-      ConvertlibUtf8ByteDecode(size),
-      DartConvertUtf8Decode(size, ascii: true),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      // Size counts source code points; throughput is per code point.
+      await measureSizes(
+          'UTF-8',
+          {
+            'encode': (size) => [
+                  ConvertlibUtf8Encode(size),
+                  ConvertlibUtf8ByteEncode(size),
+                  DartConvertUtf8Encode(size),
+                ],
+            'encode, ASCII only': (size) => [
+                  ConvertlibUtf8Encode(size, ascii: true),
+                  ConvertlibUtf8ByteEncode(size),
+                  DartConvertUtf8Encode(size, ascii: true),
+                ],
+            'decode': (size) => [
+                  ConvertlibUtf8Decode(size),
+                  ConvertlibUtf8ByteDecode(size),
+                  DartConvertUtf8Decode(size),
+                ],
+            'decode, ASCII only': (size) => [
+                  ConvertlibUtf8Decode(size, ascii: true),
+                  ConvertlibUtf8ByteDecode(size),
+                  DartConvertUtf8Decode(size, ascii: true),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

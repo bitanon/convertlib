@@ -8,17 +8,10 @@ import 'codecs/base64.dart';
 Base64Codec _codecFromParameters({
   bool url = false,
   bool padding = false,
-}) {
-  if (url && padding) {
-    return Base64Codec.urlSafe;
-  } else if (url) {
-    return Base64Codec.urlSafeNoPadding;
-  } else if (padding) {
-    return Base64Codec.standard;
-  } else {
-    return Base64Codec.standardNoPadding;
-  }
-}
+}) =>
+    url
+        ? (padding ? Base64Codec.urlSafe : Base64Codec.urlSafeNoPadding)
+        : (padding ? Base64Codec.standard : Base64Codec.standardNoPadding);
 
 /// Converts 8-bit integer sequence to 6-bit Base-64 character sequence.
 ///

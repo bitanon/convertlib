@@ -8,6 +8,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 /// Base-58 converts the whole input as one big number, so its cost grows with
 /// the square of the input size: one 1 MB conversion would take minutes. The
 /// payload is capped at this many bytes, and throughput is reported for the
@@ -23,7 +25,7 @@ class ConvertlibBase58Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase58Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -36,7 +38,7 @@ class BaseCodecsBase58Encode extends SyncBenchmark {
   final Uint8List input;
 
   BaseCodecsBase58Encode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('base_codecs', _capped(size));
 
   @override
@@ -50,7 +52,7 @@ class ConvertlibBase58Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase58Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('convertlib', _capped(size));
 
   @override
@@ -69,7 +71,7 @@ class BaseCodecsBase58Decode extends SyncBenchmark {
   String encoded = '';
 
   BaseCodecsBase58Decode(int size)
-      : input = Uint8List.fromList(List.filled(_capped(size), 0x3f)),
+      : input = randomBytes(_capped(size)),
         super('base_codecs', _capped(size));
 
   @override
@@ -83,17 +85,19 @@ class BaseCodecsBase58Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-58 ----------');
-  for (var size in base58Sizes) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase58Encode(size).measureDiff([
-      BaseCodecsBase58Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase58Decode(size).measureDiff([
-      BaseCodecsBase58Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-58',
+          {
+            'encode': (size) => [
+                  ConvertlibBase58Encode(size),
+                  BaseCodecsBase58Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase58Decode(size),
+                  BaseCodecsBase58Decode(size),
+                ],
+          },
+          groupHeader: 'Operation',
+          sizes: base58Sizes);
+    });

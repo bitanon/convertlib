@@ -4,6 +4,8 @@
 import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
+
+import '_common.dart';
 import 'utf8.dart' show makeText;
 
 // The same mixed text as the UTF-8 benchmark: a quarter of the code points
@@ -42,13 +44,16 @@ class ConvertlibUtf32Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('---------- UTF-32 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibUtf32Encode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibUtf32Decode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'UTF-32',
+          {
+            'encode': (size) => [
+                  ConvertlibUtf32Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibUtf32Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

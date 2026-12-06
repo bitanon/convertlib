@@ -9,11 +9,13 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibBase32Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase32Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -29,7 +31,7 @@ class ConvertlibBase32EncodeStripped extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase32EncodeStripped(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib (strip)', size);
 
   @override
@@ -42,7 +44,7 @@ class BaseCodecsBase32Encode extends SyncBenchmark {
   final Uint8List input;
 
   BaseCodecsBase32Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -55,7 +57,7 @@ class Base32PackageEncode extends SyncBenchmark {
   final Uint8List input;
 
   Base32PackageEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base32', size);
 
   @override
@@ -69,7 +71,7 @@ class ConvertlibBase32Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase32Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -88,7 +90,7 @@ class BaseCodecsBase32Decode extends SyncBenchmark {
   String encoded = '';
 
   BaseCodecsBase32Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -107,7 +109,7 @@ class Base32PackageDecode extends SyncBenchmark {
   String encoded = '';
 
   Base32PackageDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base32', size);
 
   @override
@@ -121,23 +123,24 @@ class Base32PackageDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-32 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase32Encode(size).measureDiff([
-      BaseCodecsBase32Encode(size),
-      Base32PackageEncode(size),
-    ]);
-    print('---- encode, padding stripped: ${formatSize(size)} ----');
-    await ConvertlibBase32EncodeStripped(size).measureDiff([
-      ConvertlibBase32Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase32Decode(size).measureDiff([
-      BaseCodecsBase32Decode(size),
-      Base32PackageDecode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-32',
+          {
+            'encode': (size) => [
+                  ConvertlibBase32Encode(size),
+                  BaseCodecsBase32Encode(size),
+                  Base32PackageEncode(size),
+                ],
+            'encode, padding stripped': (size) => [
+                  ConvertlibBase32EncodeStripped(size),
+                  ConvertlibBase32Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase32Decode(size),
+                  BaseCodecsBase32Decode(size),
+                  Base32PackageDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

@@ -4,6 +4,8 @@
 import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
+
+import '_common.dart';
 import 'utf8.dart' show makeText;
 
 // The same mixed text as the UTF-8 benchmark: a quarter of the code points
@@ -42,13 +44,16 @@ class ConvertlibUtf16Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('---------- UTF-16 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibUtf16Encode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibUtf16Decode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'UTF-16',
+          {
+            'encode': (size) => [
+                  ConvertlibUtf16Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibUtf16Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

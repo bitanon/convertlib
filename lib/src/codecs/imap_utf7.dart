@@ -212,7 +212,7 @@ class _ImapUtf7Decoder extends Converter<String, String> {
 /// form an encoder writes, and [lenient] any input it can decode.
 ///
 /// [rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
-class ImapUtf7Codec extends Codec<String, String> {
+final class ImapUtf7Codec extends Codec<String, String> {
   @override
   final Converter<String, String> encoder;
 

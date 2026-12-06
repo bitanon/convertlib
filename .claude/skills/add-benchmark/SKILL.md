@@ -14,33 +14,51 @@ libraries) or `benchmark/bigint.dart` (a non-alphabet conversion).
 **A comparison is not mandatory.** Compare against another package when one
 exists (`base_codecs`, `base_x`, `dart:convert`, ...), or against `BigInt` for
 number conversions. When nothing comparable exists, a convertlib-only
-benchmark is fine: call `measureRate()` instead of `measureDiff`, and the
-table row has only the convertlib column. Never add a dependency just to
+benchmark is fine: its groups have only the convertlib row. Never add a dependency just to
 have a peer; any new dev dependency needs the owner's approval first
 (AGENTS.md).
 
 - Header: the `// Copyright (c) <year>, Sudipto Chandra` lines.
 - Imports: `package:convertlib/convertlib.dart`, each compared package with a
   short prefix (`as bc`), and `package:microbench/microbench.dart` (the
-  harness: `SyncBenchmark`, `measureDiff`, `formatSize`; see
+  harness: `SyncBenchmark`, `runMain`; see
   [microbench](https://bitanon.dev/microbench/)).
 - One `SyncBenchmark` subclass per (library, direction), named
   `Convertlib<Codec>Encode`, `<Library><Codec>Encode`, and the same with
   `Decode`. The name passed to `super` is the library as it appears in the
   table: `'convertlib'`, `'base_codecs'`, `'dart:convert'`.
-- The input is built in the constructor; the existing files use
-  `Uint8List.fromList(List.filled(size, 0x3f))` for bytes. Decode benchmarks
-  encode it in `setup()`, with convertlib, so every library decodes the same
-  string, and `run()` returns the result so it is not optimized away.
-- `main()` loops over the sizes (`[1 << 20, 1 << 10, 1 << 5]`), printing a
-  `---- encode: ${formatSize(size)} ----` heading and calling
-  `Convertlib...(size).measureDiff([...others])`.
+- Import `_common.dart` too: it has the sizes, the input and the table.
+- The input is built in the constructor with `randomBytes(size)`: seeded
+  pseudo-random bytes, the same for every library and every run, so table
+  lookups and data-dependent branches behave as on real input. Decode
+  benchmarks encode it in `setup()`, with convertlib, so every library
+  decodes the same string, and `run()` returns the result so it is not
+  optimized away.
+- `main` measures one table with `measureSizes`, a group per operation and
+  convertlib first in each, the baseline of the ratios:
+  ```dart
+  void main(List<String> args) => runMain(args, () async {
+        await measureSizes('Base-64', {
+          'encode': (size) => [
+                ConvertlibBase64Encode(size),
+                ConvertBase64Encode(size),
+              ],
+          'decode': (size) => [
+                ConvertlibBase64Decode(size),
+                ConvertBase64Decode(size),
+              ],
+        }, groupHeader: 'Operation');
+      });
+  ```
+  Every group lists the same rows for every size; for a row that cannot run
+  at one size, return `const SkippedBenchmark('<name>', '<reason>')` there.
 
 **Superlinear codecs** (Base-58, BigInt) cannot run at 1 MB: one conversion
 takes minutes. Cap the payload in the constructors, pass the capped size to
 `super` so throughput stays honest, and add an `out.writeln("> ...")` note in
 `writeHeaders()` in `benchmark.dart` (see `base58MaxSize`). The suite skips a
 benchmark whose size differs from its column's, so those cells stay empty.
+The file's own `main` passes smaller sizes instead (`sizes: base58Sizes`).
 
 ## 2. Register it in `benchmark/benchmark.dart`
 

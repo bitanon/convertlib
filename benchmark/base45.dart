@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 // No other pub.dev package in the dev dependencies implements Base-45, so
 // these rows have no comparison.
 
@@ -14,7 +16,7 @@ class ConvertlibBase45Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase45Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -28,7 +30,7 @@ class ConvertlibBase45Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase45Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -42,13 +44,16 @@ class ConvertlibBase45Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-45 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase45Encode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase45Decode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-45',
+          {
+            'encode': (size) => [
+                  ConvertlibBase45Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase45Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

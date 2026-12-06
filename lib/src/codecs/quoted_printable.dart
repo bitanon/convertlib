@@ -393,7 +393,7 @@ class _QPDecoderSink extends ChunkedSink {
 ///
 /// [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
 /// [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
-class QuotedPrintableCodec extends IterableCodec {
+final class QuotedPrintableCodec extends IterableCodec {
   @override
   final ByteEncoder encoder;
 

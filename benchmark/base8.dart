@@ -7,11 +7,13 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibOctalEncode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibOctalEncode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -25,7 +27,7 @@ class ConvertlibOctalDecode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibOctalDecode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -39,13 +41,16 @@ class ConvertlibOctalDecode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-8 (Octal) ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibOctalEncode(size).measureRate();
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibOctalDecode(size).measureRate();
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-8 (Octal)',
+          {
+            'encode': (size) => [
+                  ConvertlibOctalEncode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibOctalDecode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });

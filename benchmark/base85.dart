@@ -8,11 +8,13 @@ import 'package:convertlib/convertlib.dart';
 
 import 'package:microbench/microbench.dart';
 
+import '_common.dart';
+
 class ConvertlibBase85Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibBase85Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -26,7 +28,7 @@ class BaseCodecsBase85Encode extends SyncBenchmark {
   final Uint8List input;
 
   BaseCodecsBase85Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -41,7 +43,7 @@ class ConvertlibBase85Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibBase85Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -60,7 +62,7 @@ class BaseCodecsBase85Decode extends SyncBenchmark {
   String encoded = '';
 
   BaseCodecsBase85Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -78,7 +80,7 @@ class ConvertlibZ85Encode extends SyncBenchmark {
   final Uint8List input;
 
   ConvertlibZ85Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -91,7 +93,7 @@ class BaseCodecsZ85Encode extends SyncBenchmark {
   final Uint8List input;
 
   BaseCodecsZ85Encode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -105,7 +107,7 @@ class ConvertlibZ85Decode extends SyncBenchmark {
   String encoded = '';
 
   ConvertlibZ85Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('convertlib', size);
 
   @override
@@ -124,7 +126,7 @@ class BaseCodecsZ85Decode extends SyncBenchmark {
   String encoded = '';
 
   BaseCodecsZ85Decode(int size)
-      : input = Uint8List.fromList(List.filled(size, 0x3f)),
+      : input = randomBytes(size),
         super('base_codecs', size);
 
   @override
@@ -138,25 +140,26 @@ class BaseCodecsZ85Decode extends SyncBenchmark {
   }
 }
 
-void main() async {
-  print('--------- Base-85 ----------');
-  for (var size in [1 << 20, 1 << 10, 1 << 5]) {
-    print('---- encode: ${formatSize(size)} ----');
-    await ConvertlibBase85Encode(size).measureDiff([
-      BaseCodecsBase85Encode(size),
-    ]);
-    print('---- decode: ${formatSize(size)} ----');
-    await ConvertlibBase85Decode(size).measureDiff([
-      BaseCodecsBase85Decode(size),
-    ]);
-    print('---- encode z85: ${formatSize(size)} ----');
-    await ConvertlibZ85Encode(size).measureDiff([
-      BaseCodecsZ85Encode(size),
-    ]);
-    print('---- decode z85: ${formatSize(size)} ----');
-    await ConvertlibZ85Decode(size).measureDiff([
-      BaseCodecsZ85Decode(size),
-    ]);
-    print('');
-  }
-}
+void main(List<String> args) => runMain(args, () async {
+      await measureSizes(
+          'Base-85',
+          {
+            'encode': (size) => [
+                  ConvertlibBase85Encode(size),
+                  BaseCodecsBase85Encode(size),
+                ],
+            'decode': (size) => [
+                  ConvertlibBase85Decode(size),
+                  BaseCodecsBase85Decode(size),
+                ],
+            'encode z85': (size) => [
+                  ConvertlibZ85Encode(size),
+                  BaseCodecsZ85Encode(size),
+                ],
+            'decode z85': (size) => [
+                  ConvertlibZ85Decode(size),
+                  BaseCodecsZ85Decode(size),
+                ],
+          },
+          groupHeader: 'Operation');
+    });
