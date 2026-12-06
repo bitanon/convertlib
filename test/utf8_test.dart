@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:convertlib/src/codecs/utf8.dart';
+import 'package:convertlib/src/codecs/utf8/utf8.dart';
 import 'package:convertlib/src/utf8.dart';
 import 'package:test/test.dart';
 

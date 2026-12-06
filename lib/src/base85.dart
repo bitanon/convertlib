@@ -3,7 +3,7 @@
 
 import 'dart:typed_data';
 
-import 'codecs/base85.dart';
+import 'codecs/base85/base85.dart';
 
 /// Converts 8-bit integer sequence to Base-85 character sequence.
 ///

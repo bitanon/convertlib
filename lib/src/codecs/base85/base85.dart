@@ -3,9 +3,9 @@
 
 import 'dart:typed_data';
 
-import '../core/byte.dart';
-import '../core/chunked.dart';
-import '../core/codec.dart';
+import '../../core/byte.dart';
+import '../../core/chunked.dart';
+import '../../core/codec.dart';
 import 'base85_groups.dart' if (dart.library.io) 'base85_groups_io.dart';
 
 // ignore: constant_identifier_names

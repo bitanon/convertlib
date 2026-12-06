@@ -21,7 +21,7 @@ import 'codecs/base32.dart' show Base32Codec;
 import 'codecs/base58.dart' show Base58Codec;
 import 'codecs/base62.dart' show Base62Codec;
 import 'codecs/base64.dart' show Base64Codec;
-import 'codecs/base85.dart' show Base85Codec;
+import 'codecs/base85/base85.dart' show Base85Codec;
 import 'codecs/bech32.dart' show Bech32Codec;
 import 'codecs/multibase.dart' show Multibase;
 import 'codecs/utf16.dart' show UTF16Codec;

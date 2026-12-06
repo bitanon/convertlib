@@ -3,7 +3,7 @@
 
 import 'dart:typed_data';
 
-import 'codecs/utf8.dart';
+import 'codecs/utf8/utf8.dart';
 
 UTF8Codec _codecFromParameters({bool allowMalformed = false}) =>
     allowMalformed ? UTF8Codec.lenient : UTF8Codec.standard;

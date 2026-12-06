@@ -3,9 +3,9 @@
 
 import 'dart:typed_data';
 
-import '../core/codec.dart';
-import '../core/bit.dart';
-import '../core/chunked.dart';
+import '../../core/codec.dart';
+import '../../core/bit.dart';
+import '../../core/chunked.dart';
 import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 
 /*
