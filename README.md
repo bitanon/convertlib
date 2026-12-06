@@ -17,6 +17,10 @@
   <a href="https://github.com/bitanon/convertlib/actions/workflows/test.yml"><img src="https://github.com/bitanon/convertlib/actions/workflows/test.yml/badge.svg?branch=master" alt="test"></a>
 </p>
 
+<p align="center">
+  Docs, guides, benchmarks and API reference: <a href="https://bitanon.dev/convertlib/"><b>bitanon.dev/convertlib</b></a>
+</p>
+
 A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
 Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
 IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt,
