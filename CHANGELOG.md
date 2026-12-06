@@ -1,4 +1,4 @@
-# _next_
+# 4.0.0
 
 - **Breaking Changes**:
   - Requires Dart 3.0.
