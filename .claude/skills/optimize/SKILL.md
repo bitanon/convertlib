@@ -193,7 +193,8 @@ loses 50% on node. Peeling without the split is quadratic and lost to
   element of 2^32 + 0x30. Guard with a check the VM folds away,
   `(!_web || x0 * x0 + x1 * x1 < bound)`, and test it through
   `decoder.convert` directly.
-- **Leave web code alone unless node wins at every size.** `x ~/ d` above
+- **The VM decides shared code** (AGENTS.md): a VM win ships even if node
+  slows down.
   2^31 takes a slow path and `(x / d).floor()` is exact below 2^53, but
   neither, nor the wavefront, beat the radix code on node: small input lost
   10-25%. Benchmark node only for web-only changes

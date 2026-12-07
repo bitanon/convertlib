@@ -17,7 +17,7 @@ so the report shows everything at once; then fix and re-run until green. Each
 | 3 | vm | `dart test -p vm` | always |
 | 4 | node | `dart test -p node` | always (CI runs it on every push) |
 | 5 | wasm | `dart test -P wasm` | always if Chrome is installed; else SKIPPED with reason |
-| 6 | integration | `cd test_integration && dart pub get && dart run main.dart` | always |
+| 6 | integration | `cd test_integration && dart pub get && dart run main.dart`, then `dart run tool/check_integration_api.dart` | always |
 | 7 | coverage | `sh scripts/coverage.sh`, then `dart run tool/check_coverage.dart` | `lib/` changed |
 | 8 | fuzz | multi-seed differential sweep (below) | a codec or table changed; releases |
 | 9 | publish | `dart pub publish --dry-run` | releases |
@@ -62,8 +62,9 @@ reference package is covered only by spec vectors; say so.
   32-bit bitwise ops) or typed-data views on wasm; see the `optimize` skill,
   section 5. Fix the code, or tag the test `@Tags(['vm-only'])` only if it is
   genuinely VM-only.
-- **integration:** exit 0 isn't enough. It prints every codec's output, so read
-  it. A wrong-looking line is a finding.
+- **integration:** the run ends with "All checks passed." or throws, listing
+  the failed checks; each one is a finding. The API check lists any public
+  element `test_integration/` never uses; see the `integration` skill.
 - **coverage:** `lib/` must stay at **100%** line coverage (CI doesn't enforce
   it). `tool/check_coverage.dart` lists every uncovered line; add tests until
   it exits 0.

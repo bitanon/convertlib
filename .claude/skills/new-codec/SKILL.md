@@ -132,8 +132,10 @@ Bullets under `# _next_` (create it if missing), e.g. ``- Add Base-N codec
 
 ## 9. Showcase
 
-Add representative calls to `example/convertlib_example.dart` and
-`test_integration/main.dart`. The latter is CI's public-API smoke test.
+Add representative calls to `example/convertlib_example.dart`. Then follow
+the `integration` skill: call every new function, codec instance and option
+from its section in `test_integration/src/`, and run
+`dart run tool/check_integration_api.dart`.
 
 ## 10. Benchmark
 

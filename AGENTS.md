@@ -9,6 +9,12 @@ Sudipto Chandra (`bitanon/convertlib`). `hashlib` depends on it, and `hashlib`'s
 extends our `ByteCollector`. Priorities, in order: **correctness, speed, a
 perfect pub.dev score**.
 
+**The VM is the first priority for speed.** A change that makes the VM (AOT
+and JIT) faster is wanted even when node (dart2js) or wasm get slower; web
+builds must stay correct (node and wasm tests pass), but their speed comes
+second. Only web-only code (a `_32bit` twin, an `_isJS` branch) is tuned for
+the web.
+
 ## Commands
 
 ```sh
@@ -19,6 +25,7 @@ dart test -P wasm                  # dart2wasm on Chrome; run it on its own
 dart format .                      # 80-col; CI fails on any diff
 dart analyze --fatal-infos         # CI fails on ANY info
 cd test_integration && dart pub get && dart run main.dart   # public-API smoke test
+dart run tool/check_integration_api.dart  # test_integration uses every API element
 sh scripts/globals.sh              # one-time: coverage/cobertura/junitreport/pana
 sh scripts/coverage.sh             # coverage into coverage/ (gitignored)
 dart run tool/check_coverage.dart  # fails, listing lines, unless lib/ is 100%
@@ -50,6 +57,7 @@ favors whichever side got lucky. More runs are pooled, never cherry-picked.
 | `benchmark` | any speed-motivated change: before/after numbers + identical output |
 | `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
 | `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
+| `integration` | any public API change: call it from `test_integration/`, check API coverage |
 
 ## Architecture
 
@@ -167,8 +175,8 @@ Test rules, each learned from a real bug (regressions live in
 
 **Public API changes** update in the same commit: `README.md` (codec table,
 alphabet list, or conveniences section; install snippet tracks the release),
-plus `example/` and `test_integration/main.dart` if the API belongs in the
-showcase.
+plus `example/` if the API belongs in the showcase, and always a call from
+`test_integration/src/` (the `integration` skill).
 
 **Commits.** Imperative, capitalized, no conventional-commit prefix, identifiers
 in backticks, one logical change each: `Introduce \`ByteCollector\` abstract
