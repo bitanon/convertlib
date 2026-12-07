@@ -53,11 +53,19 @@ favors whichever side got lucky. More runs are pooled, never cherry-picked.
 |---|---|
 | `preflight` | before any commit or "is this ready?": every CI gate, coverage, multi-seed fuzz |
 | `new-codec` | adding a codec or alphabet variant: all ten touch points |
-| `optimize` | before optimizing a hot loop: measured costs, tricks that paid off, traps |
+| `optimize` (shared: [`dart-libs:optimize`](https://github.com/bitanon/agent-skills/blob/main/skills/optimize/SKILL.md)) | before optimizing a hot loop: measured costs, tricks that paid off, traps |
 | `benchmark` | any speed-motivated change: before/after numbers + identical output |
 | `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
 | `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
 | `integration` | any public API change: call it from `test_integration/`, check API coverage |
+
+Shared skills live in [bitanon/agent-skills](https://github.com/bitanon/agent-skills).
+Claude Code loads them as the `dart-libs` plugin (enabled in
+`.claude/settings.json`; once per clone run
+`claude plugin install dart-libs@bitanon --scope project`). Other agents read
+`skills/<name>/SKILL.md` there, or in a sibling checkout at `../agent-skills`.
+Each shared skill reads this repository's notes, such as
+`.claude/optimize-notes.md`.
 
 ## Architecture
 
