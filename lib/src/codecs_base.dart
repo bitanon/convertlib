@@ -1,6 +1,7 @@
 // Copyright (c) 2023, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
+export 'ascii.dart';
 export 'base16.dart';
 export 'base2.dart';
 export 'base32.dart';
@@ -14,6 +15,7 @@ export 'base85.dart';
 export 'bech32.dart';
 export 'bigint.dart';
 export 'bytes_collector.dart';
+export 'codecs/ascii.dart';
 export 'codecs/base16.dart';
 export 'codecs/base2.dart';
 export 'codecs/base32.dart';
@@ -27,6 +29,7 @@ export 'codecs/base85/base85.dart';
 export 'codecs/bech32.dart';
 export 'codecs/bigint.dart';
 export 'codecs/imap_utf7.dart';
+export 'codecs/latin1.dart';
 export 'codecs/multibase.dart';
 export 'codecs/percent.dart';
 export 'codecs/punycode.dart';
@@ -42,6 +45,7 @@ export 'core/codec.dart';
 export 'core/radix.dart';
 export 'crypt.dart';
 export 'imap_utf7.dart';
+export 'latin1.dart';
 export 'multibase.dart';
 export 'percent.dart';
 export 'punycode.dart';

@@ -18,7 +18,8 @@ src/codec_api.dart    codecApi(label, IterableCodec, input, chunked:)
                       stringCodecApi(label, Codec<String, String>, input)
                       functionsApi(label, to:, from:, tryFrom:, toBytes:, invalid:)
 src/base_n.dart       binary .. Base-85: every function, flag and codec instance
-src/text.dart         UTF-8/16/32, Punycode, IMAP UTF-7, percent, quoted-printable
+src/text.dart         UTF-8/16/32, ISO-8859-1, ASCII, Punycode, IMAP UTF-7,
+                      percent, quoted-printable
 src/identifiers.dart  BigInt, Bech32/SegWit, multibase
 src/crypt.dart        PHC / MCF: CryptData, the builder, CryptFormat
 src/scenarios.dart    end-to-end flows: JWT, data: URLs, query strings and

@@ -74,5 +74,12 @@ void main() {
       "${fromUtf16([0x68, 0, 0x69, 0], littleEndian: true)}");
   print("utf32 => ${toUtf32('hi')}");
   print("fromUtf32 => ${fromUtf32([0, 1, 0xF6, 0])}");
+  print("latin1 => ${toLatin1('café')}");
+  print("fromLatin1 => ${fromLatin1([0x63, 0x61, 0x66, 0xE9])}");
+  print("ascii => ${toAscii('hi')}");
+  print("fromAscii (lenient) => ${fromAscii([
+        0x68,
+        0xFF
+      ], allowMalformed: true)}");
   print('');
 }

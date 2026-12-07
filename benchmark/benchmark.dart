@@ -19,6 +19,7 @@ import 'bech32.dart' as bech32;
 import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'imap_utf7.dart' as imap;
+import 'latin1.dart' as latin1;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -233,6 +234,28 @@ final codecs = <Codec>[
     'UTF-32',
     (size) => [utf32.ConvertlibUtf32Encode(size)],
     (size) => [utf32.ConvertlibUtf32Decode(size)],
+  ),
+  Codec(
+    'ISO-8859-1',
+    (size) => [
+      latin1.ConvertlibLatin1Encode(size),
+      latin1.DartLatin1Encode(size),
+    ],
+    (size) => [
+      latin1.ConvertlibLatin1Decode(size),
+      latin1.DartLatin1Decode(size),
+    ],
+  ),
+  Codec(
+    'ASCII',
+    (size) => [
+      latin1.ConvertlibAsciiEncode(size),
+      latin1.DartAsciiEncode(size),
+    ],
+    (size) => [
+      latin1.ConvertlibAsciiDecode(size),
+      latin1.DartAsciiDecode(size),
+    ],
   ),
 ];
 

@@ -1,3 +1,12 @@
+# _next_
+
+- ✨ **New**
+  - Add the ISO-8859-1 (Latin-1) and ASCII codecs (`ISO8859Codec`,
+    `ASCIICodec`, `toLatin1`, `fromLatin1`, `tryFromLatin1`, `toAscii`,
+    `fromAscii`, `tryFromAscii`). Decoding is about 1.8-11x (Latin-1) and
+    1.1-3x (ASCII) faster than `dart:convert` at 32 B to 1 MB on the VM;
+    encoding matches it.
+
 # 4.0.0
 
 - **Breaking Changes**:

@@ -114,6 +114,51 @@ Future<void> textCodecs() async {
             d32.target
           ]);
 
+  section('ISO-8859-1 and ASCII');
+  const latin = 'Café crème, © 2026';
+  check('toLatin1/fromLatin1', fromLatin1(toLatin1(latin)), latin);
+  check('toAscii/fromAscii', fromAscii(toAscii(text)), text);
+  check('tryFromLatin1', tryFromLatin1([0x100]), null);
+  check('tryFromAscii', tryFromAscii([0x80]), null);
+  check('fromLatin1 allowMalformed',
+      fromLatin1([0x41, 0x100], allowMalformed: true), 'A�');
+  check('fromAscii codec:', fromAscii([0x41, 0x80], codec: ASCIICodec.lenient),
+      'A�');
+  check('toLatin1 codec:', toLatin1('A', codec: ISO8859Codec.lenient).join(),
+      '65');
+  check('toAscii codec:', toAscii('A', codec: ASCIICodec.lenient).join(), '65');
+  checkThrows<FormatException>('toAscii non-ASCII', () => toAscii(latin));
+  for (final e in <String, IterableCodec>{
+    'ISO8859Codec.standard': ISO8859Codec.standard,
+    'ISO8859Codec.lenient': ISO8859Codec.lenient,
+    'ASCIICodec.standard': ASCIICodec.standard,
+    'ASCIICodec.lenient': ASCIICodec.lenient,
+  }.entries) {
+    await codecApi(e.key, e.value,
+        e.value is ASCIICodec ? text.codeUnits : latin.codeUnits,
+        chunked: true);
+  }
+  const eLatin = ISO8859Encoder();
+  const dLatin = ISO8859Decoder(allowMalformed: true);
+  check('ISO8859Encoder/Decoder', dLatin.decode(eLatin.encode(latin)), latin);
+  const eAscii = ASCIIEncoder();
+  const dAscii = ASCIIDecoder(allowMalformed: true);
+  check('ASCIIEncoder/Decoder', dAscii.decode(eAscii.encode(text)), text);
+  run(
+      'ISO8859/ASCII fields',
+      () => [
+            eLatin.source,
+            eLatin.target,
+            dLatin.allowMalformed,
+            dLatin.source,
+            dLatin.target,
+            eAscii.source,
+            eAscii.target,
+            dAscii.allowMalformed,
+            dAscii.source,
+            dAscii.target,
+          ]);
+
   section('Punycode and IMAP UTF-7');
   check('punycode', fromPunycode(toPunycode('bücher')), 'bücher');
   check(
