@@ -51,21 +51,23 @@ favors whichever side got lucky. More runs are pooled, never cherry-picked.
 
 | Skill | Use when |
 |---|---|
-| `preflight` | before any commit or "is this ready?": every CI gate, coverage, multi-seed fuzz |
+| `preflight` (shared: [`dart-libs:preflight`](https://github.com/bitanon/agent-skills/blob/main/skills/preflight/SKILL.md)) | before any commit or "is this ready?": every CI gate, coverage, multi-seed fuzz |
+| `bug-fix` (shared: [`dart-libs:bug-fix`](https://github.com/bitanon/agent-skills/blob/main/skills/bug-fix/SKILL.md)) | any bug, wrong output or crash: repro, regression test that fails before, root cause, siblings |
+| `prove-correctness` (shared: [`dart-libs:prove-correctness`](https://github.com/bitanon/agent-skills/blob/main/skills/prove-correctness/SKILL.md)) | a new algorithm, a refactor, an audit or "is this correct?": cited vectors, differential, paths, platforms, mutations |
 | `new-codec` | adding a codec or alphabet variant: all ten touch points |
 | `optimize` (shared: [`dart-libs:optimize`](https://github.com/bitanon/agent-skills/blob/main/skills/optimize/SKILL.md)) | before optimizing a hot loop: measured costs, tricks that paid off, traps |
-| `benchmark` | any speed-motivated change: before/after numbers + identical output |
-| `add-benchmark` | adding a benchmark: the `benchmark/<codec>.dart` file and its rows in `benchmark.dart` |
-| `release` | version, CHANGELOG, tag, publish, then the hashlib bump |
-| `integration` | any public API change: call it from `test_integration/`, check API coverage |
+| `benchmark` (shared: [`dart-libs:benchmark`](https://github.com/bitanon/agent-skills/blob/main/skills/benchmark/SKILL.md)) | any speed-motivated change: before/after numbers + identical output; adding a benchmark |
+| `release` (shared: [`dart-libs:release`](https://github.com/bitanon/agent-skills/blob/main/skills/release/SKILL.md)) | version, CHANGELOG, tag, publish, then the hashlib bump |
+| `commit-and-changelog` (shared: [`dart-libs:commit-and-changelog`](https://github.com/bitanon/agent-skills/blob/main/skills/commit-and-changelog/SKILL.md)) | a change is done: split it into commits, CHANGELOG entry under `# _next_`, propose the titles |
+| `integration` (shared: [`dart-libs:integration`](https://github.com/bitanon/agent-skills/blob/main/skills/integration/SKILL.md)) | any public API change: call it from `test_integration/`, check API coverage |
 
 Shared skills live in [bitanon/agent-skills](https://github.com/bitanon/agent-skills).
 Claude Code loads them as the `dart-libs` plugin (enabled in
 `.claude/settings.json`; once per clone run
 `claude plugin install dart-libs@bitanon --scope project`). Other agents read
 `skills/<name>/SKILL.md` there, or in a sibling checkout at `../agent-skills`.
-Each shared skill reads this repository's notes, such as
-`.claude/optimize-notes.md`.
+Each shared skill reads this repository's notes in
+`.claude/<skill>-notes.md`, such as `.claude/optimize-notes.md`.
 
 ## Architecture
 
@@ -186,15 +188,11 @@ alphabet list, or conveniences section; install snippet tracks the release),
 plus `example/` if the API belongs in the showcase, and always a call from
 `test_integration/src/` (the `integration` skill).
 
-**Commits.** Imperative, capitalized, no conventional-commit prefix, identifiers
-in backticks, one logical change each: `Introduce \`ByteCollector\` abstract
-class`. **PRs**: no "Generated with Claude Code" or other bot footer.
-
-**CHANGELOG.md.** Newest first, `# X.Y.Z` headings, `-` bullets; breaking
-changes start with `**Breaking Changes**:` and renames as `` `old` -> `new` ``.
-Put unreleased changes under `# _next_` at the top (create it if missing); the
-owner renames it at release. Never edit a released `# X.Y.Z` section. CI copies
-the top entry into the GitHub release notes.
+**Commits and CHANGELOG.md.** Through the `commit-and-changelog` skill,
+which sets the shape; repository specifics in
+`.claude/commit-and-changelog-notes.md`. Unreleased
+changes go under `# _next_`; never edit a released `# X.Y.Z` section. CI
+copies the top entry into the GitHub release notes. **PRs**: no bot footer.
 
 **Releases.** Only through the `release` skill: one `Version X.Y.Z` commit
 whose pubspec version, CHANGELOG heading and tag `vX.Y.Z` match exactly (v3.1.1
@@ -212,15 +210,8 @@ reused.
 - [ ] `dart run tool/check_coverage.dart` exits 0 (100% `lib/` line coverage,
       after regenerating coverage); new public symbols are documented
 
-**Bug fix:** a regression test that fails before and passes after, named for
-the failing value, with its expected value from a cited external source.
-Check "fails before" in a separate copy (`git worktree add
-../convertlib-baseline HEAD`, copy the new test in, run it, `git worktree
-remove`), never by `git stash`, `checkout` or `restore` in the working tree:
-the owner edits and stages files while you work. Check
-sibling code for the same bug (e.g. 2-byte mask bug → check 3- and 4-byte
-paths). If output changed, the owner approved it and the CHANGELOG and version
-reflect it.
+**Bug fix:** every step of the `bug-fix` skill (notes in
+`.claude/bug-fix-notes.md`).
 
 **New codec/alphabet:** every step of the `new-codec` skill.
 

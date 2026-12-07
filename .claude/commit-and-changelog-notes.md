@@ -1,0 +1,10 @@
+# Commit and CHANGELOG: notes for convertlib
+
+Read with the shared `commit-and-changelog` skill
+(<https://github.com/bitanon/agent-skills/blob/main/skills/commit-and-changelog/SKILL.md>,
+or `../agent-skills/skills/commit-and-changelog/SKILL.md`), which sets the
+CHANGELOG shape for every repository. These notes add only what it cannot
+know.
+
+- **Breaking:** changed codec output, even an RFC fix. Say which inputs
+  now encode or decode differently.

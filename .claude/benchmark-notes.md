@@ -1,0 +1,61 @@
+# Benchmark: notes for convertlib
+
+Read with the shared `benchmark` skill
+(<https://github.com/bitanon/agent-skills/blob/main/skills/benchmark/SKILL.md>,
+or `../agent-skills/skills/benchmark/SKILL.md`). These notes win where the
+two disagree.
+
+## Adding a benchmark
+
+- **Models:** `benchmark/base32.dart` (several libraries) or
+  `benchmark/bigint.dart` (a non-alphabet conversion).
+- **Peers:** `base_codecs`, `base_x`, `dart:convert`, or `BigInt` for number
+  conversions.
+- **Classes:** one `SyncBenchmark` per (library, direction):
+  `Convertlib<Codec>Encode`, `<Library><Codec>Encode`, and the same with
+  `Decode`. `super` names: `'convertlib'`, `'base_codecs'`,
+  `'dart:convert'`.
+- **Input:** `randomBytes(size)` from `_common.dart`: seeded pseudo-random
+  bytes, the same for every library and every run, so table lookups and
+  data-dependent branches behave as on real input. Decode benchmarks encode
+  it in `setup()` with convertlib, so every library decodes the same
+  string.
+- **`main`:** one group per operation, `groupHeader: 'Operation'`:
+  ```dart
+  await measureSizes('Base-64', {
+    'encode': (size) => [ConvertlibBase64Encode(size), ConvertBase64Encode(size)],
+    'decode': (size) => [ConvertlibBase64Decode(size), ConvertBase64Decode(size)],
+  }, groupHeader: 'Operation');
+  ```
+
+### Superlinear codecs
+
+Base-58 and BigInt cannot run at 1 MB: one conversion takes minutes. Cap
+the payload in the constructors, pass the capped size to `super` so
+throughput stays honest, and add an `out.writeln("> ...")` note in
+`writeHeaders()` in `benchmark.dart` (see `base58MaxSize`). The suite skips
+a benchmark whose size differs from its column's, so those cells stay
+empty. The file's own `main` passes smaller sizes instead
+(`sizes: base58Sizes`).
+
+### Registration
+
+- Imports in alphabetical order.
+- Add one `Codec('<Codec name>', <encode>, <decode>)` entry to `codecs`, in
+  the same position as the README codec table. Encoding and Decoding come
+  from the same entry, so they can never drift apart.
+- Add a `Group(...)` to `bigints` or `crypts` only when the columns are not
+  payload sizes.
+
+## Measuring a change
+
+- **Files:** one `benchmark/<codec>.dart` per codec (`ls benchmark/`). Suite
+  filter example: `--filter='Encoding / Base-64 /'`.
+- **Shared code:** a change to the alphabet machinery or a shared encode or
+  decode loop affects every codec of that shape; benchmark Base-64, Base-32
+  and one superlinear codec (Base-58 or BigInt) at least.
+- **Web-only code:** the web path of `radix_convert.dart`. Benchmark node
+  only for a change there; otherwise `dart test -p node` is enough.
+- **Proof:** `dart test test/<codec>_test.dart test/differential_test.dart`.
+- **Report:** if the change is part of a release, the AGENTS.md
+  "Performance change" rule applies too.

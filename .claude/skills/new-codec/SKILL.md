@@ -139,7 +139,7 @@ from its section in `test_integration/src/`, and run
 
 ## 10. Benchmark
 
-Follow the `add-benchmark` skill: a `benchmark/<name>.dart`, compared with
+Follow the `benchmark` skill, part A: a `benchmark/<name>.dart`, compared with
 the step 1 reference package when it has one (a comparison is optional), and
 its rows in `benchmark/benchmark.dart`.
 
