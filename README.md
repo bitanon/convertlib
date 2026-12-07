@@ -52,7 +52,7 @@ text. It carries no runtime dependencies of its own.
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                          |
 | 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                                                                                                                                           |
 | 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                           |
-| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus a top-level `constantTimeEquals`.                                                                                                                 |
+| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus top-level `constantTimeEquals` and typed-data helpers (`toUint8List`, `asUint8List`, words, numbers).                                                            |
 
 ## 📦 Install
 
@@ -211,7 +211,7 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
 | `UTF16Codec`, `UTF32Codec` | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor                                                   | `littleEndian:`, `bom:`, `allowMalformed:` |
 | `Multibase`                | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it, so `fromMultibase` takes no other argument |                                            |
 
-### 🧰 Bytes, non-throwing decode, and constant-time compare
+### 🧰 Bytes, non-throwing decode, constant-time compare, and typed data
 
 - **Byte output** — the `to<Name>Bytes` encoders in the table above return the
   encoded ASCII as a `Uint8List`, skipping the intermediate `String`.
@@ -219,6 +219,19 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
   of throwing a `FormatException` on invalid input.
 - **Constant-time compare** — `constantTimeEquals(a, b)` compares two byte lists
   without exiting early on the first mismatch, for verifying MACs and digests.
+- **Typed data** — `toUint8List` copies any list of bytes into a new
+  `Uint8List`, faster than `Uint8List.fromList`, and `asUint8List` returns
+  one without copying when its memory already holds the bytes (with
+  `clip: false`, an element outside `0..255` throws instead of being
+  clipped);
+  `toUint64List`/`asUint64List`/`fromUint64Words`,
+  `toUint32List`/`asUint32List`/`fromUint32Words` and
+  `toUint16List`/`asUint16List`/`fromUint16Words` convert between bytes and
+  words in either byte order (the `as` forms without a copy where they can;
+  the 64-bit ones are VM-only, as dart2js has no `Uint64List`);
+  `fromNumber`/`toNumber` convert an integer to and from 1 to 8 bytes;
+  `readUint16/32/64` and `writeUint16/32/64` read and write a word at any
+  offset of a byte list.
 - **Streaming** — encoders and decoders support chunked conversion, so
   `encoder.bind(stream)` converts a stream as it arrives, with the same output
   as converting it whole. See [Streaming](#streaming) for the exceptions.

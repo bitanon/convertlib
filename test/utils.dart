@@ -22,11 +22,13 @@ List<int> randomNumbers(
   int length, {
   int start = 0,
   int stop = 0xFFFFFFFF,
+  bool growable = true,
 }) {
   var random = _generator();
   return List<int>.generate(
     length,
     (_) => random.nextInt(stop - start + 1) + start,
+    growable: growable,
   );
 }
 

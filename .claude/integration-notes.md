@@ -22,6 +22,7 @@ src/text.dart         UTF-8/16/32, ISO-8859-1, ASCII, Punycode, IMAP UTF-7,
                       percent, quoted-printable
 src/identifiers.dart  BigInt, Bech32/SegWit, multibase
 src/crypt.dart        PHC / MCF: CryptData, the builder, CryptFormat
+src/typed_data.dart   toUint8List, asUint8List, words, numbers, read/write at an offset
 src/scenarios.dart    end-to-end flows: JWT, data: URLs, query strings and
                       forms, MIME mail, IDN and IMAP names, human-facing IDs,
                       wallet addresses and CIDs, file and socket streams

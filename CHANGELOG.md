@@ -1,11 +1,32 @@
 # _next_
 
+ISO-8859-1 and ASCII codecs, and typed-data helpers for bytes, words and numbers.
+
 - ✨ **New**
   - Add the ISO-8859-1 (Latin-1) and ASCII codecs (`ISO8859Codec`,
     `ASCIICodec`, `toLatin1`, `fromLatin1`, `tryFromLatin1`, `toAscii`,
     `fromAscii`, `tryFromAscii`). Decoding is about 1.8-11x (Latin-1) and
     1.1-3x (ASCII) faster than `dart:convert` at 32 B to 1 MB on the VM;
     encoding matches it.
+  - `toUint8List(data)` copies any list of bytes into a new `Uint8List`,
+    like `Uint8List.fromList`: about 1.7-1.8x faster for a plain `List<int>`
+    at 32 B to 1 MB on the VM, and at least as fast for a typed list.
+    `asUint8List(data)` returns the same bytes without a copy when the
+    memory of `data` already holds them; with `clip: false`, an element
+    outside `0..255` throws a `FormatException` instead of being clipped.
+  - `toUint64List`/`asUint64List`/`fromUint64Words`,
+    `toUint32List`/`asUint32List`/`fromUint32Words` and
+    `toUint16List`/`asUint16List`/`fromUint16Words` convert between bytes
+    and 64-, 32- or 16-bit words, little-endian or (with `msbFirst: true`)
+    big-endian. The `to` functions always copy; the `as` functions return a
+    view of an aligned little-endian byte list. The 64-bit ones are VM-only,
+    as dart2js has no `Uint64List`.
+  - `fromNumber(value, length)` and `toNumber(bytes)` convert an integer to
+    and from 1 to 8 bytes; `fromNumber` rejects a value that does not fit
+    unless `truncate: true`.
+  - `readUint16/32/64(bytes, offset)` and `writeUint16/32/64(bytes, offset,
+value)` read and write a word at any offset of a byte list, in either
+    byte order.
 
 # 4.0.0
 

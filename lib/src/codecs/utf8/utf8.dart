@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import '../../core/codec.dart';
 import '../../core/bit.dart';
 import '../../core/chunked.dart';
+import '../../typed_data.dart' show toUint8List;
 import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 
 /*
@@ -281,7 +282,7 @@ final class UTF8Decoder extends BitDecoder {
       return input;
     }
     if (clip) {
-      return Uint8List.fromList(input);
+      return toUint8List(input);
     }
     int i, x, n = input.length;
     var out = Uint8List(n);

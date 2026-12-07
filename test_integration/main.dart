@@ -5,6 +5,7 @@ import 'src/harness.dart';
 import 'src/identifiers.dart';
 import 'src/scenarios.dart';
 import 'src/text.dart';
+import 'src/typed_data.dart';
 
 // Integration test: a plain Dart application that depends on convertlib like
 // a user's project does, and runs every public feature of
@@ -25,6 +26,7 @@ Future<void> main() async {
   bech32Api();
   multibaseApi();
   cryptApi();
+  typedDataApi();
 
   // how applications combine and extend them
   await scenarios();

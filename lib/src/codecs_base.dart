@@ -50,6 +50,7 @@ export 'multibase.dart';
 export 'percent.dart';
 export 'punycode.dart';
 export 'quoted_printable.dart';
+export 'typed_data.dart';
 export 'utf16.dart';
 export 'utf32.dart';
 export 'utf8.dart';

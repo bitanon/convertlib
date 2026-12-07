@@ -241,7 +241,6 @@ enum Multibase {
       }
       body[i] = c;
     }
-    final out = codec.decoder.convert(body);
-    return out is Uint8List ? out : Uint8List.fromList(out);
+    return codec.decoder.convert(body) as Uint8List;
   }
 }

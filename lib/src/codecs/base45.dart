@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import '../core/byte.dart';
 import '../core/chunked.dart';
 import '../core/codec.dart';
+import '../typed_data.dart' show asUint8List;
 
 // ignore: constant_identifier_names
 const int __ = -1;
@@ -50,8 +51,8 @@ class _Base45Encoder extends ByteEncoder {
     const table = _base45Encoding;
     final int n = input.length, end = n & ~1;
     int i, v, q, t, p = 0;
+    final bytes = asUint8List(input);
     final out = Uint8List((n >>> 1) * 3 + ((n & 1) << 1));
-    final bytes = input is Uint8List ? input : Uint8List.fromList(input);
     for (i = 0; i < end; i += 2, p += 3) {
       v = (bytes[i] << 8) | (bytes[i + 1]);
       q = (v * 11651) >>> 19; // `v ~/ 45` for v < 2^16

@@ -41,11 +41,12 @@ empty. The file's own `main` passes smaller sizes instead
 ### Registration
 
 - Imports in alphabetical order.
-- Add one `Codec('<Codec name>', <encode>, <decode>)` entry to `codecs`, in
-  the same position as the README codec table. Encoding and Decoding come
-  from the same entry, so they can never drift apart.
-- Add a `Group(...)` to `bigints` or `crypts` only when the columns are not
-  payload sizes.
+- Add a `'<Codec name>': (size) => [...]` group to both `encoders` and
+  `decoders`, in the same position as the README codec table, with the same
+  libraries in the same order.
+- `bigints` and `crypts` hold the groups whose columns are not the standard
+  payload sizes. Typed-data groups live in `benchmark/typed_data.dart`'s
+  `groups`, one per input kind (`Input`), which the suite reuses.
 
 ## Measuring a change
 
