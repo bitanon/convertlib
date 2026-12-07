@@ -27,34 +27,55 @@ Uint8List randomBytes(int size) {
 TableRenderer get renderer =>
     BenchmarkSettings.current.renderer ?? const TextTableRenderer();
 
-/// Measures one table, titled [title], with a column per payload size in
-/// [sizes] and a group per entry of [groups], whose rows it builds for one
-/// size. The first row of a group is the baseline of its ratios.
-///
-/// A benchmark that caps its payload below a column's size is skipped there,
-/// leaving the cell empty rather than reporting the capped payload's speed
-/// under the column's size.
+/// Measures one table, titled [title], with a column per input in [inputs],
+/// headed by [label], and a group per entry of [groups], whose rows it builds
+/// for one input. The first row of a group, convertlib, is the baseline of
+/// its ratios.
 ///
 /// Options such as `--quick`, `--filter` and `--save` come from the command
 /// line through `runMain`.
-Future<Comparison> measureSizes(
+Future<Comparison> measureTable<T>(
   String title,
-  Map<String, List<Benchmark> Function(int size)> groups, {
-  List<int> sizes = messageSizes,
+  List<T> inputs,
+  String Function(T input) label,
+  Map<String, List<Benchmark> Function(T input)> groups, {
   String groupHeader = 'Codec',
 }) {
   return runComparison(
     title: title,
     groupHeader: groupHeader,
     rowHeader: 'Library',
-    columns: [for (final size in sizes) '${formatSize(size)} message'],
     renderer: renderer,
+    columns: [for (final input in inputs) label(input)],
     groups: {
       for (final entry in groups.entries)
-        entry.key: (c) => [
-              for (final b in entry.value(sizes[c]))
-                b.size == sizes[c] ? b : SkippedBenchmark(b.name),
+        entry.key: (c) => entry.value(inputs[c]),
+    },
+  );
+}
+
+/// [measureTable] with a column per payload size in [sizes].
+///
+/// A benchmark that caps its payload below a column's size is skipped there,
+/// leaving the cell empty rather than reporting the capped payload's speed
+/// under the column's size.
+Future<Comparison> measureSizes(
+  String title,
+  Map<String, List<Benchmark> Function(int size)> groups, {
+  List<int> sizes = messageSizes,
+  String groupHeader = 'Codec',
+}) {
+  return measureTable(
+    title,
+    sizes,
+    (size) => '${formatSize(size)} message',
+    {
+      for (final entry in groups.entries)
+        entry.key: (int size) => [
+              for (final b in entry.value(size))
+                b.size == size ? b : SkippedBenchmark(b.name),
             ],
     },
+    groupHeader: groupHeader,
   );
 }

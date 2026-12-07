@@ -31,267 +31,168 @@ import 'utf8.dart' as utf8;
 // Groups
 // ---------------------------------------------------------------------
 
-/// One group of rows in a table: its label and its benchmarks for one
-/// column's input, which is a payload size except in the Crypt table.
-class Group<T> {
-  /// Creates a group labeled [name] whose rows are built by [build].
-  const Group(this.name, this.build);
-
-  /// The group label, such as a codec name.
-  final String name;
-
-  /// The rows for one input, in the order they appear in the table.
-  final List<Benchmark> Function(T input) build;
-}
-
-/// A codec of the Encoding and Decoding tables: its name, and its benchmarks
-/// for one direction over a payload of `size` bytes. convertlib comes first
-/// in both, so it is the baseline for the ratios.
-class Codec {
-  /// Creates a codec group.
-  const Codec(this.name, this.encode, this.decode);
-
-  /// The group label, the codec name of the README table.
-  final String name;
-
-  /// The encoders, one per library.
-  final List<Benchmark> Function(int size) encode;
-
-  /// The decoders, mirroring [encode].
-  final List<Benchmark> Function(int size) decode;
-}
-
-/// The codecs, in the order of the README codec table.
-final codecs = <Codec>[
-  Codec(
-    'Base-2',
-    (size) => [base2.ConvertlibBinaryEncode(size)],
-    (size) => [base2.ConvertlibBinaryDecode(size)],
-  ),
-  Codec(
-    'Base-8',
-    (size) => [base8.ConvertlibOctalEncode(size)],
-    (size) => [base8.ConvertlibOctalDecode(size)],
-  ),
-  Codec(
-    'Base-16',
-    (size) => [
+/// The encoders, a group per codec in the order of the README codec table,
+/// with its rows for a payload of `size` bytes. convertlib comes first in
+/// each, so it is the baseline of the ratios.
+final encoders = <String, List<Benchmark> Function(int size)>{
+  'Base-2': (size) => [base2.ConvertlibBinaryEncode(size)],
+  'Base-8': (size) => [base8.ConvertlibOctalEncode(size)],
+  'Base-16': (size) => [
       base16.ConvertlibHexEncode(size),
       base16.BaseCodecsHexEncode(size),
       base16.ConvertHexEncode(size),
       base16.HexPackageHexEncode(size),
     ],
-    (size) => [
+  'Base-32': (size) => [
+        base32.ConvertlibBase32Encode(size),
+        base32.BaseCodecsBase32Encode(size),
+        base32.Base32PackageEncode(size),
+      ],
+  'Base-36': (size) => [
+        base36.ConvertlibBase36Encode(size),
+        base36.BigIntBase36Encode(size),
+      ],
+  'Base-45': (size) => [base45.ConvertlibBase45Encode(size)],
+  'Base-58': (size) => [
+        base58.ConvertlibBase58Encode(size),
+        base58.BaseCodecsBase58Encode(size),
+      ],
+  'Base-62': (size) => [
+        base62.ConvertlibBase62Encode(size),
+        base62.BaseXBase62Encode(size),
+      ],
+  'Base-64': (size) => [
+        base64.ConvertlibBase64Encode(size),
+        base64.ConvertBase64Encode(size),
+      ],
+  'Base-85': (size) => [
+        base85.ConvertlibBase85Encode(size),
+        base85.BaseCodecsBase85Encode(size),
+      ],
+  'Z85': (size) => [
+        base85.ConvertlibZ85Encode(size),
+        base85.BaseCodecsZ85Encode(size),
+      ],
+  'Bech32': (size) => [bech32.ConvertlibBech32Encode(size)],
+  'Punycode': (size) => [punycode.ConvertlibPunycodeEncode(size)],
+  'IMAP UTF-7': (size) => [imap.ConvertlibImapUtf7Encode(size)],
+  'Percent': (size) => [
+        percent.ConvertlibPercentEncode(size),
+        percent.DartCorePercentEncode(size),
+      ],
+  'Quoted-Printable': (size) => [qp.ConvertlibQuotedPrintableEncode(size)],
+  'UTF-8': (size) => [
+        utf8.ConvertlibUtf8Encode(size),
+        utf8.DartConvertUtf8Encode(size),
+      ],
+  'UTF-8 (ASCII)': (size) => [
+        utf8.ConvertlibUtf8Encode(size, ascii: true),
+        utf8.DartConvertUtf8Encode(size, ascii: true),
+      ],
+  'UTF-16': (size) => [utf16.ConvertlibUtf16Encode(size)],
+  'UTF-32': (size) => [utf32.ConvertlibUtf32Encode(size)],
+  'ISO-8859-1': (size) => [
+        latin1.ConvertlibLatin1Encode(size),
+        latin1.DartLatin1Encode(size),
+      ],
+  'ASCII': (size) => [
+        latin1.ConvertlibAsciiEncode(size),
+        latin1.DartAsciiEncode(size),
+      ],
+};
+
+/// The decoders, mirroring [encoders].
+final decoders = <String, List<Benchmark> Function(int size)>{
+  'Base-2': (size) => [base2.ConvertlibBinaryDecode(size)],
+  'Base-8': (size) => [base8.ConvertlibOctalDecode(size)],
+  'Base-16': (size) => [
       base16.ConvertlibHexDecode(size),
       base16.BaseCodecsHexDecode(size),
       base16.ConvertHexDecode(size),
       base16.HexPackageHexDecode(size),
     ],
-  ),
-  Codec(
-    'Base-32',
-    (size) => [
-      base32.ConvertlibBase32Encode(size),
-      base32.BaseCodecsBase32Encode(size),
-      base32.Base32PackageEncode(size),
-    ],
-    (size) => [
+  'Base-32': (size) => [
       base32.ConvertlibBase32Decode(size),
       base32.BaseCodecsBase32Decode(size),
       base32.Base32PackageDecode(size),
     ],
-  ),
-  Codec(
-    'Base-36',
-    (size) => [
-      base36.ConvertlibBase36Encode(size),
-      base36.BigIntBase36Encode(size),
-    ],
-    (size) => [
+  'Base-36': (size) => [
       base36.ConvertlibBase36Decode(size),
       base36.BigIntBase36Decode(size),
     ],
-  ),
-  Codec(
-    'Base-45',
-    (size) => [base45.ConvertlibBase45Encode(size)],
-    (size) => [base45.ConvertlibBase45Decode(size)],
-  ),
-  Codec(
-    'Base-58',
-    (size) => [
-      base58.ConvertlibBase58Encode(size),
-      base58.BaseCodecsBase58Encode(size),
-    ],
-    (size) => [
+  'Base-45': (size) => [base45.ConvertlibBase45Decode(size)],
+  'Base-58': (size) => [
       base58.ConvertlibBase58Decode(size),
       base58.BaseCodecsBase58Decode(size),
     ],
-  ),
-  Codec(
-    'Base-62',
-    (size) => [
-      base62.ConvertlibBase62Encode(size),
-      base62.BaseXBase62Encode(size),
-    ],
-    (size) => [
+  'Base-62': (size) => [
       base62.ConvertlibBase62Decode(size),
       base62.BaseXBase62Decode(size),
     ],
-  ),
-  Codec(
-    'Base-64',
-    (size) => [
-      base64.ConvertlibBase64Encode(size),
-      base64.ConvertBase64Encode(size),
-    ],
-    (size) => [
+  'Base-64': (size) => [
       base64.ConvertlibBase64Decode(size),
       base64.ConvertBase64Decode(size),
     ],
-  ),
-  Codec(
-    'Base-85',
-    (size) => [
-      base85.ConvertlibBase85Encode(size),
-      base85.BaseCodecsBase85Encode(size),
-    ],
-    (size) => [
+  'Base-85': (size) => [
       base85.ConvertlibBase85Decode(size),
       base85.BaseCodecsBase85Decode(size),
     ],
-  ),
-  Codec(
-    'Z85',
-    (size) => [
-      base85.ConvertlibZ85Encode(size),
-      base85.BaseCodecsZ85Encode(size),
-    ],
-    (size) => [
+  'Z85': (size) => [
       base85.ConvertlibZ85Decode(size),
       base85.BaseCodecsZ85Decode(size),
     ],
-  ),
-  Codec(
-    'Bech32',
-    (size) => [bech32.ConvertlibBech32Encode(size)],
-    (size) => [bech32.ConvertlibBech32Decode(size)],
-  ),
-  Codec(
-    'Punycode',
-    (size) => [punycode.ConvertlibPunycodeEncode(size)],
-    (size) => [punycode.ConvertlibPunycodeDecode(size)],
-  ),
-  Codec(
-    'IMAP UTF-7',
-    (size) => [imap.ConvertlibImapUtf7Encode(size)],
-    (size) => [imap.ConvertlibImapUtf7Decode(size)],
-  ),
-  Codec(
-    'Percent',
-    (size) => [
-      percent.ConvertlibPercentEncode(size),
-      percent.DartCorePercentEncode(size),
-    ],
-    (size) => [
+  'Bech32': (size) => [bech32.ConvertlibBech32Decode(size)],
+  'Punycode': (size) => [punycode.ConvertlibPunycodeDecode(size)],
+  'IMAP UTF-7': (size) => [imap.ConvertlibImapUtf7Decode(size)],
+  'Percent': (size) => [
       percent.ConvertlibPercentDecode(size),
       percent.DartCorePercentDecode(size),
     ],
-  ),
-  Codec(
-    'Quoted-Printable',
-    (size) => [qp.ConvertlibQuotedPrintableEncode(size)],
-    (size) => [qp.ConvertlibQuotedPrintableDecode(size)],
-  ),
-  Codec(
-    'UTF-8',
-    (size) => [
-      utf8.ConvertlibUtf8Encode(size),
-      utf8.DartConvertUtf8Encode(size),
-    ],
-    (size) => [
+  'Quoted-Printable': (size) => [qp.ConvertlibQuotedPrintableDecode(size)],
+  'UTF-8': (size) => [
       utf8.ConvertlibUtf8Decode(size),
       utf8.DartConvertUtf8Decode(size),
     ],
-  ),
-  Codec(
-    'UTF-8 (ASCII)',
-    (size) => [
-      utf8.ConvertlibUtf8Encode(size, ascii: true),
-      utf8.DartConvertUtf8Encode(size, ascii: true),
-    ],
-    (size) => [
+  'UTF-8 (ASCII)': (size) => [
       utf8.ConvertlibUtf8Decode(size, ascii: true),
       utf8.DartConvertUtf8Decode(size, ascii: true),
     ],
-  ),
-  Codec(
-    'UTF-16',
-    (size) => [utf16.ConvertlibUtf16Encode(size)],
-    (size) => [utf16.ConvertlibUtf16Decode(size)],
-  ),
-  Codec(
-    'UTF-32',
-    (size) => [utf32.ConvertlibUtf32Encode(size)],
-    (size) => [utf32.ConvertlibUtf32Decode(size)],
-  ),
-  Codec(
-    'ISO-8859-1',
-    (size) => [
-      latin1.ConvertlibLatin1Encode(size),
-      latin1.DartLatin1Encode(size),
-    ],
-    (size) => [
+  'UTF-16': (size) => [utf16.ConvertlibUtf16Decode(size)],
+  'UTF-32': (size) => [utf32.ConvertlibUtf32Decode(size)],
+  'ISO-8859-1': (size) => [
       latin1.ConvertlibLatin1Decode(size),
       latin1.DartLatin1Decode(size),
     ],
-  ),
-  Codec(
-    'ASCII',
-    (size) => [
-      latin1.ConvertlibAsciiEncode(size),
-      latin1.DartAsciiEncode(size),
-    ],
-    (size) => [
+  'ASCII': (size) => [
       latin1.ConvertlibAsciiDecode(size),
       latin1.DartAsciiDecode(size),
     ],
-  ),
-];
+};
 
 /// The BigInt conversions. BigInt arithmetic is superlinear, so these are
 /// measured over smaller payloads than the codec groups.
-final bigints = <Group<int>>[
-  Group(
-    'bytes → BigInt',
-    (size) => [
+final bigints = <String, List<Benchmark> Function(int size)>{
+  'bytes → BigInt': (size) => [
       bigint.ConvertlibBigIntEncode(size),
       bigint.HexParseBigIntEncode(size),
       bigint.PointyCastleBigIntEncode(size),
     ],
-  ),
-  Group(
-    'BigInt → bytes',
-    (size) => [
+  'BigInt → bytes': (size) => [
       bigint.ConvertlibBigIntDecode(size),
       bigint.HexParseBigIntDecode(size),
       bigint.PointyCastleBigIntDecode(size),
     ],
-  ),
-];
+};
 
 /// The crypt conversions for one sample of [crypt.samples]. Unlike the other
 /// groups, the columns are fixed sample strings rather than payload sizes.
-final crypts = <Group<MapEntry<String, String>>>[
-  Group(
-    'fromCrypt',
-    (sample) => [crypt.ConvertlibCryptDecode('convertlib', sample.value)],
-  ),
-  Group(
-    'toCrypt',
-    (sample) => [crypt.ConvertlibCryptEncode('convertlib', sample.value)],
-  ),
-];
+final crypts =
+    <String, List<Benchmark> Function(MapEntry<String, String> sample)>{
+  'fromCrypt': (sample) =>
+      [crypt.ConvertlibCryptDecode('convertlib', sample.value)],
+  'toCrypt': (sample) =>
+      [crypt.ConvertlibCryptEncode('convertlib', sample.value)],
+};
 
 // ---------------------------------------------------------------------
 // Main
@@ -301,28 +202,6 @@ final bigintSizes = [1 << 12, 1 << 8, 1 << 5];
 
 String _cryptHeader(MapEntry<String, String> sample) =>
     '${sample.key} (${sample.value.length} chars)';
-
-/// Measures one table of [groups], one column per input in [inputs].
-///
-/// Arguments left out come from [BenchmarkSettings.current], which also
-/// filters rows and receives the finished table.
-Future<void> measureTable<T>(
-  String title,
-  List<T> inputs,
-  String Function(T input) label,
-  List<Group<T>> groups,
-) {
-  return runComparison(
-    title: title,
-    groupHeader: 'Codec',
-    rowHeader: 'Library',
-    renderer: renderer,
-    columns: [for (final input in inputs) label(input)],
-    groups: {
-      for (final group in groups) group.name: (c) => group.build(inputs[c]),
-    },
-  );
-}
 
 void writeHeaders(StringSink out) {
   out.writeln("## 🚀 Benchmarks");
@@ -355,13 +234,10 @@ void writeHeaders(StringSink out) {
 /// `dart run benchmark/benchmark.dart --quick --filter=Base-64`.
 Future<void> main(List<String> args) => runMain(args, () async {
       writeHeaders(BenchmarkSettings.current.out!);
-      await measureSizes(
-          'Encoding', {for (final c in codecs) c.name: c.encode});
-      await measureSizes(
-          'Decoding', {for (final c in codecs) c.name: c.decode});
-      await measureSizes('BigInt', {for (final g in bigints) g.name: g.build},
-          sizes: bigintSizes);
-      await measureTable<MapEntry<String, String>>(
+      await measureSizes('Encoding', encoders);
+      await measureSizes('Decoding', decoders);
+      await measureSizes('BigInt', bigints, sizes: bigintSizes);
+      await measureTable(
         'Crypt',
         crypt.samples.entries.toList(),
         _cryptHeader,
