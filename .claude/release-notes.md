@@ -12,5 +12,6 @@ two disagree.
   minor for a new codec or alphabet. `v3.1.1` had a tag, pubspec and
   CHANGELOG mismatch, never published, and was re-released as 3.1.2.
 - **CHANGELOG style:** the `commit-and-changelog` skill.
-- **Downstream:** hashlib (`../hashlib`, branch `master`). Add
-  `` - Update `convertlib` dependency to X.Y.Z `` under its `# _next_`.
+- **Downstream:** hashlib (`../hashlib`, branch `master`). Add a 📦
+  **Dependencies** bullet, `` Bump `convertlib` to `^X.Y.Z`. ``, under its
+  `# _next_`.

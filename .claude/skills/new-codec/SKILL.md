@@ -102,6 +102,8 @@ Add both files in **alphabetical** order. Tests import
 
 ## 6. Tests: `test/<name>_test.dart`
 
+Write and run them as the `testing` skill describes, in these groups:
+
 1. **parameter overrides:** `codec:` beats the flags;
 2. **encoding <-> decoding:** random roundtrips at lengths 0..99 per variant
    (`randomBytes`; `randomCodePoints`/`randomNumbers` for wider domains, never
@@ -127,8 +129,9 @@ assertion). Also add a row to "Supported codecs".
 
 ## 8. CHANGELOG.md
 
-Bullets under `# _next_` (create it if missing), e.g. ``- Add Base-N codec
-(`BaseNCodec`, `toBaseN`, `fromBaseN`)``.
+A bullet under ✨ **New** in `# _next_`, as the `commit-and-changelog`
+skill describes, e.g. ``Add the Base-N codec (`BaseNCodec`, `toBaseN`,
+`fromBaseN`).``
 
 ## 9. Showcase
 

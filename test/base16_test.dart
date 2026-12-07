@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:base_codecs/base_codecs.dart' as base_codecs;
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
@@ -167,6 +169,63 @@ void main() {
             throwsA(isA<FormatException>().having(
                 (e) => e.message, 'message', 'Invalid character 103 at 8')),
           );
+        });
+      });
+
+      // The decoder has three loops: a `String` read through `codeUnitAt`
+      // (`fromHex`), a `Uint8List`, and any other `List<int>`. They must agree
+      // on the output and on which character an error reports: the last
+      // invalid one, since decoding scans right to left.
+      group('input types agree', () {
+        final decoder = Base16Codec.lower.decoder;
+        Matcher fails(String message) => throwsA(isA<FormatException>()
+            .having((e) => e.message, 'message', message));
+
+        final valid = {
+          '': <int>[],
+          'f40b153FDE383F6F': [244, 11, 21, 63, 222, 56, 63, 111],
+          'abc': [0x0a, 0xbc],
+        };
+        valid.forEach((input, expected) {
+          test('"$input"', () {
+            expect(fromHex(input), equals(expected));
+            expect(decoder.convert(Uint8List.fromList(input.codeUnits)),
+                equals(expected));
+            expect(decoder.convert(List<int>.of(input.codeUnits)),
+                equals(expected));
+          });
+        });
+
+        final invalid = {
+          'abcd:f': 'Invalid character 58 at 4',
+          'g0': 'Invalid character 103 at 0',
+          '0g': 'Invalid character 103 at 1',
+          '??': 'Invalid character 63 at 1',
+          'q1': 'Invalid character 113 at 0', // last table entry
+          'r1': 'Invalid character 114 at 0', // just past the table
+          'zz': 'Invalid character 122 at 1',
+          'xab': 'Invalid character 120 at 0', // odd leading digit
+          'ÿ0': 'Invalid character 255 at 0',
+        };
+        invalid.forEach((input, message) {
+          test('"$input" throws "$message"', () {
+            expect(() => fromHex(input), fails(message));
+            expect(() => decoder.convert(Uint8List.fromList(input.codeUnits)),
+                fails(message));
+            expect(() => decoder.convert(List<int>.of(input.codeUnits)),
+                fails(message));
+          });
+        });
+
+        test('code units above 0xFF', () {
+          expect(() => fromHex('İ0'), fails('Invalid character 304 at 0'));
+          expect(() => decoder.convert([0x30, 0x141]),
+              fails('Invalid character 321 at 1'));
+        });
+
+        test('negative values', () {
+          expect(() => decoder.convert([-1, 0x30]),
+              fails('Invalid character -1 at 0'));
         });
       });
     });
