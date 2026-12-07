@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'dart:async';
 import 'dart:convert' as cvt;
 import 'dart:math';
@@ -141,7 +144,7 @@ void main() {
   final random = Random(seed);
   final reason = 'seed $seed';
 
-  group('stream equals whole', () {
+  group('chunked: a stream equals the whole', () {
     _codecs.forEach((name, codec) {
       test('$name encoder', () {
         for (int n = 0; n < 100; n++) {
@@ -338,7 +341,7 @@ void main() {
     });
   });
 
-  group('known answers, one element per chunk', () {
+  group('chunked known answers, one element per chunk', () {
     List<int> oneByOne(
         cvt.Converter<Iterable<int>, Iterable<int>> c, List<int> input) {
       final collect = _Collect();
@@ -415,7 +418,7 @@ void main() {
     });
   });
 
-  group('partial groups and padding', () {
+  group('chunked partial groups and padding', () {
     void feed(cvt.Converter<Iterable<int>, Iterable<int>> c, List<String> s) {
       final sink = c.startChunkedConversion(_Collect());
       for (final x in s) {
@@ -502,7 +505,7 @@ void main() {
     });
   });
 
-  group('unsupported', () {
+  group('chunked rejection', () {
     for (final c in <cvt.Converter<Iterable<int>, Iterable<int>>>[
       Base36Codec.standard.encoder,
       Base36Codec.standard.decoder,
@@ -520,7 +523,7 @@ void main() {
     }
   });
 
-  group('Stream', () {
+  group('chunked Stream', () {
     test('bind encodes a stream of byte chunks', () async {
       final input = randomBytes(500);
       final chunks = <Uint8List>[];

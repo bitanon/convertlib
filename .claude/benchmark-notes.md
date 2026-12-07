@@ -56,6 +56,6 @@ empty. The file's own `main` passes smaller sizes instead
   and one superlinear codec (Base-58 or BigInt) at least.
 - **Web-only code:** the web path of `radix_convert.dart`. Benchmark node
   only for a change there; otherwise `dart test -p node` is enough.
-- **Proof:** `dart test test/<codec>_test.dart test/differential_test.dart`.
+- **Proof:** `dart test test/<codec>_test.dart test/compare/<codec>_test.dart`.
 - **Report:** if the change is part of a release, the AGENTS.md
   "Performance change" rule applies too.

@@ -156,16 +156,23 @@ Leave the section in the script, commented like the others.
 (A hand-pasted table shipped `wordSafe` base32 as
 z-base-32 for years.)
 
-**Tests.** One file per codec, `test/<name>_test.dart` (plus `test/core/` and
-`test/crypt/`), with these groups:
+**Tests.** One file per codec, `test/<name>_test.dart`, with these groups,
+each named after the codec (`'Base-32 rejection'`):
 
-1. _parameter overrides_: `codec:` beats the bool flags.
-2. _encoding <-> decoding_: random roundtrips at lengths 0..99 per variant.
-3. _encoding_ known-answer vectors (RFC: `""`, `f`, `fo`, `foo`, …).
-4. _decoding_ known-answer vectors, including alternate-case input.
-5. _invalid input_: bad chars and bad lengths `throwsFormatException`.
-6. _differential_: output matches a reference (`dart:convert`, `base_codecs`,
-   `base32`).
+1. _encoding known answers_ and _decoding known answers_: the spec's vectors
+   (RFC: `""`, `f`, `fo`, `foo`, …), alternate case, the edge lengths.
+2. _alphabet matches the spec_: each value encoded once gives the alphabet
+   string of the spec and README.md.
+3. _round trip_: random bytes at lengths 0..99 per variant.
+4. _paths agree_: `codec:` beats the bool flags; every input list type gives
+   the same output (`expectInputTypesAgree`).
+5. _rejection_: bad chars and bad lengths throw the documented message.
+
+The differential tests against outside references (`dart:convert`,
+`base_codecs`, `base32`, a spec algorithm written out) live in
+`test/compare/<name>_test.dart`, seeded from `test/compare/fuzz.dart`. Long
+vector tables live in `test/fixtures/<name>_vectors.dart`. The full layout
+is in `.claude/testing-notes.md`.
 
 Write, run and cover them as the `testing` skill describes; the references
 and this repository's traps are in `.claude/testing-notes.md`.

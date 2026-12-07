@@ -18,7 +18,7 @@ two disagree.
   `x.dart if (dart.library.io) 'x_io.dart'`; the portable file dispatches on
   `identical(0, 0.0)` to the 64-bit functions for wasm. The UTF-8 ASCII scan
   (`utf8_ascii.dart`) uses its 64-bit path on wasm only from 256 bytes.
-- **Proof:** regressions go in `test/differential_test.dart`. For the radix
+- **Proof:** regressions go in `test/compare/<codec>_test.dart`. For the radix
   codecs, a throwaway test compares every radix 2..255 at lengths 0..70
   (random, all 0xFF, leading zeros) against `BigInt` on `-p vm,node` and
   `-P wasm`; for a scan, every length, start offset (views at 0-15) and

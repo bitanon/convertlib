@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'package:convertlib/src/base64.dart';
 import 'package:convertlib/src/codecs/crypt/crypt_builder.dart';
 import 'package:test/test.dart';

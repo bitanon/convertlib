@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'dart:convert' as cvt;
 
 import 'package:convertlib/convertlib.dart';
@@ -36,41 +39,7 @@ const _pem200 = [
 void main() {
   final bytes200 = List<int>.generate(200, (i) => i);
 
-  group('parameter overrides', () {
-    test('codec: beats url and padding', () {
-      final input = randomBytes(100);
-      final expected = String.fromCharCodes(
-          Base64Codec.mime.encoder.convert(input).toList());
-      expect(
-        toBase64(input, codec: Base64Codec.mime, url: true),
-        expected,
-      );
-      expect(
-        fromBase64(expected, codec: Base64Codec.mime, padding: false),
-        input,
-      );
-    });
-  });
-
-  group('encoding <-> decoding', () {
-    final codecs = {
-      'mime': Base64Codec.mime,
-      'pem': Base64Codec.pem,
-      'wrapped(8, \\n)': Base64Codec.wrapped(8, lineSeparator: '\n'),
-      'wrapped(4, "")': Base64Codec.wrapped(4, lineSeparator: ''),
-    };
-    codecs.forEach((name, codec) {
-      test(name, () {
-        for (int n = 0; n < 100; n++) {
-          final input = randomBytes(n);
-          final text = toBase64(input, codec: codec);
-          expect(fromBase64(text, codec: codec), input, reason: 'length $n');
-        }
-      });
-    });
-  });
-
-  group('encoding', () {
+  group('Base-64 MIME encoding known answers', () {
     test('mime of 0..199 matches Python base64.encodebytes', () {
       expect(
           toBase64(bytes200, codec: Base64Codec.mime), _mime200.join('\r\n'));
@@ -118,7 +87,7 @@ void main() {
     });
   });
 
-  group('decoding', () {
+  group('Base-64 MIME decoding known answers', () {
     test('mime and pem of 0..199', () {
       expect(
           fromBase64(_mime200.join('\r\n'), codec: Base64Codec.mime), bytes200);
@@ -156,7 +125,45 @@ void main() {
     });
   });
 
-  group('invalid input', () {
+  group('Base-64 MIME round trip', () {
+    final codecs = {
+      'mime': Base64Codec.mime,
+      'pem': Base64Codec.pem,
+      'wrapped(8, \\n)': Base64Codec.wrapped(8, lineSeparator: '\n'),
+      'wrapped(4, "")': Base64Codec.wrapped(4, lineSeparator: ''),
+    };
+    codecs.forEach((name, codec) {
+      test(name, () {
+        for (int n = 0; n < 100; n++) {
+          final input = randomBytes(n);
+          final text = toBase64(input, codec: codec);
+          expect(fromBase64(text, codec: codec), input, reason: 'length $n');
+        }
+      });
+    });
+  });
+
+  group('Base-64 MIME paths agree', () {
+    test('codec: beats url and padding', () {
+      final input = randomBytes(100);
+      final expected = String.fromCharCodes(
+          Base64Codec.mime.encoder.convert(input).toList());
+      expect(
+        toBase64(input, codec: Base64Codec.mime, url: true),
+        expected,
+      );
+      expect(
+        fromBase64(expected, codec: Base64Codec.mime, padding: false),
+        input,
+      );
+    });
+
+    test('input types agree: toBase64(b, codec: Base64Codec.mime)', () {
+      expectInputTypesAgree((b) => toBase64(b, codec: Base64Codec.mime));
+    });
+  });
+
+  group('Base-64 MIME rejection', () {
     test('data after padding', () {
       expect(() => fromBase64('Zg==\r\nZm9v', codec: Base64Codec.mime),
           throwsFormatException);
@@ -190,36 +197,6 @@ void main() {
       }
       for (final s in ['', '\n', '\r\n', ' ', '-', '_', '.']) {
         expect(Base64Codec.wrapped(76, lineSeparator: s), isA<Base64Codec>());
-      }
-    });
-  });
-
-  group('differential', () {
-    test('mime matches dart:convert wrapped at 76', () {
-      for (int n = 0; n < 300; n += 7) {
-        final input = randomBytes(n);
-        final expected = wrap(cvt.base64.encode(input), 76, '\r\n');
-        expect(toBase64(input, codec: Base64Codec.mime), expected);
-        expect(fromBase64(expected, codec: Base64Codec.mime), input);
-      }
-    });
-
-    test('wrapped matches dart:convert for every line length to 40', () {
-      final input = randomBytes(123);
-      final plain = cvt.base64.encode(input);
-      for (int n = 4; n <= 40; n += 4) {
-        final codec = Base64Codec.wrapped(n, lineSeparator: '\n');
-        expect(toBase64(input, codec: codec), wrap(plain, n, '\n'),
-            reason: '$n');
-      }
-    });
-
-    test('decoding matches dart:convert after removing whitespace', () {
-      for (int n = 0; n < 100; n++) {
-        final input = randomBytes(n);
-        final text = wrap(cvt.base64.encode(input), 1 + n % 9, ' \n\t');
-        expect(fromBase64(text, codec: Base64Codec.mime),
-            cvt.base64.decode(text.replaceAll(RegExp(r'\s'), '')));
       }
     });
   });

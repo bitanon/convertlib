@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
@@ -68,7 +71,7 @@ void main() {
     });
   });
 
-  group('BitEncoder argument checks', () {
+  group('BitEncoder rejection', () {
     test('rejects invalid source bit length', () {
       final enc = const BadSourceEncoder();
       expect(

@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';

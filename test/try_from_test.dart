@@ -1,7 +1,10 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
-import './utils.dart';
+import 'utils.dart';
 
 void main() {
   // Each `tryFrom<X>` returns the same bytes as `from<X>` for valid input, and

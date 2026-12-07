@@ -1,322 +1,297 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'dart:convert' as cvt;
 
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
-import './utils.dart';
+import 'utils.dart';
+
+// Expected values: the RFC 4648 section 10 vectors (the URL-safe alphabet
+// gives the same output for them), RFC 3501 section 5.1.3 for imap, and
+// `dart:convert` for the URL-safe characters. The standard, URL-safe, MIME
+// and PEM variants against dart:convert are in compare/; MIME and PEM line
+// wrapping in base64_mime_test.dart.
+
+Matcher _fails(String message) => throwsA(
+    isA<FormatException>().having((e) => e.message, 'message', message));
+
+/// RFC 4648 section 10: [input, padded, unpadded].
+const _rfc4648 = [
+  ['', '', ''],
+  ['f', 'Zg==', 'Zg'],
+  ['fo', 'Zm8=', 'Zm8'],
+  ['foo', 'Zm9v', 'Zm9v'],
+  ['foob', 'Zm9vYg==', 'Zm9vYg'],
+  ['fooba', 'Zm9vYmE=', 'Zm9vYmE'],
+  ['foobar', 'Zm9vYmFy', 'Zm9vYmFy'],
+];
+
+/// RFC 3501 section 5.1.3 gives the mailbox name
+/// "~peter/mail/&U,BTFw-/&ZeVnLIqe-", whose encoded runs are the UTF-16
+/// code units (big-endian) of U+53F0 U+5317 and U+65E5 U+672C U+8A9E.
+const _taipei = [0x53, 0xF0, 0x53, 0x17];
+const _nihongo = [0x65, 0xE5, 0x67, 0x2C, 0x8A, 0x9E];
 
 void main() {
-  group('Test base64', () {
-    test('parameter overrides', () {
-      var inp = [0x3, 0xF1];
-      var out = "A/E=";
-      var npo = "A/E";
-      var act = toBase64(inp);
-      expect(act, equals(out));
-      act = toBase64(
-        inp,
-        codec: Base64Codec.standard,
-      );
-      expect(act, equals(out));
-      act = toBase64(
-        inp,
-        codec: Base64Codec.standard,
-        padding: false,
-      );
-      expect(act, equals(npo));
-      act = toBase64(
-        inp,
-        codec: Base64Codec.standard,
-        url: true,
-      );
-      expect(act, equals(out));
-      act = toBase64(
-        inp,
-        codec: Base64Codec.standard,
-        padding: false,
-        url: true,
-      );
-      expect(act, equals(npo));
-    });
-    test('encoding [0, 0, 0, 0] => AAAAAA==', () {
-      var inp = [0, 0, 0, 0];
-      var out = "AAAAAA==";
-      expect(toBase64(inp), equals(out));
-    });
-    test('decoding AAAAAA== => [0, 0, 0, 0]', () {
-      var inp = [0, 0, 0, 0];
-      var out = "AAAAAA==";
-      expect(fromBase64(out), equals(inp));
-    });
-    test('encoding no padding [0, 0, 0, 0] => AAAAAA', () {
-      var inp = [0, 0, 0, 0];
-      var out = "AAAAAA";
-      var act = toBase64(inp, padding: false);
-      expect(act, equals(out));
-    });
-    test('decoding no padding AAAAAA => [0, 0, 0, 0]', () {
-      var inp = [0, 0, 0, 0];
-      var out = "AAAAAA";
-      expect(fromBase64(out), equals(inp));
-    });
-    test('encoding no padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = cvt.base64Encode(b).replaceAll('=', '');
-        var a = toBase64(b, padding: false);
-        expect(a, r, reason: 'length $i');
-      }
-    });
-    test('decoding no padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = cvt.base64Encode(b).replaceAll('=', '');
-        expect(fromBase64(r), equals(b), reason: 'length $i');
-      }
-    });
-    test('encoding with padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = cvt.base64Encode(b);
-        expect(toBase64(b), r, reason: 'length $i');
-      }
-    });
-    test('decoding with padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = cvt.base64Encode(b);
-        expect(fromBase64(r), equals(b), reason: 'length $i');
-      }
-    });
-    test('encoding <-> decoding no padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = toBase64(b, padding: false);
-        expect(fromBase64(r), equals(b), reason: 'length $i');
-      }
-    });
-    test('encoding <-> decoding with padding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = toBase64(b);
-        expect(fromBase64(r), equals(b), reason: 'length $i');
-      }
-    });
-    test('[bcrypt] encoding <-> decoding', () {
-      for (int i = 0; i < 100; ++i) {
-        var b = randomBytes(i);
-        var r = toBase64(b, codec: Base64Codec.bcrypt);
-        var a = fromBase64(r, codec: Base64Codec.bcrypt);
-        expect(a, equals(b), reason: 'length $i');
-      }
-    });
-    group('cross-alphabet decode leniency', () {
-      // The standard and URL-safe codecs share one RFC-4648 decode table that
-      // maps both `+`/`/` and `-`/`_`, so either alphabet decodes with either
-      // codec. Expected bytes come from `dart:convert` (external oracle), not
-      // from re-encoding with our own codec.
-      test('standard codec decodes URL-safe (- and _) input', () {
-        for (int i = 0; i < 100; ++i) {
-          var b = randomBytes(i);
-          var urlStr = cvt.base64Url.encode(b);
-          expect(fromBase64(urlStr), equals(b), reason: 'length $i');
-        }
+  group('Base-64 encoding known answers', () {
+    for (final v in _rfc4648) {
+      test('RFC 4648 "${v[0]}" -> "${v[1]}", unpadded "${v[2]}"', () {
+        expect(toBase64(v[0].codeUnits), v[1]);
+        expect(toBase64(v[0].codeUnits, padding: false), v[2]);
+        expect(toBase64(v[0].codeUnits, url: true), v[1]);
+        expect(toBase64(v[0].codeUnits, url: true, padding: false), v[2]);
       });
-      test('URL-safe codec decodes standard (+ and /) input', () {
-        for (int i = 0; i < 100; ++i) {
-          var b = randomBytes(i);
-          var stdStr = cvt.base64.encode(b);
-          expect(fromBase64(stdStr, codec: Base64Codec.urlSafe), equals(b),
-              reason: 'length $i');
-        }
-      });
-      test('standard codec decodes "____" (URL-safe alphabet)', () {
-        // [0xFF, 0xFF, 0xFF] encodes to "////" (standard) / "____" (url-safe).
-        expect(fromBase64('____'), equals([0xFF, 0xFF, 0xFF]));
-      });
-      test('URL-safe codec decodes "////" (standard alphabet)', () {
-        expect(fromBase64('////', codec: Base64Codec.urlSafe),
-            equals([0xFF, 0xFF, 0xFF]));
-      });
-    });
-    group('decoding with invalid chars', () {
-      test('Hashlib!', () {
-        expect(
-          () => fromBase64("Hashlib!"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 33 at 7')),
-        );
-      });
-      test('a.10', () {
-        expect(
-          () => fromBase64("a.10"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 46 at 1')),
-        );
-      });
-      test('s*methings', () {
-        expect(
-          () => fromBase64("s*methings"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 42 at 1')),
-        );
-      });
-    });
-    test("decoding with PHC string format B64 (16 bytes)", () {
-      var inp = "gZiV/M1gPc22ElAH/Jh1Hw";
-      var out = fromBase64(inp, padding: false);
-      var res = toBase64(out, padding: false);
-      expect(res, inp);
-      // String "CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno"
-    });
-    test("decoding with PHC string format B64 (32 bytes)", () {
-      var inp = "CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno";
-      var out = fromBase64(inp, padding: false);
-      var res = toBase64(out, padding: false);
-      expect(res, inp);
-    });
-    group('RFC 4648 known-answer vectors', () {
-      // RFC 4648 Section 10 "foobar" test vectors for Base64 (standard
-      // alphabet). Input is the ASCII string passed as `input.codeUnits`.
-      const vectors = <List<String>>[
-        // [input, padded, unpadded]
-        ['', '', ''],
-        ['f', 'Zg==', 'Zg'],
-        ['fo', 'Zm8=', 'Zm8'],
-        ['foo', 'Zm9v', 'Zm9v'],
-        ['foob', 'Zm9vYg==', 'Zm9vYg'],
-        ['fooba', 'Zm9vYmE=', 'Zm9vYmE'],
-        ['foobar', 'Zm9vYmFy', 'Zm9vYmFy'],
-      ];
-      for (var v in vectors) {
-        var input = v[0];
-        var padded = v[1];
-        var unpadded = v[2];
-        test('encoding "$input" => "$padded" (padded)', () {
-          expect(toBase64(input.codeUnits), equals(padded));
-        });
-        test('encoding "$input" => "$unpadded" (no padding)', () {
-          expect(toBase64(input.codeUnits, padding: false), equals(unpadded));
-        });
-        test('decoding "$padded" => "$input" (padded)', () {
-          expect(fromBase64(padded), equals(input.codeUnits));
-        });
-        test('decoding "$unpadded" => "$input" (no padding)', () {
-          expect(fromBase64(unpadded), equals(input.codeUnits));
-        });
-      }
-    });
-    group('decoding with invalid length', () {
-      test('H', () {
-        expect(
-          () => fromBase64("H"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
-      test('Ha', () {
-        expect(
-          () => fromBase64("Ha"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
-      test('HaB', () {
-        expect(
-          () => fromBase64("HaB"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
-      test('Hashl', () {
-        expect(
-          () => fromBase64("Hashl"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
-      test('Hashli', () {
-        expect(
-          () => fromBase64("Hashli"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
-      test('Hashlib', () {
-        expect(
-          () => fromBase64("Hashlib"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
-        );
-      });
+    }
+
+    test('[0, 0, 0, 0] -> "AAAAAA==", unpadded "AAAAAA"', () {
+      expect(toBase64([0, 0, 0, 0]), 'AAAAAA==');
+      expect(toBase64([0, 0, 0, 0], padding: false), 'AAAAAA');
     });
 
-    // The fromBase64 dartdoc examples. Decoding is deliberately more lenient
-    // than dart:convert, which rejects all but `Zg==` here.
-    group('lenient decoding (documented)', () {
-      test('any number of trailing padding characters', () {
-        for (final s in ['Zg', 'Zg=', 'Zg==', 'Zg===']) {
-          expect(fromBase64(s), [0x66], reason: s);
-        }
-      });
-      test('leftover zero bits are discarded', () {
-        expect(fromBase64('A'), <int>[]);
-        expect(fromBase64('AAAAA'), [0, 0, 0]);
-      });
+    test('URL-safe [0, 0, 0] -> "AAAA"', () {
+      expect(toBase64([0, 0, 0], url: true), 'AAAA');
     });
-    group('imap (RFC 3501)', () {
-      // RFC 3501 section 5.1.3 gives the mailbox name
-      // "~peter/mail/&U,BTFw-/&ZeVnLIqe-", whose encoded runs are the UTF-16
-      // code units (big-endian) of U+53F0 U+5317 and U+65E5 U+672C U+8A9E.
-      const taipei = [0x53, 0xF0, 0x53, 0x17];
-      const nihongo = [0x65, 0xE5, 0x67, 0x2C, 0x8A, 0x9E];
-      test('parameter overrides', () {
-        var act = toBase64(
-          taipei,
-          codec: Base64Codec.imap,
-          url: true,
-          padding: true,
-        );
-        expect(act, equals('U,BTFw'));
+
+    // The "foobar" family never emits `+` or `/`, so it cannot exercise the
+    // URL-safe alphabet's `-` (index 62) and `_` (index 63). These inputs
+    // give `+`/`/` in standard Base-64 and must give `-`/`_` URL-safe.
+    for (final b in const [
+      [0xFF, 0xFF, 0xFF], // "////" -> "____"
+      [0xFB, 0xF0], // "+/A=" -> "-_A="
+      [0x03, 0xEF, 0xFF], // "A+//" -> "A-__"
+    ]) {
+      test('URL-safe $b matches dart:convert base64Url, no + or /', () {
+        final url = toBase64(b, url: true);
+        expect(url, cvt.base64Url.encode(b));
+        expect(url, isNot(contains('+')));
+        expect(url, isNot(contains('/')));
       });
-      test('encoding <-> decoding', () {
+    }
+
+    test('imap U+53F0 U+5317 -> "U,BTFw"', () {
+      expect(toBase64(_taipei, codec: Base64Codec.imap), 'U,BTFw');
+    });
+
+    test('imap U+65E5 U+672C U+8A9E -> "ZeVnLIqe"', () {
+      expect(toBase64(_nihongo, codec: Base64Codec.imap), 'ZeVnLIqe');
+    });
+  });
+
+  group('Base-64 decoding known answers', () {
+    for (final v in _rfc4648) {
+      test('RFC 4648 "${v[1]}" and "${v[2]}" -> "${v[0]}"', () {
+        expect(fromBase64(v[1]), v[0].codeUnits);
+        expect(fromBase64(v[2]), v[0].codeUnits);
+      });
+    }
+
+    test('"AAAAAA==" and "AAAAAA" -> [0, 0, 0, 0]', () {
+      expect(fromBase64('AAAAAA=='), [0, 0, 0, 0]);
+      expect(fromBase64('AAAAAA'), [0, 0, 0, 0]);
+    });
+
+    for (final b in const [
+      [0xFF, 0xFF, 0xFF],
+      [0xFB, 0xF0],
+      [0x03, 0xEF, 0xFF],
+    ]) {
+      test('dart:convert base64Url of $b decodes', () {
+        expect(fromBase64(cvt.base64Url.encode(b)), b);
+      });
+    }
+
+    test('imap "U,BTFw" -> U+53F0 U+5317', () {
+      expect(fromBase64('U,BTFw', codec: Base64Codec.imap), _taipei);
+    });
+
+    test('imap "ZeVnLIqe" -> U+65E5 U+672C U+8A9E', () {
+      expect(fromBase64('ZeVnLIqe', codec: Base64Codec.imap), _nihongo);
+    });
+
+    // PHC strings (argon2 and others) store salts and hashes unpadded.
+    for (final phc in const [
+      'gZiV/M1gPc22ElAH/Jh1Hw', // 16 bytes
+      'CWOrkoo7oJBQ/iyh7uJ0LO2aLEfrHwTWllSAxT0zRno', // 32 bytes
+    ]) {
+      test('PHC string "$phc" decodes and encodes back unpadded', () {
+        final bytes = fromBase64(phc, padding: false);
+        expect(bytes, cvt.base64.decode(cvt.base64.normalize(phc)));
+        expect(toBase64(bytes, padding: false), phc);
+      });
+    }
+  });
+
+  group('Base-64 alphabet matches the spec', () {
+    String alpha64(Base64Codec c) => String.fromCharCodes(
+        List.generate(64, (v) => c.encoder.convert([v << 2])[0]));
+    test('base64 standard', () {
+      expect(
+          alpha64(Base64Codec.standard),
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          'abcdefghijklmnopqrstuvwxyz0123456789+/');
+    });
+    test('base64 urlSafe', () {
+      expect(
+          alpha64(Base64Codec.urlSafe),
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          'abcdefghijklmnopqrstuvwxyz0123456789-_');
+    });
+    test('base64 bcrypt', () {
+      expect(
+          alpha64(Base64Codec.bcrypt),
+          './ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          'abcdefghijklmnopqrstuvwxyz0123456789');
+    });
+    test('base64 imap', () {
+      expect(
+          alpha64(Base64Codec.imap),
+          'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+          'abcdefghijklmnopqrstuvwxyz0123456789+,');
+    });
+    test('base64 mime and pem', () {
+      for (final c in [Base64Codec.mime, Base64Codec.pem]) {
+        expect(
+            alpha64(c),
+            'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+            'abcdefghijklmnopqrstuvwxyz0123456789+/');
+      }
+    });
+  });
+
+  group('Base-64 round trip', () {
+    for (final (name, encode, decode) in [
+      ('padded', (List<int> b) => toBase64(b), (String s) => fromBase64(s)),
+      (
+        'unpadded',
+        (List<int> b) => toBase64(b, padding: false),
+        (String s) => fromBase64(s)
+      ),
+      (
+        'URL-safe padded',
+        (List<int> b) => toBase64(b, url: true),
+        (String s) => fromBase64(s)
+      ),
+      (
+        'URL-safe unpadded',
+        (List<int> b) => toBase64(b, url: true, padding: false),
+        (String s) => fromBase64(s)
+      ),
+      (
+        'bcrypt',
+        (List<int> b) => toBase64(b, codec: Base64Codec.bcrypt),
+        (String s) => fromBase64(s, codec: Base64Codec.bcrypt)
+      ),
+      (
+        'imap',
+        (List<int> b) => toBase64(b, codec: Base64Codec.imap),
+        (String s) => fromBase64(s, codec: Base64Codec.imap)
+      ),
+    ]) {
+      test(name, () {
         for (int i = 0; i < 100; ++i) {
           var b = randomBytes(i);
-          var r = toBase64(b, codec: Base64Codec.imap);
-          var a = fromBase64(r, codec: Base64Codec.imap);
-          expect(a, equals(b), reason: 'length $i');
+          expect(decode(encode(b)), b, reason: 'length $i');
         }
       });
-      test('encoding U+53F0 U+5317 => U,BTFw', () {
-        expect(toBase64(taipei, codec: Base64Codec.imap), 'U,BTFw');
+    }
+  });
+
+  group('Base-64 paths agree', () {
+    test('parameter overrides: codec: beats url, padding: still applies', () {
+      const inp = [0x3, 0xF1];
+      expect(toBase64(inp), 'A/E=');
+      expect(toBase64(inp, codec: Base64Codec.standard), 'A/E=');
+      expect(toBase64(inp, codec: Base64Codec.standard, padding: false), 'A/E');
+      expect(toBase64(inp, codec: Base64Codec.standard, url: true), 'A/E=');
+      expect(
+          toBase64(inp, codec: Base64Codec.standard, padding: false, url: true),
+          'A/E');
+    });
+
+    test('parameter overrides: imap ignores url and padding', () {
+      expect(
+          toBase64(_taipei, codec: Base64Codec.imap, url: true, padding: true),
+          'U,BTFw');
+    });
+
+    test('input types agree: toBase64(b)', () {
+      expectInputTypesAgree((b) => toBase64(b));
+      expectInputTypesAgree((b) => toBase64(b, url: true, padding: false));
+    });
+  });
+
+  group('Base-64 lenient decoding (documented)', () {
+    // The standard and URL-safe codecs share one RFC-4648 decode table that
+    // maps both `+`/`/` and `-`/`_`, so either alphabet decodes with either
+    // codec. Expected bytes come from `dart:convert`.
+    test('the standard codec decodes URL-safe (- and _) input', () {
+      for (int i = 0; i < 100; ++i) {
+        var b = randomBytes(i);
+        expect(fromBase64(cvt.base64Url.encode(b)), b, reason: 'length $i');
+      }
+    });
+
+    test('the URL-safe codec decodes standard (+ and /) input', () {
+      for (int i = 0; i < 100; ++i) {
+        var b = randomBytes(i);
+        expect(fromBase64(cvt.base64.encode(b), codec: Base64Codec.urlSafe), b,
+            reason: 'length $i');
+      }
+    });
+
+    test('"____" with the standard codec, "////" with URL-safe', () {
+      // [0xFF, 0xFF, 0xFF] is "////" standard and "____" URL-safe.
+      expect(fromBase64('____'), [0xFF, 0xFF, 0xFF]);
+      expect(
+          fromBase64('////', codec: Base64Codec.urlSafe), [0xFF, 0xFF, 0xFF]);
+    });
+
+    // The fromBase64 dartdoc examples. dart:convert rejects all but `Zg==`.
+    test('any number of trailing padding characters', () {
+      for (final s in ['Zg', 'Zg=', 'Zg==', 'Zg===']) {
+        expect(fromBase64(s), [0x66], reason: s);
+      }
+    });
+
+    test('leftover zero bits are discarded', () {
+      expect(fromBase64('A'), <int>[]);
+      expect(fromBase64('AAAAA'), [0, 0, 0]);
+    });
+  });
+
+  group('Base-64 rejection', () {
+    for (final (input, message) in const [
+      ('Hashlib!', 'Invalid character 33 at 7'),
+      ('a.10', 'Invalid character 46 at 1'),
+      ('s*methings', 'Invalid character 42 at 1'),
+    ]) {
+      test('"$input" throws "$message"', () {
+        expect(() => fromBase64(input), _fails(message));
       });
-      test('encoding U+65E5 U+672C U+8A9E => ZeVnLIqe', () {
-        expect(toBase64(nihongo, codec: Base64Codec.imap), 'ZeVnLIqe');
+    }
+
+    for (final input in ['H', 'Ha', 'HaB', 'Hashl', 'Hashli', 'Hashlib']) {
+      test('"$input": invalid length or non-zero trailing bits', () {
+        expect(() => fromBase64(input),
+            _fails('Invalid length or non-zero trailing bits'));
       });
-      test('decoding U,BTFw => U+53F0 U+5317', () {
-        expect(fromBase64('U,BTFw', codec: Base64Codec.imap), taipei);
-      });
-      test('decoding ZeVnLIqe => U+65E5 U+672C U+8A9E', () {
-        expect(fromBase64('ZeVnLIqe', codec: Base64Codec.imap), nihongo);
-      });
-      test('decoding rejects / in place of ,', () {
-        expect(
-          () => fromBase64('U/BTFw', codec: Base64Codec.imap),
-          throwsFormatException,
-        );
-      });
-      test('decoding rejects = padding', () {
-        expect(
-          () => fromBase64('Zg==', codec: Base64Codec.imap),
-          throwsFormatException,
-        );
-      });
-      test('decoding rejects an invalid length', () {
-        expect(
-          () => fromBase64('B', codec: Base64Codec.imap),
-          throwsFormatException,
-        );
-      });
+    }
+
+    test('imap rejects / in place of ,', () {
+      expect(() => fromBase64('U/BTFw', codec: Base64Codec.imap),
+          throwsFormatException);
+    });
+
+    test('imap rejects = padding', () {
+      expect(() => fromBase64('Zg==', codec: Base64Codec.imap),
+          throwsFormatException);
+    });
+
+    test('imap rejects an invalid length', () {
+      expect(() => fromBase64('B', codec: Base64Codec.imap),
+          throwsFormatException);
     });
   });
 }

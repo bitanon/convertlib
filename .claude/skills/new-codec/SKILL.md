@@ -102,24 +102,29 @@ Add both files in **alphabetical** order. Tests import
 
 ## 6. Tests: `test/<name>_test.dart`
 
-Write and run them as the `testing` skill describes, in these groups:
+Write and run them as the `testing` skill describes, in these groups, each
+named after the codec (`'Base-N encoding known answers'`); copy the shape of
+`test/base36_test.dart`:
 
-1. **parameter overrides:** `codec:` beats the flags;
-2. **encoding <-> decoding:** random roundtrips at lengths 0..99 per variant
-   (`randomBytes`; `randomCodePoints`/`randomNumbers` for wider domains, never
-   `Uint8List`);
-3. **encoding** known answers from the spec (RFC 4648 set: `""`, `f`, `fo`,
+1. **encoding known answers** from the spec (RFC 4648 set: `""`, `f`, `fo`,
    `foo`, `foob`, `fooba`, `foobar`);
-4. **decoding** known answers, including alternate case if accepted;
-5. **invalid input:** bad chars and bad lengths each `throwsFormatException`;
-6. **differential:** every variant against the step 1 reference.
+2. **decoding known answers**, including alternate case if accepted;
+3. **alphabet matches the spec:** each value encoded once gives the
+   variant's full alphabet string, as written in README.md;
+4. **round trip:** random inputs at lengths 0..99 per variant
+   (`randomBytes`; `randomCodePoints`/`randomNumbers` for wider domains,
+   never `Uint8List`);
+5. **paths agree:** `codec:` beats the flags; `expectInputTypesAgree` for
+   each encoder;
+6. **rejection:** bad chars and bad lengths each throw the documented
+   message.
 
-Also add to `test/differential_test.dart`:
+A vector table longer than a screen goes in
+`test/fixtures/<name>_vectors.dart`.
 
-- each variant's **full alphabet string** to its "alphabet strings" group;
-- the reference comparison to its random group.
-
-That way the preflight fuzz gate covers the new codec.
+Then add `test/compare/<name>_test.dart`: every variant against the step 1
+reference, over random inputs from `seeded()` (`test/compare/fuzz.dart`) for
+`rounds` rounds, so the preflight fuzz gate covers the new codec.
 
 ## 7. README.md
 

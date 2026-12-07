@@ -1,3 +1,6 @@
+// Copyright (c) 2026, Sudipto Chandra
+// All rights reserved. Check LICENSE file for details.
+
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
@@ -6,7 +9,7 @@ void expectError<T>(Function fun, String message) {
 }
 
 void main() {
-  group('Modular Crypt Format', () {
+  group('Crypt known answers', () {
     group('on valid string', () {
       test('including all parts', () {
         var v =
