@@ -34,8 +34,44 @@ String makeAsciiText(int length) {
   );
 }
 
-String _text(int size, bool ascii) =>
-    ascii ? makeAsciiText(size) : makeText(size);
+/// The kinds of text decoded: each takes a different path of the decoder.
+enum Script {
+  /// 1, 2, 3 and 4-byte sequences in turn ([makeText]).
+  mixed,
+
+  /// `A`-`Z` only ([makeAsciiText]).
+  ascii,
+
+  /// Latin-1 letters: ASCII with one accented letter in four (2 bytes each).
+  latin1,
+
+  /// Cyrillic words (2 bytes each) separated by spaces.
+  cyrillic,
+
+  /// CJK ideographs (3 bytes each).
+  cjk,
+}
+
+String _make(int length, Script script) {
+  switch (script) {
+    case Script.mixed:
+      return makeText(length);
+    case Script.ascii:
+      return makeAsciiText(length);
+    case Script.latin1:
+      return String.fromCharCodes(List<int>.generate(
+          length, (i) => (i & 3) == 3 ? 0xE0 + (i % 32) : 0x61 + (i % 26)));
+    case Script.cyrillic:
+      return String.fromCharCodes(List<int>.generate(
+          length, (i) => i % 7 == 6 ? 0x20 : 0x430 + ((i * 5) % 32)));
+    case Script.cjk:
+      return String.fromCharCodes(
+          List<int>.generate(length, (i) => 0x4E00 + ((i * 7919) % 0x5000)));
+  }
+}
+
+String _text(int size, bool ascii, [Script script = Script.mixed]) =>
+    _make(size, ascii ? Script.ascii : script);
 
 class ConvertlibUtf8Encode extends SyncBenchmark {
   final String text;
@@ -79,8 +115,9 @@ class DartConvertUtf8Encode extends SyncBenchmark {
 class ConvertlibUtf8Decode extends SyncBenchmark {
   final Uint8List encoded;
 
-  ConvertlibUtf8Decode(int size, {bool ascii = false})
-      : encoded = cvt.utf8.encode(_text(size, ascii)),
+  ConvertlibUtf8Decode(int size,
+      {bool ascii = false, Script script = Script.mixed})
+      : encoded = cvt.utf8.encode(_text(size, ascii, script)),
         super('convertlib', size);
 
   @override
@@ -92,8 +129,9 @@ class ConvertlibUtf8Decode extends SyncBenchmark {
 class ConvertlibUtf8ByteDecode extends SyncBenchmark {
   final Uint8List encoded;
 
-  ConvertlibUtf8ByteDecode(int size, {bool ascii = false})
-      : encoded = cvt.utf8.encode(_text(size, ascii)),
+  ConvertlibUtf8ByteDecode(int size,
+      {bool ascii = false, Script script = Script.mixed})
+      : encoded = cvt.utf8.encode(_text(size, ascii, script)),
         super('convertlib[convert]', size);
 
   @override
@@ -105,8 +143,9 @@ class ConvertlibUtf8ByteDecode extends SyncBenchmark {
 class DartConvertUtf8Decode extends SyncBenchmark {
   final Uint8List encoded;
 
-  DartConvertUtf8Decode(int size, {bool ascii = false})
-      : encoded = cvt.utf8.encode(_text(size, ascii)),
+  DartConvertUtf8Decode(int size,
+      {bool ascii = false, Script script = Script.mixed})
+      : encoded = cvt.utf8.encode(_text(size, ascii, script)),
         super('dart:convert', size);
 
   @override
@@ -127,7 +166,7 @@ void main(List<String> args) => runMain(args, () async {
                 ],
             'encode, ASCII only': (size) => [
                   ConvertlibUtf8Encode(size, ascii: true),
-                  ConvertlibUtf8ByteEncode(size),
+                  ConvertlibUtf8ByteEncode(size, ascii: true),
                   DartConvertUtf8Encode(size, ascii: true),
                 ],
             'decode': (size) => [
@@ -137,9 +176,19 @@ void main(List<String> args) => runMain(args, () async {
                 ],
             'decode, ASCII only': (size) => [
                   ConvertlibUtf8Decode(size, ascii: true),
-                  ConvertlibUtf8ByteDecode(size),
+                  ConvertlibUtf8ByteDecode(size, ascii: true),
                   DartConvertUtf8Decode(size, ascii: true),
                 ],
+            for (final (name, script) in [
+              ('Latin-1', Script.latin1),
+              ('Cyrillic', Script.cyrillic),
+              ('CJK', Script.cjk),
+            ])
+              'decode, $name': (size) => [
+                    ConvertlibUtf8Decode(size, script: script),
+                    ConvertlibUtf8ByteDecode(size, script: script),
+                    DartConvertUtf8Decode(size, script: script),
+                  ],
           },
           groupHeader: 'Operation');
     });

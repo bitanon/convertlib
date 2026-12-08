@@ -27,6 +27,14 @@ ISO-8859-1 and ASCII codecs, and typed-data helpers for bytes, words and numbers
   - `readUint16/32/64(bytes, offset)` and `writeUint16/32/64(bytes, offset,
 value)` read and write a word at any offset of a byte list, in either
     byte order.
+- ⚡ **Performance**
+  - `fromUtf8` (`UTF8Decoder.decode`) is faster than `dart:convert` from
+    1 KB on the VM: about 1.8-2.1x for Latin-1 text (accented letters now
+    build a one-byte string), 1.5x for CJK, and 1.1-1.2x for Cyrillic and
+    mixed text. Below 128 bytes, input that is not all ASCII is decoded by
+    `dart:convert`, which builds short strings faster (mixed text at 32 B:
+    323 ns to 231 ns). Decoding to code points (`UTF8Codec.decode`) is up
+    to 11% faster.
 
 # 4.0.0
 

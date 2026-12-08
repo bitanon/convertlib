@@ -23,3 +23,30 @@ two disagree.
   (random, all 0xFF, leading zeros) against `BigInt` on `-p vm,node` and
   `-P wasm`; for a scan, every length, start offset (views at 0-15) and
   bad-byte position against a byte-at-a-time reference.
+- **UTF-8 decoding** (`lib/src/codecs/utf8/utf8.dart`):
+  - The fast loop has four lead classes. Bad leads fail their class's
+    check: `x < 0xC2` in the 2-byte branch, and `x - 0xF0` makes
+    0xF5..0xFF decode above U+10FFFF in the 4-byte one. A surrogate is
+    `(y & 0xF800) == 0xD800`; the 4-byte range test is
+    `(y - 0x10000) >>> 20 != 0`. `_fail` and `_skip` re-classify from
+    scratch, so the loop only has to accept exactly the well-formed
+    sequences.
+  - `vm:unsafe:no-bounds-checks` is on `decode`, `convert`, `_decode` and
+    `_tail`; the comment above `convert` holds the in-range proof
+    (`p < end` for reads, `n <= p` for writes). Keep it true when
+    changing a step.
+  - 2- and 3-byte runs stay in inner loops: +10-17% on Cyrillic and CJK,
+    -5-13% on the benchmark's fixed 1-2-3-4-byte cycle.
+  - `decode` keeps Latin-1 output in a `Uint8List` (4x on Latin-1 text),
+    and hands input under 128 bytes that is not all ASCII to
+    `dart:convert` (crossover with our loop: ~100 B for CJK, ~250 B for
+    Cyrillic and mixed text). Re-measure the threshold if the loop gets
+    faster.
+  - `benchmark/utf8.dart` has decode groups per script (mixed, ASCII,
+    Latin-1, Cyrillic, CJK); time all of them, since changes trade one
+    script for another.
+  - **Proof:** a scratch step function of the old and new loop body over
+    every lead with every continuation byte (2^28 4-byte steps), compiled
+    to native and to JS for node; then `decode` and `convert` against
+    `dart:convert` over lengths 0..700 per script, corrupted bytes and
+    each input type, strict and lenient.

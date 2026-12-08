@@ -1,12 +1,11 @@
 // Copyright (c) 2024, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
+import 'dart:convert' as cvt;
 import 'dart:typed_data';
 
-import '../../core/codec.dart';
-import '../../core/bit.dart';
+import '../../../convertlib.dart';
 import '../../core/chunked.dart';
-import '../../typed_data.dart' show toUint8List;
 import 'utf8_ascii.dart' if (dart.library.io) 'utf8_ascii_io.dart';
 
 /*
@@ -52,7 +51,71 @@ final class UTF8Encoder extends BitEncoder {
 
   @override
   @pragma('vm:prefer-inline')
-  Uint8List convert(List<int> input) => _encode(input, input.length << 2);
+  Uint8List convert(List<int> input) {
+    int len = input.length;
+    int l = 0, p = 0, x, y;
+    var out = Uint8List(len << 2);
+    while (p < len) {
+      x = input[p];
+
+      // Case: negative code
+      if (x < 0) {
+        throw FormatException('Negative code $x at $p');
+      }
+
+      // Case: Exceeds range
+      else if (x > 0x0010FFFF) {
+        throw FormatException('Invalid code $x at $p');
+      }
+
+      // Case: 1-byte ASCII run
+      if (x <= 0x7F) {
+        out[l++] = x;
+        p++;
+        continue;
+      }
+
+      // Case: 2-byte
+      if (x <= 0x7FF) {
+        out[l++] = 0xC0 | (x >>> 6);
+        out[l++] = 0x80 | (x & 0x3F);
+        p++;
+        continue;
+      }
+
+      // Case: 3-byte (rest of the Basic Multilingual Plane, sans surrogates)
+      if (x <= 0xFFFF && (x < 0xD800 || x > 0xDFFF)) {
+        out[l++] = 0xE0 | (x >>> 12);
+        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
+        out[l++] = 0x80 | (x & 0x3F);
+        p++;
+        continue;
+      }
+
+      // Case: 4-byte, either a scalar in U+10000..U+10FFFF or a UTF-16
+      // high surrogate combined with the following low surrogate into one.
+      if (x <= 0xDBFF) {
+        p++;
+        if (p >= len) {
+          throw FormatException('Unpaired high surrogate $x at ${p - 1}');
+        }
+        y = input[p];
+        if (y < 0xDC00 || y > 0xDFFF) {
+          throw FormatException('Invalid surrogate pair ($x, $y) at $p');
+        }
+        x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
+      } else if (x <= 0xDFFF) {
+        throw FormatException('Unpaired low surrogate $x at $p');
+      }
+      out[l++] = 0xF0 | (x >>> 18);
+      out[l++] = 0x80 | ((x >>> 12) & 0x3F);
+      out[l++] = 0x80 | ((x >>> 6) & 0x3F);
+      out[l++] = 0x80 | (x & 0x3F);
+      p++;
+    }
+
+    return l == out.length ? out : out.sublist(0, l);
+  }
 
   /// Encodes the UTF-16 code units of [input] into a UTF-8 octet sequence.
   //
@@ -62,7 +125,9 @@ final class UTF8Encoder extends BitEncoder {
   // grows on the first non-ASCII unit to 3 octets per remaining unit (a
   // surrogate pair is two units for four octets).
   Uint8List encode(String input) {
-    int len = input.length, l, p = 0, x, y;
+    int l, p = 0, x, y;
+
+    final len = input.length;
     var out = Uint8List(len);
     while (p < len) {
       x = input.codeUnitAt(p);
@@ -72,109 +137,56 @@ final class UTF8Encoder extends BitEncoder {
     if (p == len) {
       return out;
     }
+
     var grown = Uint8List(p + (len - p) * 3);
     for (l = 0; l < p; l++) {
       grown[l] = out[l];
     }
     out = grown;
+
     while (p < len) {
       x = input.codeUnitAt(p);
+
       if (x < 0x80) {
         out[l++] = x;
         p++;
-      } else if (x < 0x800) {
+        continue;
+      }
+      if (x < 0x800) {
         out[l++] = 0xC0 | (x >>> 6);
         out[l++] = 0x80 | (x & 0x3F);
         p++;
-      } else if (x < 0xD800 || x > 0xDFFF) {
+        continue;
+      }
+
+      if (x < 0xD800 || x > 0xDFFF) {
         out[l++] = 0xE0 | (x >>> 12);
         out[l++] = 0x80 | ((x >>> 6) & 0x3F);
         out[l++] = 0x80 | (x & 0x3F);
         p++;
-      } else {
-        // A high surrogate followed by a low one is one 4-octet sequence.
-        if (x > 0xDBFF) {
-          throw FormatException('Unpaired low surrogate $x at $p');
-        }
-        if (p + 1 >= len) {
-          throw FormatException('Unpaired high surrogate $x at $p');
-        }
-        y = input.codeUnitAt(p + 1);
-        if (y < 0xDC00 || y > 0xDFFF) {
-          throw FormatException('Invalid surrogate pair ($x, $y) at ${p + 1}');
-        }
-        x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
-        out[l++] = 0xF0 | (x >>> 18);
-        out[l++] = 0x80 | ((x >>> 12) & 0x3F);
-        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
-        out[l++] = 0x80 | (x & 0x3F);
-        p += 2;
+        continue;
       }
+
+      // A high surrogate followed by a low one is one 4-octet sequence.
+      if (x > 0xDBFF) {
+        throw FormatException('Unpaired low surrogate $x at $p');
+      }
+      if (p + 1 >= len) {
+        throw FormatException('Unpaired high surrogate $x at $p');
+      }
+      y = input.codeUnitAt(p + 1);
+      if (y < 0xDC00 || y > 0xDFFF) {
+        throw FormatException('Invalid surrogate pair ($x, $y) at ${p + 1}');
+      }
+      x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
+      out[l++] = 0xF0 | (x >>> 18);
+      out[l++] = 0x80 | ((x >>> 12) & 0x3F);
+      out[l++] = 0x80 | ((x >>> 6) & 0x3F);
+      out[l++] = 0x80 | (x & 0x3F);
+      p += 2;
     }
+
     return l == out.length ? out : out.sublist(0, l);
-  }
-
-  // Encodes the code points in [input] into a buffer of [capacity] octets.
-  static Uint8List _encode(List<int> input, int capacity) {
-    int len = input.length;
-    int l = 0, p = 0, x, y;
-    var out = Uint8List(capacity);
-    while (p < len) {
-      x = input[p];
-      // Case: negative code
-      if (x < 0) {
-        throw FormatException('Negative code $x at $p');
-      }
-      // Case: Exceeds range
-      else if (x > 0x0010FFFF) {
-        throw FormatException('Invalid code $x at $p');
-      }
-      // Case: 1-byte ASCII run
-      else if (x <= 0x7F) {
-        out[l++] = x;
-        p++;
-      }
-      // Case: 2-byte
-      else if (x <= 0x7FF) {
-        out[l++] = 0xC0 | (x >>> 6);
-        out[l++] = 0x80 | (x & 0x3F);
-        p++;
-      }
-      // Case: 3-byte (rest of the Basic Multilingual Plane, sans surrogates)
-      else if (x <= 0xFFFF && (x < 0xD800 || x > 0xDFFF)) {
-        out[l++] = 0xE0 | (x >>> 12);
-        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
-        out[l++] = 0x80 | (x & 0x3F);
-        p++;
-      }
-      // Case: 4-byte, either a scalar in U+10000..U+10FFFF or a UTF-16
-      // high surrogate combined with the following low surrogate into one.
-      else {
-        if (x <= 0xDBFF) {
-          p++;
-          if (p >= len) {
-            throw FormatException('Unpaired high surrogate $x at ${p - 1}');
-          }
-          y = input[p];
-          if (y < 0xDC00 || y > 0xDFFF) {
-            throw FormatException('Invalid surrogate pair ($x, $y) at $p');
-          }
-          x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
-        } else if (x <= 0xDFFF) {
-          throw FormatException('Unpaired low surrogate $x at $p');
-        }
-        out[l++] = 0xF0 | (x >>> 18);
-        out[l++] = 0x80 | ((x >>> 12) & 0x3F);
-        out[l++] = 0x80 | ((x >>> 6) & 0x3F);
-        out[l++] = 0x80 | (x & 0x3F);
-        p++;
-      }
-    }
-
-    if (l == out.length) {
-      return out;
-    }
-    return out.sublist(0, l);
   }
 }
 
@@ -225,22 +237,34 @@ final class UTF8Decoder extends BitDecoder {
   // The loop in [_decode] accepts only well-formed sequences, testing each in
   // as few branches as possible:
   //
-  // - Lead bytes are classified by range: 0xC2..0xDF starts 2 bytes,
-  //   0xE0..0xEF 3 bytes, and 0xF0..0xF4 4 bytes. Every other non-ASCII byte
-  //   (a continuation byte, 0xC0, 0xC1, or 0xF5..0xFF) is never a valid lead.
+  // - A non-ASCII byte below 0xE0 is taken as a 2-byte lead, below 0xF0 as a
+  //   3-byte lead, and any other as a 4-byte lead. A 2-byte lead must be at
+  //   least 0xC2 (below is a continuation byte or overlong), and `x - 0xF0`
+  //   makes 0xF5..0xFF decode above U+10FFFF.
   // - `c ^ 0x80` is 0..0x3F exactly when `c` is a continuation byte
   //   0x80..0xBF, so OR-ing them tests all continuation bytes at once.
-  // - Overlong forms, surrogates, and values above U+10FFFF are rejected by a
-  //   range check on the decoded value.
+  // - Overlong forms, surrogates (`(y & 0xF800) == 0xD800`), and values
+  //   above U+10FFFF (`(y - 0x10000) >>> 20 != 0`) are rejected by a range
+  //   check on the decoded value.
+  //
+  // - A run of 2-byte or 3-byte sequences stays in its own inner loop, which
+  //   tests only that the next lead is of the same kind.
   //
   // The loop runs while at least 4 bytes remain, so no sequence can run past
   // the end and no length checks are needed. [_tail] decodes the last bytes.
   // On anything else the loop stops: [_fail] reports the exact reason, or,
   // with [allowMalformed], `U+FFFD` replaces the bytes [_skip] counts.
+  //
+  // Bounds checks are off in the decoding functions. Every index is in range:
+  // input reads are below `p + 4 <= b.length` in the loop and tested against
+  // the length in [_tail], and each step writes at most as many values as it
+  // reads bytes, so `n <= p < b.length` and `out`, of length `b.length`,
+  // always has room.
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   List<int> convert(List<int> encoded) {
-    var bytes = _toBytes(encoded, allowMalformed);
+    var bytes = asUint8List(encoded, clip: allowMalformed);
     int len = bytes.length;
     var out = Uint32List(len);
     int n = _decode(bytes, 0, out, 0, false, allowMalformed);
@@ -253,48 +277,67 @@ final class UTF8Decoder extends BitDecoder {
   /// that emits UTF-16 code units in a single pass. Unless [allowMalformed]
   /// is set, throws a [FormatException] if [encoded] is not a valid UTF-8
   /// octet sequence, including any element outside `0..255`.
+  @pragma('vm:unsafe:no-bounds-checks')
   String decode(List<int> encoded) {
-    int p, n;
-    var bytes = _toBytes(encoded, allowMalformed);
-    int len = bytes.length;
+    int p, n, x, c;
+    final bytes = asUint8List(encoded, clip: allowMalformed);
+    final len = bytes.length;
 
     // ASCII bytes are already UTF-16 code units: all-ASCII input becomes the
-    // string directly, and a leading ASCII run is copied as is.
+    // string directly.
     p = asciiPrefix(bytes, len);
     if (p == len) {
       return String.fromCharCodes(bytes);
     }
-    var out = Uint16List(len);
-    for (n = 0; n < p; n++) {
-      out[n] = bytes[n];
+
+    // A string from a [Uint16List] costs a fixed ~100 ns and a scan of every
+    // unit, which `dart:convert` avoids: below [_short] bytes it is faster.
+    // Its output is the same; on an error, the code below gives the message.
+    if (len < _short) {
+      try {
+        return cvt.utf8.decode(bytes, allowMalformed: allowMalformed);
+      } on FormatException {
+        // Rejected: decode again below to throw the exact error.
+      }
+    }
+
+    // Latin-1 text (code points up to U+00FF: ASCII and the leads 0xC2 and
+    // 0xC3) is kept one byte per unit, as long as it lasts: a string from a
+    // [Uint8List] is a plain copy, about 50x faster than from a [Uint16List].
+    Uint16List out;
+    n = p;
+    if ((bytes[p] & 0xFE) == 0xC2) {
+      final one = Uint8List(len)..setRange(0, p, bytes);
+      while (p < len) {
+        x = bytes[p];
+        if (x < 0x80) {
+          one[n++] = x;
+          p++;
+        } else if ((x & 0xFE) == 0xC2 &&
+            p + 1 < len &&
+            ((c = bytes[p + 1]) ^ 0x80) <= 0x3F) {
+          one[n++] = ((x & 0x1F) << 6) | (c & 0x3F);
+          p += 2;
+        } else {
+          break;
+        }
+      }
+      if (p == len) {
+        return String.fromCharCodes(one, 0, n);
+      }
+      out = Uint16List(len)..setRange(0, n, one);
+    } else {
+      out = Uint16List(len)..setRange(0, p, bytes);
     }
 
     n = _decode(bytes, p, out, n, true, allowMalformed);
     return String.fromCharCodes(out, 0, n);
   }
 
-  // Returns [input] as a [Uint8List], copying it if needed. An element
-  // outside 0..255 is clipped to its low 8 bits if [clip] is true, as
-  // `Uint8List.fromList` does, and throws otherwise.
-  @pragma('vm:prefer-inline')
-  static Uint8List _toBytes(List<int> input, bool clip) {
-    if (input is Uint8List) {
-      return input;
-    }
-    if (clip) {
-      return toUint8List(input);
-    }
-    int i, x, n = input.length;
-    var out = Uint8List(n);
-    for (i = 0; i < n; i++) {
-      x = input[i];
-      if (x < 0 || x > 0xFF) {
-        throw FormatException('Invalid byte $x at $i');
-      }
-      out[i] = x;
-    }
-    return out;
-  }
+  // Inputs shorter than this many bytes, unless all ASCII, are decoded to a
+  // string by `dart:convert`: measured faster up to about 128 bytes of CJK
+  // and 250 bytes of Cyrillic or mixed text.
+  static const int _short = 128;
 
   // Decodes [b] from [p] into [out] from [n], and returns the new length of
   // [out]. A code point above U+FFFF is written as one value, or as a UTF-16
@@ -304,6 +347,7 @@ final class UTF8Decoder extends BitDecoder {
   // Inlined so each caller gets a copy for its own typed [out] list, with the
   // constant [utf16] branch folded away.
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   static int _decode(
     Uint8List b,
     int p,
@@ -312,48 +356,62 @@ final class UTF8Decoder extends BitDecoder {
     bool utf16,
     bool lenient,
   ) {
-    int x, y, c1, c2, c3, end = b.length - 3;
+    int x, y, c1, c2, c3;
+    final end = b.length - 3;
     while (true) {
+      fast:
       while (p < end) {
         x = b[p];
         if (x < 0x80) {
           out[n++] = x;
           p++;
-        } else if (x < 0xC2) {
-          break;
         } else if (x < 0xE0) {
-          c1 = b[p + 1];
-          if ((c1 ^ 0x80) > 0x3F) break;
-          out[n++] = ((x & 0x1F) << 6) | (c1 & 0x3F);
-          p += 2;
+          while (true) {
+            c1 = b[p + 1];
+            if (x < 0xC2 || (c1 ^ 0x80) > 0x3F) break fast;
+            out[n++] = ((x & 0x1F) << 6) | (c1 & 0x3F);
+            p += 2;
+            if (p >= end) break;
+            x = b[p];
+            if (x < 0x80 || x >= 0xE0) break;
+          }
         } else if (x < 0xF0) {
-          c1 = b[p + 1];
-          c2 = b[p + 2];
-          if (((c1 ^ 0x80) | (c2 ^ 0x80)) > 0x3F) break;
-          y = ((x & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
-          if (y < 0x800 || (y >= 0xD800 && y <= 0xDFFF)) break;
-          out[n++] = y;
-          p += 3;
-        } else if (x < 0xF5) {
+          while (true) {
+            c1 = b[p + 1];
+            c2 = b[p + 2];
+            y = ((x & 0xF) << 12) | ((c1 & 0x3F) << 6) | (c2 & 0x3F);
+            if (((c1 ^ 0x80) | (c2 ^ 0x80)) > 0x3F ||
+                y < 0x800 ||
+                (y & 0xF800) == 0xD800) {
+              break fast;
+            }
+            out[n++] = y;
+            p += 3;
+            if (p >= end) break;
+            x = b[p];
+            if (x < 0xE0 || x >= 0xF0) break;
+          }
+        } else {
           c1 = b[p + 1];
           c2 = b[p + 2];
           c3 = b[p + 3];
-          if (((c1 ^ 0x80) | (c2 ^ 0x80) | (c3 ^ 0x80)) > 0x3F) break;
-          y = ((x & 0x7) << 18) |
-              ((c1 & 0x3F) << 12) |
-              ((c2 & 0x3F) << 6) |
-              (c3 & 0x3F);
-          if (y < 0x10000 || y > 0x10FFFF) break;
+          // The code point minus 0x10000: 0..0xFFFFF when valid.
+          y = (((x - 0xF0) << 18) |
+                  ((c1 & 0x3F) << 12) |
+                  ((c2 & 0x3F) << 6) |
+                  (c3 & 0x3F)) -
+              0x10000;
+          if (((c1 ^ 0x80) | (c2 ^ 0x80) | (c3 ^ 0x80)) > 0x3F ||
+              (y >>> 20) != 0) {
+            break;
+          }
           if (utf16) {
-            y -= 0x10000;
             out[n++] = 0xD800 | (y >>> 10);
             out[n++] = 0xDC00 | (y & 0x3FF);
           } else {
-            out[n++] = y;
+            out[n++] = y + 0x10000;
           }
           p += 4;
-        } else {
-          break;
         }
       }
       if (p >= end) {
@@ -368,6 +426,7 @@ final class UTF8Decoder extends BitDecoder {
   // Decodes the last bytes of [b], from [p], into [out] from [n], and returns
   // the new length of [out]. Fewer than 4 bytes remain, so there is no 4-byte
   // sequence, and every value fits both a code point and a UTF-16 code unit.
+  @pragma('vm:unsafe:no-bounds-checks')
   static int _tail(Uint8List b, int p, List<int> out, int n, bool lenient) {
     int x, y, k, len = b.length;
     while (p < len) {
