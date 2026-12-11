@@ -34,8 +34,14 @@ value)` read and write a word at any offset of a byte list, in either
     mixed text. Below 128 bytes, input that is not all ASCII is decoded by
     `dart:convert`, which builds short strings faster (mixed text at 32 B:
     323 ns to 231 ns); input that starts with a byte order mark is not, so
-    the mark is still kept as U+FEFF. Decoding to code points (`UTF8Codec.decode`) is up
-    to 11% faster.
+    the mark is still kept as U+FEFF. Decoding to code points
+    (`UTF8Codec.decode`) is up to 11% faster.
+- 🐛 **Fixes**
+  - `toQuotedPrintable` and the `standard` and `binary` quoted-printable
+    encoders no longer throw a `RangeError` on input where most bytes are
+    escaped, such as binary data or text in a non-Latin script: 51 to 72
+    or 126 to 145 bytes that are all escaped threw, and a chunked encoding
+    could throw the same way. Output that did not throw is unchanged.
 
 # 4.0.0
 

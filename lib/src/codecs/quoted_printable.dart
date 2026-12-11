@@ -89,9 +89,11 @@ class _QPEncoder extends ByteEncoder {
       _QPEncoderSink(this, sink);
 
   // The most characters [n] bytes encode to: 3 per byte, and a soft line
-  // break of 3 after each line of at least 73.
+  // break of 3 before at most one byte in 25, as 25 escapes of 3 fill a
+  // line. A chunk that starts at the end of a line adds a break before its
+  // first byte.
   @pragma('vm:prefer-inline')
-  static int _capacity(int n) => 3 * n + 3 * (3 * (n ~/ 73) + 1);
+  static int _capacity(int n) => 3 * n + 3 * (n ~/ 25 + 1);
 
   @override
   Uint8List convert(List<int> input) {
