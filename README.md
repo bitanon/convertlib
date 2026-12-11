@@ -14,7 +14,7 @@
   <a href="https://pub.dev/packages/convertlib/score"><img src="https://img.shields.io/pub/likes/convertlib?logo=dart" alt="likes"></a>
   <a href="https://pub.dev/packages/convertlib/score"><img src="https://img.shields.io/pub/points/convertlib?logo=dart&amp;color=teal" alt="pub points"></a>
   <a href="https://codecov.io/gh/bitanon/convertlib"><img src="https://codecov.io/gh/bitanon/convertlib/graph/badge.svg?token=ISIYJ8MNI0" alt="codecov"></a>
-  <a href="https://github.com/bitanon/convertlib/actions/workflows/test.yml"><img src="https://github.com/bitanon/convertlib/actions/workflows/test.yml/badge.svg?branch=master" alt="test"></a>
+  <a href="https://github.com/bitanon/convertlib/actions/workflows/test.yml"><img src="https://github.com/bitanon/convertlib/actions/workflows/test.yml/badge.svg?branch=main" alt="test"></a>
 </p>
 
 <p align="center">
@@ -100,7 +100,7 @@ void main() {
 ```
 
 Every snippet in this README is also a runnable program in the
-[example](https://github.com/bitanon/convertlib/tree/master/example) folder.
+[example](https://github.com/bitanon/convertlib/tree/main/example) folder.
 
 ## 🧬 Supported codecs
 

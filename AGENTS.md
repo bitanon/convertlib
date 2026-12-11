@@ -37,7 +37,7 @@ dart run benchmark/benchmark.dart --quick --filter='Base-64 /'  # one suite row,
 dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
 ```
 
-No build step. `master` is the only branch. Every `scripts/*.sh` has a `.bat`
+No build step. `main` is the only branch. Every `scripts/*.sh` has a `.bat`
 twin for Windows development. Keep both, and change them together.
 
 **Benchmark numbers come from a reference machine only:** the owner's
