@@ -67,6 +67,11 @@ class _State {
 
   /// The number of input elements the last call converted.
   int consumed = 0;
+
+  /// Whether the last decoding stopped at a run of spaces and tabs, after a
+  /// `=` or not, that reaches the end of its input: more spaces and tabs
+  /// leave it stopped at the same place.
+  bool spaces = false;
 }
 
 /// Writes each byte that is a printable ASCII character other than `=` as it
@@ -276,6 +281,7 @@ class _QPDecoder extends ByteDecoder {
   int _decode(List<int> encoded, bool last, Uint8List out, _State state) {
     final int n = encoded.length;
     int i = 0, k, p = 0, x, d1, d2;
+    bool spaces = false;
     while (i < n) {
       x = encoded[i];
       if (x < 0 || x > 0xFF) {
@@ -294,7 +300,10 @@ class _QPDecoder extends ByteDecoder {
           // a soft line break, with any spaces a transport added
           for (k = i + 1; k < n && _isSpace(encoded[k]); k++) {}
           if (k == n) {
-            if (!last) break;
+            if (!last) {
+              spaces = true;
+              break;
+            }
             i = n;
             continue;
           }
@@ -327,7 +336,10 @@ class _QPDecoder extends ByteDecoder {
       } else if (_isSpace(x)) {
         // spaces that end a line are dropped
         for (k = i + 1; k < n && _isSpace(encoded[k]); k++) {}
-        if (k == n && !last) break;
+        if (k == n && !last) {
+          spaces = true;
+          break;
+        }
         if (k == n || encoded[k] == _cr || encoded[k] == _lf) {
           i = k;
           continue;
@@ -341,6 +353,7 @@ class _QPDecoder extends ByteDecoder {
       }
     }
     state.consumed = i;
+    state.spaces = spaces;
     return p;
   }
 }
@@ -363,7 +376,14 @@ class _QPDecoderSink extends ChunkedSink {
 
   @override
   void add(Iterable<int> chunk) {
-    final data = join(chunk);
+    final List<int> list = chunk is List<int> ? chunk : List<int>.of(chunk);
+    // More of the run of spaces and tabs the input stopped at: hold it too,
+    // without copying and decoding the run again.
+    if (_state.spaces && _allSpaces(list)) {
+      extend(list);
+      return;
+    }
+    final data = join(list);
     _run(data, false);
     hold(data, _state.consumed);
   }
@@ -373,6 +393,15 @@ class _QPDecoderSink extends ChunkedSink {
     final data = join(const <int>[]);
     if (data.isNotEmpty) _run(data, true);
     sink.close();
+  }
+
+  // Whether every element of [list] is a space or a tab.
+  @pragma('vm:prefer-inline')
+  static bool _allSpaces(List<int> list) {
+    for (int i = 0; i < list.length; i++) {
+      if (!_isSpace(list[i])) return false;
+    }
+    return true;
   }
 }
 

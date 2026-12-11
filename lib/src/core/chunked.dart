@@ -37,6 +37,9 @@ class ChunkedSink implements Sink<Iterable<int>> {
   List<int> _rest = <int>[];
   bool _padded = false;
 
+  // Whether [_rest] is a growable list that [extend] may add to.
+  bool _growable = false;
+
   // With [block] 0: the number of elements of [_rest] in use while it is a
   // byte buffer, and whether a value outside a byte made it a plain list.
   int _size = 0;
@@ -100,6 +103,23 @@ class ChunkedSink implements Sink<Iterable<int>> {
   @pragma('vm:prefer-inline')
   void hold(List<int> data, int start) {
     _rest = data.sublist(start);
+    _growable = false;
+  }
+
+  /// Adds the [chunk] to the held-back input without converting it: for a
+  /// chunk that converting would only hold back too, like more of a run of
+  /// spaces that a decoder holds until the run ends.
+  ///
+  /// The held input grows in place, so a run sent in many small chunks
+  /// takes time linear in its length, where [join] would copy it, and the
+  /// converter scan it, once per chunk. Not for a [block] of 0.
+  void extend(List<int> chunk) {
+    if (chunk.isEmpty) return;
+    if (!_growable) {
+      _rest = List<int>.of(_rest);
+      _growable = true;
+    }
+    _rest.addAll(chunk);
   }
 
   /// Adds the [output] of a conversion to the [sink], unless it is empty.

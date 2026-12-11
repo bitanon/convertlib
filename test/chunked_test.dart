@@ -341,6 +341,70 @@ void main() {
     });
   });
 
+  group('chunked: long whitespace runs, one element per chunk', () {
+    // A decoder holds a run of whitespace until it sees what follows. Each
+    // chunk used to copy and rescan the run held so far, so a run sent one
+    // element at a time took time quadratic in its length: 40,000 spaces
+    // took seconds, and these runs minutes. The output must equal the
+    // conversion of the whole.
+    const n = 200000;
+    final spaces = List.filled(n, 0x20);
+    final mixed = List.generate(n, (i) => i.isEven ? 0x20 : 0x09);
+    // The adds run without a pause, where a test timeout can not fire, so
+    // the loop checks the time itself.
+    const limit = Duration(seconds: 20);
+    List<int> oneByOne(
+        cvt.Converter<Iterable<int>, Iterable<int>> c, List<int> input) {
+      final out = _Collect();
+      final sink = c.startChunkedConversion(out);
+      final watch = Stopwatch()..start();
+      for (int i = 0; i < input.length; i++) {
+        sink.add([input[i]]);
+        if (i % 4096 == 0 && watch.elapsed > limit) {
+          fail('$i elements took more than $limit');
+        }
+      }
+      sink.close();
+      return out.out;
+    }
+
+    test('quoted-printable', () {
+      final decoder = QuotedPrintableCodec.standard.decoder;
+      for (final run in [spaces, mixed]) {
+        for (final input in [
+          [...run, 0x61], // kept: text follows
+          [...run, 0x0D, 0x0A, 0x61], // dropped: the line ends
+          [...run], // dropped: the input ends
+          [0x3D, ...run, 0x0D, 0x0A, 0x61], // a soft line break
+          [0x3D, ...run], // a soft line break at the end
+          [0x3D, ...run, 0x61], // a `=` kept as it is
+        ]) {
+          expect(oneByOne(decoder, input), decoder.convert(input),
+              reason: 'starts ${input.take(2)}, ends ${input.last}');
+        }
+      }
+    });
+
+    test('Ascii85', () {
+      final decoder = Base85Codec.standard.decoder;
+      final group = '87cURD]i,"Ebo80'.codeUnits;
+      for (final run in [spaces, mixed]) {
+        for (final input in [
+          [...run, ...group], // before the first group
+          [...group.take(2), ...run, ...group.skip(2)], // inside a group
+          [0x3C, 0x7E, ...group, ...run, 0x7E, 0x3E], // before `~>`
+        ]) {
+          expect(oneByOne(decoder, input), decoder.convert(input),
+              reason: 'starts ${input.take(2)}');
+        }
+        // `~` and `>` apart are not the end of a frame, in both.
+        final apart = [...group, 0x7E, ...run, 0x3E];
+        expect(outcome(() => oneByOne(decoder, apart)),
+            outcome(() => decoder.convert(apart)));
+      }
+    });
+  });
+
   group('chunked known answers, one element per chunk', () {
     List<int> oneByOne(
         cvt.Converter<Iterable<int>, Iterable<int>> c, List<int> input) {

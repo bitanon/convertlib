@@ -119,14 +119,23 @@ class _Ascii85Sink extends ChunkedSink {
 
   @override
   void add(Iterable<int> chunk) {
-    final data = join(chunk);
+    final List<int> list = chunk is List<int> ? chunk : List<int>.of(chunk);
+    // Whitespace between the characters is ignored, so more of it adds no
+    // group, and the input held back stays held: keep it without copying
+    // and scanning the held input again.
+    if (_started && _allSpaces(list)) {
+      extend(list);
+      return;
+    }
+    final data = join(list);
     int i, x, c = 0, m = 0, n = data.length, s = 0, b, e = n;
     if (!_started) {
       while (s < n && _isSpace(data[s])) {
         s++;
       }
       if (s + 1 >= n) {
-        hold(data, 0);
+        // The leading whitespace is skipped: hold only what follows it.
+        hold(data, s);
         return;
       }
       _started = true;
@@ -152,6 +161,15 @@ class _Ascii85Sink extends ChunkedSink {
       emit(convert(data, s, b, false));
     }
     hold(data, b);
+  }
+
+  // Whether every element of [list] is whitespace.
+  @pragma('vm:prefer-inline')
+  static bool _allSpaces(List<int> list) {
+    for (int i = 0; i < list.length; i++) {
+      if (!_isSpace(list[i])) return false;
+    }
+    return true;
   }
 }
 

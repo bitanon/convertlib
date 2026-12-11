@@ -50,6 +50,11 @@ value)` read and write a word at any offset of a byte list, in either
     to text with `。`, `．` or `｡` (U+3002, U+FF0E, U+FF61), which read as
     a dot and would make it look like two labels. Valid domain names are not
     affected.
+  - Chunked decoding of quoted-printable and Ascii85 (`Base85Codec.standard`)
+    now takes time linear in a run of whitespace that arrives in many small
+    chunks, such as a stream from the network. Each chunk copied and scanned
+    the run held so far again: 40,000 spaces, one per chunk, took about
+    7 seconds on the VM. The output is unchanged.
 - 📝 **Documentation**
   - `PunycodeCodec.standard`, `toPunycode` and `fromPunycode` say that
     their time grows with the square of the length: limit untrusted input.
