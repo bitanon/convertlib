@@ -211,8 +211,7 @@ void main() {
     void rejects(String s, Base85Codec codec, String message) {
       expect(
         () => fromBase85(s, codec: codec),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', message)),
+        throwsWith<FormatException>('FormatException: $message'),
         reason: s,
       );
       expect(tryFromBase85(s, codec: codec), isNull);
@@ -231,8 +230,8 @@ void main() {
       for (final x in [0x100000030, -0xFFFFFFD0]) {
         expect(
           () => Base85Codec.z85.decoder.convert([x, 0x30, 0x30, 0x30, 0x30]),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character $x at 0')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character $x at 0'),
         );
       }
     });
@@ -253,12 +252,16 @@ void main() {
     });
     test('Z85 lengths that are not whole groups', () {
       rejects('HelloWorl', Base85Codec.z85, 'Invalid length');
-      expect(() => toBase85([1, 2, 3], codec: Base85Codec.z85),
-          throwsFormatException);
+      expect(
+          () => toBase85([1, 2, 3], codec: Base85Codec.z85),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length 3: not a multiple of 4'));
     });
     test('IPv6 lengths and range', () {
-      expect(() => toBase85([1, 2, 3], codec: Base85Codec.ipv6),
-          throwsFormatException);
+      expect(
+          () => toBase85([1, 2, 3], codec: Base85Codec.ipv6),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length 3: not 16 bytes'));
       rejects('0' * 19, Base85Codec.ipv6, 'Invalid length 19: not 20');
       rejects('~' * 20, Base85Codec.ipv6, 'Invalid value: above 128 bits');
       rejects('${'0' * 19}"', Base85Codec.ipv6, 'Invalid character 34 at 19');

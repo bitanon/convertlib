@@ -125,17 +125,23 @@ void main() {
   });
 
   group('Base-36 rejection', () {
-    for (final s in ['-1', 'ab c', 'a_b', '0.1', 'é']) {
+    for (final (s, message) in [
+      ('-1', 'FormatException: Invalid character 45 at 0'),
+      ('ab c', 'FormatException: Invalid character 32 at 2'),
+      ('a_b', 'FormatException: Invalid character 95 at 1'),
+      ('0.1', 'FormatException: Invalid character 46 at 1'),
+      ('é', 'FormatException: Invalid character 233 at 0'),
+    ]) {
       test('"$s"', () {
-        expect(() => fromBase36(s), throwsFormatException);
+        expect(() => fromBase36(s), throwsWith<FormatException>(message));
         expect(tryFromBase36(s), isNull);
       });
     }
     test('error names the character and position', () {
       expect(
         () => fromBase36('abc!'),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 33 at 3')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 33 at 3'),
       );
     });
     test('valid input is not null', () {

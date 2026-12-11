@@ -10,9 +10,6 @@ import 'utils.dart';
 // digit; for one or two bytes that is `toRadixString(8)` of the number
 // (0xFF is 377, 0xFFFF is 177777).
 
-Matcher _fails(String message) => throwsA(
-    isA<FormatException>().having((e) => e.message, 'message', message));
-
 /// [bytes, octal] pairs that hold both ways.
 const _vectors = [
   (<int>[], ''),
@@ -84,15 +81,22 @@ void main() {
       ('01a1', 'Invalid character 97 at 2'),
     ]) {
       test('"$input" throws "$message"', () {
-        expect(() => fromOctal(input), _fails(message));
+        expect(() => fromOctal(input),
+            throwsWith<FormatException>('FormatException: $message'));
       });
     }
 
     // Regression: the decoder masked each code unit with 0xFF, so U+0137
     // (low byte 0x37, '7') decoded as the digit 7.
     test('U+0137 and U+0130 are not octal digits', () {
-      expect(() => fromOctal('ķ'), throwsFormatException);
-      expect(() => fromOctal('0000000İ'), throwsFormatException);
+      expect(
+          () => fromOctal('ķ'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 311 at 0'));
+      expect(
+          () => fromOctal('0000000İ'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 304 at 7'));
       expect(tryFromOctal('ķ'), isNull);
     });
   });

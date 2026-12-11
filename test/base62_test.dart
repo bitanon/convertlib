@@ -109,18 +109,25 @@ void main() {
   });
 
   group('Base-62 rejection', () {
-    for (final s in ['-1', 'ab c', 'a_b', 'a+b', 'é']) {
+    for (final (s, message) in [
+      ('-1', 'FormatException: Invalid character 45 at 0'),
+      ('ab c', 'FormatException: Invalid character 32 at 2'),
+      ('a_b', 'FormatException: Invalid character 95 at 1'),
+      ('a+b', 'FormatException: Invalid character 43 at 1'),
+      ('é', 'FormatException: Invalid character 233 at 0'),
+    ]) {
       test('"$s"', () {
-        expect(() => fromBase62(s), throwsFormatException);
-        expect(() => fromBase62(s, lowerFirst: true), throwsFormatException);
+        expect(() => fromBase62(s), throwsWith<FormatException>(message));
+        expect(() => fromBase62(s, lowerFirst: true),
+            throwsWith<FormatException>(message));
         expect(tryFromBase62(s), isNull);
       });
     }
     test('error names the character and position', () {
       expect(
         () => fromBase62('abc='),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 61 at 3')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 61 at 3'),
       );
     });
   });

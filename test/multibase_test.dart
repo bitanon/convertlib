@@ -130,7 +130,10 @@ void main() {
   group('Multibase rejection', () {
     test('an empty text or an unknown prefix', () {
       for (final s in ['', '1rest', 'Qrest', '/rest', 'prest', 'xrest']) {
-        expect(() => fromMultibase(s), throwsFormatException,
+        final message =
+            s.isEmpty ? 'Empty multibase text' : 'Unknown multibase prefix';
+        expect(() => fromMultibase(s),
+            throwsWith<FormatException>('FormatException: $message'),
             reason: cvt.jsonEncode(s));
         expect(tryFromMultibase(s), isNull);
       }
@@ -152,8 +155,8 @@ void main() {
       final text = toMultibase(yesMani, Multibase.base58Btc);
       expect(
           () => fromMultibase(text, bases: {Multibase.base64}),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Multibase base58btc is not accepted')));
+          throwsWith<FormatException>(
+              'FormatException: Multibase base58btc is not accepted'));
       expect(tryFromMultibase(text, bases: const []), isNull);
       // Not decoded: Base-58 of a megabyte takes many seconds.
       final long = 'z${'2' * 1000000}';
@@ -161,38 +164,52 @@ void main() {
       // An unknown prefix is still reported as such.
       expect(
           () => fromMultibase('1abc', bases: Multibase.values),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Unknown multibase prefix')));
+          throwsWith<FormatException>(
+              'FormatException: Unknown multibase prefix'));
     });
 
     test('decode checks its own prefix', () {
-      expect(() => Multibase.base16.decode('z7paNL19xttacUY'),
-          throwsFormatException);
-      expect(() => Multibase.base16.decode(''), throwsFormatException);
+      expect(
+          () => Multibase.base16.decode('z7paNL19xttacUY'),
+          throwsWith<FormatException>(
+              'FormatException: Not base16: the prefix is not f'));
+      expect(
+          () => Multibase.base16.decode(''),
+          throwsWith<FormatException>(
+              'FormatException: Not base16: the prefix is not f'));
     });
 
     test('padding in an encoding without it', () {
-      for (final s in ['vf5in683dc5n6i811=', 'bpfsxgidnmfxgsibb=', 'me===']) {
-        expect(() => fromMultibase(s), throwsFormatException, reason: s);
+      for (final (s, message) in [
+        ('vf5in683dc5n6i811=', 'Padding in base32hex, which has none'),
+        ('bpfsxgidnmfxgsibb=', 'Invalid character 61 at 16'),
+        ('me===', 'Invalid character 61 at 1'),
+      ]) {
+        expect(() => fromMultibase(s),
+            throwsWith<FormatException>('FormatException: $message'),
+            reason: s);
       }
       // the padded twins accept it
       expect(fromMultibase('t01smasp0dlgmsq9044======'), [0, ...yesMani]);
     });
 
     test('a character outside the encoding', () {
-      for (final s in [
-        '02',
-        '78',
-        '9a',
-        'fzz',
-        'b1',
-        'k!',
-        'z0',
-        'm!',
-        'R~',
-        'h0',
+      for (final (s, message) in [
+        ('02', 'Invalid character 50 at 0'),
+        ('78', 'Invalid character 56 at 0'),
+        ('9a', 'Invalid character 97 at 0'),
+        ('fzz', 'Invalid character 122 at 1'),
+        ('b1', 'Invalid character 49 at 0'),
+        ('k!', 'Invalid character 33 at 0'),
+        ('z0', 'Invalid character 48 at 0'),
+        ('m!', 'Invalid character 33 at 0'),
+        // two characters: one alone fails the length check first
+        ('R~~', 'Invalid character 126 at 0'),
+        ('h0', 'Invalid character 48 at 0'),
       ]) {
-        expect(() => fromMultibase(s), throwsFormatException, reason: s);
+        expect(() => fromMultibase(s),
+            throwsWith<FormatException>('FormatException: $message'),
+            reason: s);
       }
     });
   });

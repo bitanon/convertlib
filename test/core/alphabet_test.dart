@@ -4,6 +4,8 @@
 import 'dart:convert' as cvt;
 
 import 'package:test/test.dart';
+
+import '../utils.dart';
 import 'package:convertlib/src/core/alphabet.dart';
 
 final b64codes =
@@ -88,16 +90,14 @@ void main() {
     test('Decoder throws for invalid bit size', () {
       expect(
         () => AlphabetDecoder(bits: 1, alphabet: [2]).convert([20, 40, 40, 24]),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'source')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (source): should be between 2 to 64: 1'),
       );
       expect(
         () =>
             AlphabetDecoder(bits: 128, alphabet: [2]).convert([20, 40, 40, 24]),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'source')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (source): should be between 2 to 64: 128'),
       );
     });
 
@@ -108,8 +108,8 @@ void main() {
       );
       expect(
         () => dec.convert([40]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 40 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 40 at 0'),
       );
     });
 
@@ -119,8 +119,8 @@ void main() {
       final dec = AlphabetDecoder(bits: 5, alphabet: badAlphabet);
       expect(
         () => dec.convert([10]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 10 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 10 at 0'),
       );
     });
 
@@ -132,13 +132,13 @@ void main() {
       );
       expect(
         () => dec.convert([20, 40, 39]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 39 at 2')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 39 at 2'),
       );
       expect(
         () => dec.convert([20, 40, 40, 24]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 24 at 3')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 24 at 3'),
       );
     });
 
@@ -150,8 +150,8 @@ void main() {
       );
       expect(
         () => dec.convert([1]),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid length or non-zero trailing bits')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid length or non-zero trailing bits'),
       );
     });
 
@@ -224,8 +224,8 @@ void main() {
       );
       expect(
         () => dec.convert('?'.codeUnits),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 63 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 63 at 0'),
       );
     });
   });
@@ -305,15 +305,13 @@ void main() {
     test('Encoder throws for invalid bit size', () {
       expect(
         () => AlphabetEncoder(bits: 1, alphabet: [0, 1]).convert([0]),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'target')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (target): should be between 2 to 64: 1'),
       );
       expect(
         () => AlphabetEncoder(bits: 128, alphabet: [0, 1]).convert([0]),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'target')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (target): should be between 2 to 64: 128'),
       );
     });
 

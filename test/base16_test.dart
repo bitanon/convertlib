@@ -20,9 +20,6 @@ const _buffer = [
 const _bufferLower = 'f40b153fde383f6f39401638203773b28ae6fb';
 const _bufferUpper = 'F40B153FDE383F6F39401638203773B28AE6FB';
 
-Matcher _fails(String message) => throwsA(
-    isA<FormatException>().having((e) => e.message, 'message', message));
-
 void main() {
   group('Base-16 encoding known answers', () {
     // RFC 4648 section 10: [input, lower, upper].
@@ -153,11 +150,12 @@ void main() {
       'ÿ0': 'Invalid character 255 at 0',
     }.entries) {
       test('decoder input types agree: "$input" throws "$message"', () {
-        expect(() => fromHex(input), _fails(message));
+        expect(() => fromHex(input),
+            throwsWith<FormatException>('FormatException: $message'));
         expect(() => decoder.convert(Uint8List.fromList(input.codeUnits)),
-            _fails(message));
+            throwsWith<FormatException>('FormatException: $message'));
         expect(() => decoder.convert(List<int>.of(input.codeUnits)),
-            _fails(message));
+            throwsWith<FormatException>('FormatException: $message'));
       });
     }
   });
@@ -170,7 +168,8 @@ void main() {
       ('something', 'Invalid character 103 at 8'),
     ]) {
       test('"$input" throws "$message"', () {
-        expect(() => fromHex(input), _fails(message));
+        expect(() => fromHex(input),
+            throwsWith<FormatException>('FormatException: $message'));
         expect(tryFromHex(input), isNull);
       });
     }
@@ -178,20 +177,33 @@ void main() {
     // Regression: the decoder masked each code unit with 0xFF, so U+0130 and
     // U+0131 (low bytes '0' and '1') decoded as [0x01].
     test('U+0130 U+0131 and U+0141 are not hex digits', () {
-      expect(() => fromHex('İı'), throwsFormatException);
-      expect(() => fromHex('0Ł'), throwsFormatException);
+      expect(
+          () => fromHex('İı'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 305 at 1'));
+      expect(
+          () => fromHex('0Ł'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 321 at 1'));
       expect(tryFromHex('İı'), isNull);
     });
 
     test('code units above 0xFF name their value', () {
-      expect(() => fromHex('İ0'), _fails('Invalid character 304 at 0'));
-      expect(() => Base16Codec.lower.decoder.convert([0x30, 0x141]),
-          _fails('Invalid character 321 at 1'));
+      expect(
+          () => fromHex('İ0'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 304 at 0'));
+      expect(
+          () => Base16Codec.lower.decoder.convert([0x30, 0x141]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 321 at 1'));
     });
 
     test('negative values name their value', () {
-      expect(() => Base16Codec.lower.decoder.convert([-1, 0x30]),
-          _fails('Invalid character -1 at 0'));
+      expect(
+          () => Base16Codec.lower.decoder.convert([-1, 0x30]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character -1 at 0'));
     });
   });
 }

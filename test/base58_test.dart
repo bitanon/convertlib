@@ -156,23 +156,39 @@ void main() {
 
   group('Base-58 rejection', () {
     // 0, O, I, and l are left out of the Bitcoin alphabet.
-    for (final s in ['0', 'O', 'I', 'l', '2m0', '1O', '+', ' 2m', 'ı']) {
+    for (final (s, message) in [
+      ('0', 'FormatException: Invalid character 48 at 0'),
+      ('O', 'FormatException: Invalid character 79 at 0'),
+      ('I', 'FormatException: Invalid character 73 at 0'),
+      ('l', 'FormatException: Invalid character 108 at 0'),
+      ('2m0', 'FormatException: Invalid character 48 at 2'),
+      ('1O', 'FormatException: Invalid character 79 at 1'),
+      ('+', 'FormatException: Invalid character 43 at 0'),
+      (' 2m', 'FormatException: Invalid character 32 at 0'),
+      ('ı', 'FormatException: Invalid character 305 at 0'),
+    ]) {
       test('"$s"', () {
-        expect(() => fromBase58(s), throwsFormatException);
+        expect(() => fromBase58(s), throwsWith<FormatException>(message));
         expect(tryFromBase58(s), isNull);
       });
     }
     test('error names the character and position', () {
       expect(
         () => fromBase58('2mIx'),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid character 73 at 2')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 73 at 2'),
       );
     });
     test('decoder rejects codes outside the table', () {
       final d = Base58Codec.standard.decoder;
-      expect(() => d.convert([-1]), throwsFormatException);
-      expect(() => d.convert([0x31, 0x1000]), throwsFormatException);
+      expect(
+          () => d.convert([-1]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character -1 at 0'));
+      expect(
+          () => d.convert([0x31, 0x1000]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 4096 at 1'));
     });
     test('valid input is not null', () {
       expect(tryFromBase58('2m'), 'f'.codeUnits);

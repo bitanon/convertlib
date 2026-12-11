@@ -83,20 +83,33 @@ void main() {
 
     // The forms an encoder must not write. Each run decodes as Python 3
     // decodes ('+' + run + '-').decode('utf-7'): `AGE` to `a`, `AOk` to `é`.
+    // Each maps to the lenient output and the strict error.
     final lenientOnly = {
-      '&AGE-': 'a', // printable ASCII encoded
-      '&AOk-&AOk-': '$eAcute$eAcute', // two runs in a row
-      '&AOk': eAcute, // no closing -
-      '&AOk.x': '$eAcute.x', // the run ends at the first other character
-      'a& b': 'a& b', // an & that starts nothing is kept
-      'a&': 'a&',
-      'caf$eAcute': 'caf$eAcute', // raw non-ASCII
-      'a\tb': 'a\tb', // a control character
+      // printable ASCII encoded
+      '&AGE-': ('a', 'Printable ASCII 97 encoded at 0'),
+      // two runs in a row
+      '&AOk-&AOk-': (
+        '$eAcute$eAcute',
+        'Encoded run right after another at 5',
+      ),
+      // no closing -
+      '&AOk': (eAcute, 'Encoded run without its - at 0'),
+      // the run ends at the first other character
+      '&AOk.x': ('$eAcute.x', 'Encoded run without its - at 0'),
+      // an & that starts nothing is kept
+      'a& b': ('a& b', 'Invalid & at 1'),
+      'a&': ('a&', 'Invalid & at 1'),
+      // raw non-ASCII
+      'caf$eAcute': ('caf$eAcute', 'Invalid character 233 at 3'),
+      // a control character
+      'a\tb': ('a\tb', 'Invalid character 9 at 1'),
     };
-    lenientOnly.forEach((input, output) {
+    lenientOnly.forEach((input, expected) {
+      final (output, message) = expected;
       test('lenient accepts ${cvt.jsonEncode(input)}', () {
         expect(fromImapUtf7(input, lenient: true), output);
-        expect(() => fromImapUtf7(input), throwsFormatException);
+        expect(() => fromImapUtf7(input),
+            throwsWith<FormatException>('FormatException: $message'));
       });
     });
   });
@@ -144,34 +157,76 @@ void main() {
     // first four runs too (a partial character, non-zero padding bits). It
     // keeps unpaired surrogates, but they are not text, so both decoders
     // reject them.
+    // Each maps to why, then the error, and the lenient error when it differs.
     final undecodable = {
-      '&AO-': 'an odd number of bytes',
-      '&AOkA-': 'an odd number of bytes, with zero bits',
-      '&AOkA6QDpA-': 'an extra character of zero bits',
-      '&AOl-': 'non-zero leftover bits',
-      '&2D0-': 'an unpaired high surrogate',
-      '&3gA-': 'an unpaired low surrogate',
-      '&2D3YPQ-': 'a high surrogate not followed by a low one',
-      '&2D0-&3gA-': 'a pair split between two runs',
-      'a&b': 'an & before a character run that cannot be decoded',
+      '&AO-': (
+        'an odd number of bytes',
+        'Encoded run with extra characters at 0',
+        null
+      ),
+      '&AOkA-': (
+        'an odd number of bytes, with zero bits',
+        'Encoded run with extra characters at 0',
+        null
+      ),
+      '&AOkA6QDpA-': (
+        'an extra character of zero bits',
+        'Encoded run with extra characters at 0',
+        null
+      ),
+      '&AOl-': (
+        'non-zero leftover bits',
+        'Encoded run with non-zero leftover bits at 0',
+        null,
+      ),
+      '&2D0-': (
+        'an unpaired high surrogate',
+        'Unpaired surrogate 55357 in the run at 0',
+        null
+      ),
+      '&3gA-': (
+        'an unpaired low surrogate',
+        'Unpaired surrogate 56832 in the run at 0',
+        null
+      ),
+      '&2D3YPQ-': (
+        'a high surrogate not followed by a low one',
+        'Unpaired surrogate 55357 in the run at 0',
+        null
+      ),
+      '&2D0-&3gA-': (
+        'a pair split between two runs',
+        'Unpaired surrogate 55357 in the run at 0',
+        null
+      ),
+      'a&b': (
+        'an & before a character run that cannot be decoded',
+        'Encoded run without its - at 1',
+        'Encoded run with extra characters at 1',
+      ),
     };
-    undecodable.forEach((input, why) {
+    undecodable.forEach((input, expected) {
+      final (why, message, lenientMessage) = expected;
       test('${cvt.jsonEncode(input)}: $why', () {
-        expect(() => fromImapUtf7(input), throwsFormatException);
-        expect(() => fromImapUtf7(input, lenient: true), throwsFormatException);
+        expect(() => fromImapUtf7(input),
+            throwsWith<FormatException>('FormatException: $message'));
+        expect(
+            () => fromImapUtf7(input, lenient: true),
+            throwsWith<FormatException>(
+                'FormatException: ${lenientMessage ?? message}'));
         expect(tryFromImapUtf7(input, lenient: true), isNull);
       });
     });
 
     test('the encoder rejects an unpaired surrogate', () {
-      for (final units in [
-        [0xD83D],
-        [0xDE00],
-        [0xD83D, 0x41],
-        [0x41, 0xD83D],
+      for (final (units, message) in [
+        ([0xD83D], 'Unpaired surrogate 55357 at 0'),
+        ([0xDE00], 'Unpaired surrogate 56832 at 0'),
+        ([0xD83D, 0x41], 'Unpaired surrogate 55357 at 0'),
+        ([0x41, 0xD83D], 'Unpaired surrogate 55357 at 1'),
       ]) {
         expect(() => toImapUtf7(String.fromCharCodes(units)),
-            throwsFormatException,
+            throwsWith<FormatException>('FormatException: $message'),
             reason: '$units');
       }
     });

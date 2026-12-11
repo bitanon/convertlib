@@ -14,9 +14,6 @@ import 'utils.dart';
 // and PEM variants against dart:convert are in compare/; MIME and PEM line
 // wrapping in base64_mime_test.dart.
 
-Matcher _fails(String message) => throwsA(
-    isA<FormatException>().having((e) => e.message, 'message', message));
-
 /// RFC 4648 section 10: [input, padded, unpadded].
 const _rfc4648 = [
   ['', '', ''],
@@ -268,30 +265,39 @@ void main() {
       ('s*methings', 'Invalid character 42 at 1'),
     ]) {
       test('"$input" throws "$message"', () {
-        expect(() => fromBase64(input), _fails(message));
+        expect(() => fromBase64(input),
+            throwsWith<FormatException>('FormatException: $message'));
       });
     }
 
     for (final input in ['H', 'Ha', 'HaB', 'Hashl', 'Hashli', 'Hashlib']) {
       test('"$input": invalid length or non-zero trailing bits', () {
-        expect(() => fromBase64(input),
-            _fails('Invalid length or non-zero trailing bits'));
+        expect(
+            () => fromBase64(input),
+            throwsWith<FormatException>(
+                'FormatException: Invalid length or non-zero trailing bits'));
       });
     }
 
     test('imap rejects / in place of ,', () {
-      expect(() => fromBase64('U/BTFw', codec: Base64Codec.imap),
-          throwsFormatException);
+      expect(
+          () => fromBase64('U/BTFw', codec: Base64Codec.imap),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 47 at 1'));
     });
 
     test('imap rejects = padding', () {
-      expect(() => fromBase64('Zg==', codec: Base64Codec.imap),
-          throwsFormatException);
+      expect(
+          () => fromBase64('Zg==', codec: Base64Codec.imap),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 61 at 2'));
     });
 
     test('imap rejects an invalid length', () {
-      expect(() => fromBase64('B', codec: Base64Codec.imap),
-          throwsFormatException);
+      expect(
+          () => fromBase64('B', codec: Base64Codec.imap),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'));
     });
   });
 }

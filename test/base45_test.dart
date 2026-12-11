@@ -128,8 +128,7 @@ void main() {
     void rejects(List<int> s, String message) {
       expect(
         () => Base45Codec.standard.decoder.convert(s),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', message)),
+        throwsWith<FormatException>('FormatException: $message'),
         reason: '$s',
       );
       if (s.every((x) => x >= 0 && x <= 0xFFFF)) {
@@ -139,8 +138,7 @@ void main() {
       if (s.every((x) => x >= 0 && x <= 0xFF)) {
         expect(
           () => Base45Codec.standard.decoder.convert(Uint8List.fromList(s)),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', message)),
+          throwsWith<FormatException>('FormatException: $message'),
           reason: 'Uint8List $s',
         );
       }

@@ -4,6 +4,8 @@
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
+import '../utils.dart';
+
 class Bits3to8Encoder extends BitEncoder {
   const Bits3to8Encoder();
   @override
@@ -76,9 +78,8 @@ void main() {
       final enc = const BadSourceEncoder();
       expect(
         () => enc.convert(const []),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'source')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (source): should be between 2 to 64: 1'),
       );
     });
 
@@ -86,9 +87,8 @@ void main() {
       final enc = const BadTargetEncoder();
       expect(
         () => enc.convert(const []),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'target')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (target): should be between 2 to 64: 65'),
       );
     });
   });

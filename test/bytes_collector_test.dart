@@ -7,6 +7,8 @@ import 'dart:typed_data';
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
+import 'utils.dart';
+
 class TestCollector extends ByteCollector {
   @override
   final Uint8List bytes;
@@ -137,7 +139,10 @@ void main() {
 
     test('base85 Z85 rejects a length not a multiple of 4', () {
       final c = TestCollector(Uint8List.fromList([1, 2, 3]));
-      expect(() => c.base85(codec: Base85Codec.z85), throwsFormatException);
+      expect(
+          () => c.base85(codec: Base85Codec.z85),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length 3: not a multiple of 4'));
     });
 
     test('bech32 NIP-19 npub known answer', () {
@@ -165,7 +170,10 @@ void main() {
       final fit = TestCollector(Uint8List(51));
       expect(fit.bech32('a').length, 90);
       final long = TestCollector(Uint8List(52));
-      expect(() => long.bech32('a'), throwsArgumentError);
+      expect(
+          () => long.bech32('a'),
+          throwsWith<ArgumentError>(
+              'Invalid argument (words): too long: 92 characters, above 90: 84'));
       expect(long.bech32('a', codec: Bech32Codec.lightning).length, 92);
     });
 
@@ -196,8 +204,7 @@ void main() {
         final c = TestCollector(Uint8List(1));
         const msg = 'Invalid bit length. '
             'It must be a number between 8 to 64 and a multiple of 8.';
-        final matcher = throwsA(
-            isA<ArgumentError>().having((e) => e.message, 'message', msg));
+        final matcher = throwsWith<ArgumentError>('Invalid argument(s): $msg');
         expect(() => c.number(7), matcher);
         expect(() => c.number(65), matcher);
         expect(() => c.number(12), matcher);
@@ -266,7 +273,10 @@ void main() {
 
       final bad = Uint8List.fromList([0x41, 0xC3, 0x28, 0xE0, 0x80, 0x80]);
       expect(() => cvt.utf8.decode(bad), throwsFormatException);
-      expect(() => TestCollector(bad).utf8(), throwsFormatException);
+      expect(
+          () => TestCollector(bad).utf8(),
+          throwsWith<FormatException>(
+              'FormatException: Invalid continuation byte 40 at 2'));
       expect(TestCollector(bad).utf8(allowMalformed: true),
           cvt.utf8.decode(bad, allowMalformed: true));
     });
@@ -278,8 +288,14 @@ void main() {
       expect(c([0xFF, 0xFE, 0x41, 0x00]).utf16(bom: true), 'A');
       expect(c([0xFE, 0xFF, 0x00, 0x41]).utf16(), '﻿A');
       expect(c([0x41, 0x00]).utf16(codec: UTF16Codec.littleEndian), 'A');
-      expect(() => c([0x00, 0x41, 0x00]).utf16(), throwsFormatException);
-      expect(() => c([0xD8, 0x00]).utf16(), throwsFormatException);
+      expect(
+          () => c([0x00, 0x41, 0x00]).utf16(),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length: odd number of bytes'));
+      expect(
+          () => c([0xD8, 0x00]).utf16(),
+          throwsWith<FormatException>(
+              'FormatException: Unpaired high surrogate 55296 at 0'));
       expect(c([0xD8, 0x00]).utf16(allowMalformed: true), '�');
     });
 
@@ -290,8 +306,14 @@ void main() {
       expect(c([0xFF, 0xFE, 0, 0, 0x41, 0, 0, 0]).utf32(bom: true), 'A');
       expect(c([0, 0, 0xFE, 0xFF, 0, 0, 0, 0x41]).utf32(), '﻿A');
       expect(c([0x41, 0, 0, 0]).utf32(codec: UTF32Codec.littleEndian), 'A');
-      expect(() => c([0, 0, 0x41]).utf32(), throwsFormatException);
-      expect(() => c([0, 0, 0xD8, 0]).utf32(), throwsFormatException);
+      expect(
+          () => c([0, 0, 0x41]).utf32(),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length: not a multiple of 4'));
+      expect(
+          () => c([0, 0, 0xD8, 0]).utf32(),
+          throwsWith<FormatException>(
+              'FormatException: Invalid surrogate 55296 at 0'));
       expect(c([0, 0, 0xD8, 0]).utf32(allowMalformed: true), '�');
     });
 

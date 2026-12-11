@@ -12,9 +12,6 @@ import 'utils.dart';
 String _bits(List<int> b) =>
     b.map((x) => x.toRadixString(2).padLeft(8, '0')).join();
 
-Matcher _fails(String message) => throwsA(
-    isA<FormatException>().having((e) => e.message, 'message', message));
-
 void main() {
   group('Base-2 encoding known answers', () {
     for (final (input, output) in const [
@@ -97,7 +94,8 @@ void main() {
       ('01a1', 'Invalid character 97 at 2'),
     ]) {
       test('"$input" throws "$message"', () {
-        expect(() => fromBinary(input), _fails(message));
+        expect(() => fromBinary(input),
+            throwsWith<FormatException>('FormatException: $message'));
       });
     }
   });

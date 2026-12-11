@@ -94,8 +94,10 @@ void main() {
   group('ASCII paths agree', () {
     test('codec beats the flags', () {
       expect(fromAscii([0x80], codec: lenient), '\uFFFD');
-      expect(() => fromAscii([0x80], allowMalformed: true, codec: standard),
-          throwsFormatException);
+      expect(
+          () => fromAscii([0x80], allowMalformed: true, codec: standard),
+          throwsWith<FormatException>(
+              'FormatException: Invalid byte 128 at 0'));
       expect(tryFromAscii([0x80], codec: lenient), '\uFFFD');
       expect(toAscii('Hi', codec: lenient), [0x48, 0x69]);
     });
@@ -158,18 +160,24 @@ void main() {
     test('a character above U+007F does not encode', () {
       expect(
           () => toAscii('ab\u0080'),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 128 at 2')));
-      expect(() => standard.encoder.convert([-1]), throwsFormatException);
-      expect(() => standard.encoder.convert([0x80]), throwsFormatException);
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 128 at 2'));
+      expect(
+          () => standard.encoder.convert([-1]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character -1 at 0'));
+      expect(
+          () => standard.encoder.convert([0x80]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 128 at 0'));
     });
 
     test('a byte outside `0..0x7F` does not decode', () {
       for (final bad in [0x80, 0x100, -1]) {
         expect(
             () => fromAscii([0x41, bad]),
-            throwsA(isA<FormatException>().having(
-                (e) => e.message, 'message', 'Invalid byte $bad at 1')));
+            throwsWith<FormatException>(
+                'FormatException: Invalid byte $bad at 1'));
         expect(tryFromAscii([0x41, bad]), isNull);
         expect(fromAscii([0x41, bad], allowMalformed: true), 'A\uFFFD');
       }

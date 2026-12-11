@@ -7,6 +7,8 @@ import 'package:convertlib/convertlib.dart';
 import 'package:convertlib/src/codecs/typed_data/number.dart' as web;
 import 'package:test/test.dart';
 
+import 'utils.dart';
+
 /// [length] bytes with distinct values, all different from their neighbors.
 Uint8List sample(int length) =>
     Uint8List.fromList(List.generate(length, (i) => (i * 167 + 13) & 0xFF));
@@ -119,8 +121,7 @@ void main() {
       cases.forEach((input, message) {
         expect(
           () => asUint8List(input, clip: false),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', message)),
+          throwsWith<FormatException>('FormatException: $message'),
           reason: '$input',
         );
       });
@@ -479,12 +480,30 @@ void main() {
     });
 
     test('a value that does not fit is rejected', () {
-      expect(() => fromNumber(256, 1), throwsArgumentError);
-      expect(() => fromNumber(0x10000, 2), throwsArgumentError);
-      expect(() => fromNumber(0x100000000, 4), throwsArgumentError);
-      expect(() => fromNumber(0x10000000000, 5), throwsArgumentError);
-      expect(() => fromNumber(-1, 1), throwsArgumentError);
-      expect(() => fromNumber(-1, 7), throwsArgumentError);
+      expect(
+          () => fromNumber(256, 1),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 1 bytes: 256'));
+      expect(
+          () => fromNumber(0x10000, 2),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 2 bytes: 65536'));
+      expect(
+          () => fromNumber(0x100000000, 4),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 4 bytes: 4294967296'));
+      expect(
+          () => fromNumber(0x10000000000, 5),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 5 bytes: 1099511627776'));
+      expect(
+          () => fromNumber(-1, 1),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 1 bytes: -1'));
+      expect(
+          () => fromNumber(-1, 7),
+          throwsWith<ArgumentError>(
+              'Invalid argument (value): does not fit in 7 bytes: -1'));
     });
 
     test('truncate keeps the low bytes', () {
@@ -501,14 +520,38 @@ void main() {
     });
 
     test('a bad length is rejected', () {
-      expect(() => fromNumber(1, 0), throwsArgumentError);
-      expect(() => fromNumber(1, 9), throwsArgumentError);
-      expect(() => toNumber([]), throwsArgumentError);
-      expect(() => toNumber(List.filled(9, 0)), throwsArgumentError);
-      expect(() => web.fromNumber(1, 0), throwsArgumentError);
-      expect(() => web.fromNumber(1, 9), throwsArgumentError);
-      expect(() => web.toNumber([]), throwsArgumentError);
-      expect(() => web.toNumber(List.filled(9, 0)), throwsArgumentError);
+      expect(
+          () => fromNumber(1, 0),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 0'));
+      expect(
+          () => fromNumber(1, 9),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 9'));
+      expect(
+          () => toNumber([]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 0'));
+      expect(
+          () => toNumber(List.filled(9, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 9'));
+      expect(
+          () => web.fromNumber(1, 0),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 0'));
+      expect(
+          () => web.fromNumber(1, 9),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 9'));
+      expect(
+          () => web.toNumber([]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 0'));
+      expect(
+          () => web.toNumber(List.filled(9, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (length): must be 1 to 8: 9'));
     });
 
     test('eight bytes with the top bit set are negative on the VM', () {
@@ -590,8 +633,14 @@ void main() {
           }
         }
       }
-      expect(() => web.readUint64(Uint8List(7), 0), throwsRangeError);
-      expect(() => web.writeUint64(Uint8List(8), 1, 0), throwsRangeError);
+      expect(
+          () => web.readUint64(Uint8List(7), 0),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Valid value range is empty: 0'));
+      expect(
+          () => web.writeUint64(Uint8List(8), 1, 0),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Only valid value is 0: 1'));
     }, tags: 'vm-only');
   });
 
@@ -681,13 +730,34 @@ void main() {
 
     test('a word outside the list is rejected and nothing is written', () {
       final bytes = Uint8List(6);
-      expect(() => readUint16(bytes, 5), throwsRangeError);
-      expect(() => readUint32(bytes, 3), throwsRangeError);
-      expect(() => readUint32(bytes, -1), throwsRangeError);
-      expect(() => readUint64(bytes, 0), throwsRangeError);
-      expect(() => writeUint16(bytes, 5, 0xFFFF), throwsRangeError);
-      expect(() => writeUint32(bytes, 3, 0xFFFFFFFF), throwsRangeError);
-      expect(() => writeUint64(bytes, -1, -1), throwsRangeError);
+      expect(
+          () => readUint16(bytes, 5),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Not in inclusive range 0..4: 5'));
+      expect(
+          () => readUint32(bytes, 3),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Not in inclusive range 0..2: 3'));
+      expect(
+          () => readUint32(bytes, -1),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Not in inclusive range 0..2: -1'));
+      expect(
+          () => readUint64(bytes, 0),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Valid value range is empty: 0'));
+      expect(
+          () => writeUint16(bytes, 5, 0xFFFF),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Not in inclusive range 0..4: 5'));
+      expect(
+          () => writeUint32(bytes, 3, 0xFFFFFFFF),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Not in inclusive range 0..2: 3'));
+      expect(
+          () => writeUint64(bytes, -1, -1),
+          throwsWith<RangeError>(
+              'RangeError (offset): Invalid value: Valid value range is empty: -1'));
       expect(bytes, everyElement(0));
       expect(readUint32(bytes, 2), 0);
     });

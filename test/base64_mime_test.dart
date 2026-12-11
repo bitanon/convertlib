@@ -165,19 +165,27 @@ void main() {
 
   group('Base-64 MIME rejection', () {
     test('data after padding', () {
-      expect(() => fromBase64('Zg==\r\nZm9v', codec: Base64Codec.mime),
-          throwsFormatException);
+      expect(
+          () => fromBase64('Zg==\r\nZm9v', codec: Base64Codec.mime),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 61 at 2'));
       expect(tryFromBase64('Zg==Zg==', codec: Base64Codec.pem), isNull);
     });
 
     test('non-zero trailing bits', () {
-      expect(() => fromBase64('Zh==', codec: Base64Codec.mime),
-          throwsFormatException);
+      expect(
+          () => fromBase64('Zh==', codec: Base64Codec.mime),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'));
     });
 
     test('line length not a positive multiple of 4', () {
       for (final n in [-4, 0, 1, 2, 3, 5, 6, 7, 75, 77]) {
-        expect(() => Base64Codec.wrapped(n), throwsArgumentError, reason: '$n');
+        expect(
+            () => Base64Codec.wrapped(n),
+            throwsWith<ArgumentError>('Invalid argument (lineLength): '
+                'must be a positive multiple of 4: $n'),
+            reason: '$n');
       }
     });
 
@@ -191,8 +199,11 @@ void main() {
         '\u0085',
         String.fromCharCode(0x2028)
       ]) {
-        expect(() => Base64Codec.wrapped(76, lineSeparator: s),
-            throwsArgumentError,
+        expect(
+            () => Base64Codec.wrapped(76, lineSeparator: s),
+            throwsWith<ArgumentError>(
+                'Invalid argument (lineSeparator): must have only ASCII '
+                'characters outside the alphabet and "=": ${cvt.jsonEncode(s)}'),
             reason: cvt.jsonEncode(s));
       }
       for (final s in ['', '\n', '\r\n', ' ', '-', '_', '.']) {

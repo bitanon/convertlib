@@ -203,7 +203,10 @@ void main() {
     test('a length that is not a multiple of the code unit', () {
       for (int extra = 1; extra < 32 ~/ 8; extra++) {
         final input = [...reference('A'), ...List.filled(extra, 0x41)];
-        expect(() => fromUtf32(input), throwsFormatException);
+        expect(
+            () => fromUtf32(input),
+            throwsWith<FormatException>(
+                'FormatException: Invalid length: not a multiple of 4'));
         expect(tryFromUtf32(input), isNull);
       }
     });
@@ -211,34 +214,51 @@ void main() {
     test('a value outside 0..255', () {
       for (final x in [-1, 0x100]) {
         final input = reference('AB')..[1] = x;
-        expect(() => fromUtf32(input), throwsFormatException);
-        expect(() => be.decoder.convert([...input, ...reference('C')]),
-            throwsFormatException);
+        expect(
+            () => fromUtf32(input),
+            throwsWith<FormatException>(
+                'FormatException: Invalid byte $x at 1'));
+        expect(
+            () => be.decoder.convert([...input, ...reference('C')]),
+            throwsWith<FormatException>(
+                'FormatException: Invalid byte $x at 1'));
       }
     });
 
     test('unpaired surrogates', () {
       final high = 32 == 16 ? [0xD8, 0x00] : [0, 0, 0xD8, 0];
       final low = 32 == 16 ? [0xDC, 0x00] : [0, 0, 0xDC, 0];
-      expect(() => fromUtf32(high), throwsFormatException);
-      expect(() => fromUtf32(low), throwsFormatException);
       expect(
-          () => fromUtf32([...high, ...reference('A')]), throwsFormatException);
+          () => fromUtf32(high),
+          throwsWith<FormatException>(
+              'FormatException: Invalid surrogate 55296 at 0'));
+      expect(
+          () => fromUtf32(low),
+          throwsWith<FormatException>(
+              'FormatException: Invalid surrogate 56320 at 0'));
+      expect(
+          () => fromUtf32([...high, ...reference('A')]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid surrogate 55296 at 0'));
       expect(fromUtf32(high, allowMalformed: true), '\uFFFD');
     });
 
     test('the encoder rejects lone surrogates and values above U+10FFFF', () {
-      for (final bad in [
-        [0xD800],
-        [0xDC00],
-        [0xD800, 0x41],
-        [0x110000],
-        [-1],
+      for (final (bad, message) in [
+        ([0xD800], 'Unpaired high surrogate 55296 at 0'),
+        ([0xDC00], 'Unpaired low surrogate 56320 at 0'),
+        ([0xD800, 0x41], 'Invalid surrogate pair (55296, 65) at 1'),
+        ([0x110000], 'Invalid code 1114112 at 0'),
+        ([-1], 'Invalid code -1 at 0'),
       ]) {
-        expect(() => be.encoder.convert(bad), throwsFormatException,
+        expect(() => be.encoder.convert(bad),
+            throwsWith<FormatException>('FormatException: $message'),
             reason: '$bad');
       }
-      expect(() => toUtf32(String.fromCharCode(0xD800)), throwsFormatException);
+      expect(
+          () => toUtf32(String.fromCharCode(0xD800)),
+          throwsWith<FormatException>(
+              'FormatException: Unpaired high surrogate 55296 at 0'));
     });
   });
 }

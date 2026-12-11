@@ -4,6 +4,8 @@
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
+import '../utils.dart';
+
 // Minimal concrete decoders for testing:
 class Bits3to8Decoder extends BitDecoder {
   const Bits3to8Decoder();
@@ -51,8 +53,8 @@ void main() {
       final dec = const Bits3to8Decoder();
       expect(
         () => dec.convert([1]),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid length or non-zero trailing bits')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid length or non-zero trailing bits'),
       );
     });
 
@@ -61,8 +63,8 @@ void main() {
       final dec = const Bits3to8Decoder();
       expect(
         () => dec.convert([0, 1, 2, 3, 4, 9, 6, 7]),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid length or non-zero trailing bits')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid length or non-zero trailing bits'),
       );
     });
 
@@ -78,9 +80,8 @@ void main() {
       final dec = const BadSourceDecoder();
       expect(
         () => dec.convert(const []),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'source')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (source): should be between 2 to 64: 1'),
       );
     });
 
@@ -88,9 +89,8 @@ void main() {
       final dec = const BadTargetDecoder();
       expect(
         () => dec.convert(const []),
-        throwsA(isA<ArgumentError>()
-            .having((e) => e.name, 'name', 'target')
-            .having((e) => e.message, 'message', 'should be between 2 to 64')),
+        throwsWith<ArgumentError>(
+            'Invalid argument (target): should be between 2 to 64: 65'),
       );
     });
   });

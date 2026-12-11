@@ -494,12 +494,14 @@ void main() {
     test('hex rejects an odd length that convert accepts', () {
       expect(fromHex('abc'), [0x0a, 0xbc]);
       expect(() => feed(Base16Codec.lower.decoder, ['ab', 'c']),
-          throwsFormatException);
+          throwsWith<FormatException>('FormatException: Invalid length: odd'));
     });
 
     test('binary rejects a length that is not a multiple of 8', () {
-      expect(() => feed(Base2Codec.standard.decoder, ['0101']),
-          throwsFormatException);
+      expect(
+          () => feed(Base2Codec.standard.decoder, ['0101']),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length: not a multiple of 8'));
     });
 
     test('octal converts a partial group at the end', () {
@@ -557,15 +559,19 @@ void main() {
     });
 
     test('Base-64 rejects data after padding', () {
-      expect(() => feed(Base64Codec.standard.decoder, ['Zg==', 'AAAA']),
-          throwsFormatException);
-      expect(() => feed(Base64Codec.standard.decoder, ['Zg==A']),
-          throwsFormatException);
+      expect(
+          () => feed(Base64Codec.standard.decoder, ['Zg==', 'AAAA']),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 65 after padding'));
+      expect(
+          () => feed(Base64Codec.standard.decoder, ['Zg==A']),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 65 after padding'));
     });
 
     test('Z85 rejects a partial group at the end', () {
       expect(() => feed(Base85Codec.z85.decoder, ['HelloWo']),
-          throwsFormatException);
+          throwsWith<FormatException>('FormatException: Invalid length'));
     });
   });
 
@@ -582,7 +588,9 @@ void main() {
     ]) {
       test('${c.runtimeType} throws', () {
         expect(
-            () => c.startChunkedConversion(_Collect()), throwsUnsupportedError);
+            () => c.startChunkedConversion(_Collect()),
+            throwsWith<UnsupportedError>(startsWith('Unsupported operation: '
+                'This converter does not support chunked conversions')));
       });
     }
   });
@@ -604,7 +612,10 @@ void main() {
     test('bind reports a FormatException as a stream error', () async {
       final stream = Base64Codec.standard.decoder
           .bind(Stream.fromIterable(['Zg==', '!'].map((s) => s.codeUnits)));
-      await expectLater(stream.toList(), throwsFormatException);
+      await expectLater(
+          stream.toList(),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 33 after padding'));
     });
 
     test('fuse decodes what it encodes', () async {

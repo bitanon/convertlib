@@ -60,7 +60,10 @@ void main() {
       });
 
       test('digit radix is out of range', () {
-        expect(() => decoder.convert([radix]), throwsFormatException);
+        expect(
+            () => decoder.convert([radix]),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at 0'));
       });
 
       // The decoder reads several groups of digits a pass; a bad digit is
@@ -70,8 +73,8 @@ void main() {
           final digits = List<int>.filled(100, 1)..[p] = radix;
           expect(
             () => decoder.convert(digits),
-            throwsA(isA<FormatException>().having(
-                (e) => e.message, 'message', 'Invalid character $radix at $p')),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at $p'),
           );
         }
       });
@@ -81,7 +84,10 @@ void main() {
   test('a table entry of -1 is not a digit', () {
     final decoder = RadixDecoder(bits: 2, alphabet: [0, -1, 1], radix: 2);
     expect(decoder.convert([2, 0, 2]), [5]); // binary 101
-    expect(() => decoder.convert([2, 1]), throwsFormatException);
+    expect(
+        () => decoder.convert([2, 1]),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 1 at 1'));
   });
 
   // On the VM and wasm, the encoder estimates each limb's quotient by a

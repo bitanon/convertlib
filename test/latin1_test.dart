@@ -96,8 +96,10 @@ void main() {
   group('ISO-8859-1 paths agree', () {
     test('codec beats the flags', () {
       expect(fromLatin1([0x100], codec: lenient), '\uFFFD');
-      expect(() => fromLatin1([0x100], allowMalformed: true, codec: standard),
-          throwsFormatException);
+      expect(
+          () => fromLatin1([0x100], allowMalformed: true, codec: standard),
+          throwsWith<FormatException>(
+              'FormatException: Invalid byte 256 at 0'));
       expect(tryFromLatin1([0x100], codec: lenient), '\uFFFD');
       expect(toLatin1('Hi', codec: lenient), [0x48, 0x69]);
     });
@@ -160,18 +162,24 @@ void main() {
     test('a character above U+00FF does not encode', () {
       expect(
           () => toLatin1('ab\u0100'),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 256 at 2')));
-      expect(() => standard.encoder.convert([-1]), throwsFormatException);
-      expect(() => standard.encoder.convert([0x100]), throwsFormatException);
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 256 at 2'));
+      expect(
+          () => standard.encoder.convert([-1]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character -1 at 0'));
+      expect(
+          () => standard.encoder.convert([0x100]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 256 at 0'));
     });
 
     test('a byte outside `0..0xFF` does not decode', () {
       for (final bad in [0x100, 0x100, -1]) {
         expect(
             () => fromLatin1([0x41, bad]),
-            throwsA(isA<FormatException>().having(
-                (e) => e.message, 'message', 'Invalid byte $bad at 1')));
+            throwsWith<FormatException>(
+                'FormatException: Invalid byte $bad at 1'));
         expect(tryFromLatin1([0x41, bad]), isNull);
         expect(fromLatin1([0x41, bad], allowMalformed: true), 'A\uFFFD');
       }

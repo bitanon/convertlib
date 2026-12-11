@@ -184,15 +184,14 @@ void main() {
     test('an empty list throws "Empty input", LSB first', () {
       expect(
         () => toBigInt([]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Empty input')),
+        throwsWith<FormatException>('FormatException: Empty input'),
       );
     });
     test('a negative number is not supported, LSB first', () {
       expect(
         () => fromBigInt(-BigInt.two),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Negative numbers are not supported')),
+        throwsWith<FormatException>(
+            'FormatException: Negative numbers are not supported'),
       );
     });
     test('an empty list throws "Empty input", MSB first', () {
@@ -201,9 +200,7 @@ void main() {
           [],
           codec: BigIntCodec.msbFirst,
         );
-      },
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', 'Empty input')));
+      }, throwsWith<FormatException>('FormatException: Empty input'));
     });
     test('a negative number is not supported, MSB first', () {
       expect(() {
@@ -212,8 +209,8 @@ void main() {
           codec: BigIntCodec.msbFirst,
         );
       },
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Negative numbers are not supported')));
+          throwsWith<FormatException>(
+              'FormatException: Negative numbers are not supported'));
     });
   });
 }

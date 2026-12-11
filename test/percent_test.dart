@@ -193,52 +193,79 @@ void main() {
   });
 
   group('Percent rejection', () {
-    for (final s in [
-      '%',
-      '%4',
-      'abc%',
-      'abc%4',
-      '%%41',
-      '%G0',
-      '%0G',
-      '%0g',
-      '%-1',
-      '% 1',
-      '%/0',
-      '%:0',
-      '%@0',
-      '%`0',
-      '%\u00800',
-      '%0\u0080',
-      'é',
-      'a\u0080',
-      '€',
-      '😀',
+    for (final (s, message) in [
+      ('%', 'FormatException: Truncated escape at 0'),
+      ('%4', 'FormatException: Truncated escape at 0'),
+      ('abc%', 'FormatException: Truncated escape at 3'),
+      ('abc%4', 'FormatException: Truncated escape at 3'),
+      ('%%41', 'FormatException: Invalid escape at 0'),
+      ('%G0', 'FormatException: Invalid escape at 0'),
+      ('%0G', 'FormatException: Invalid escape at 0'),
+      ('%0g', 'FormatException: Invalid escape at 0'),
+      ('%-1', 'FormatException: Invalid escape at 0'),
+      ('% 1', 'FormatException: Invalid escape at 0'),
+      ('%/0', 'FormatException: Invalid escape at 0'),
+      ('%:0', 'FormatException: Invalid escape at 0'),
+      ('%@0', 'FormatException: Invalid escape at 0'),
+      ('%`0', 'FormatException: Invalid escape at 0'),
+      ('%\u00800', 'FormatException: Invalid escape at 0'),
+      ('%0\u0080', 'FormatException: Invalid escape at 0'),
+      ('é', 'FormatException: Invalid character 233 at 0'),
+      ('a\u0080', 'FormatException: Invalid character 128 at 1'),
+      ('€', 'FormatException: Invalid character 8364 at 0'),
+      ('😀', 'FormatException: Invalid character 55357 at 0'),
     ]) {
       test('"$s"', () {
-        expect(() => fromPercent(s), throwsFormatException);
-        expect(() => fromPercent(s, form: true), throwsFormatException);
+        expect(() => fromPercent(s), throwsWith<FormatException>(message));
+        expect(() => fromPercent(s, form: true),
+            throwsWith<FormatException>(message));
         expect(tryFromPercent(s), isNull);
       });
     }
     test('values outside 0..127', () {
       final d = PercentCodec.standard.decoder;
-      expect(() => d.convert([-1]), throwsFormatException);
-      expect(() => d.convert([0x80]), throwsFormatException);
-      expect(() => d.convert([0x141]), throwsFormatException);
-      expect(() => d.convert([0x25, -1, 0x30]), throwsFormatException);
-      expect(() => d.convert([0x25, 0x30, -1]), throwsFormatException);
-      expect(() => d.convert([0x25, 0x130, 0x30]), throwsFormatException);
-      expect(() => d.convert([0x25, 0x30, 0x130]), throwsFormatException);
+      expect(
+          () => d.convert([-1]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character -1 at 0'));
+      expect(
+          () => d.convert([0x80]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 128 at 0'));
+      expect(
+          () => d.convert([0x141]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 321 at 0'));
+      expect(() => d.convert([0x25, -1, 0x30]),
+          throwsWith<FormatException>('FormatException: Invalid escape at 0'));
+      expect(() => d.convert([0x25, 0x30, -1]),
+          throwsWith<FormatException>('FormatException: Invalid escape at 0'));
+      expect(() => d.convert([0x25, 0x130, 0x30]),
+          throwsWith<FormatException>('FormatException: Invalid escape at 0'));
+      expect(() => d.convert([0x25, 0x30, 0x130]),
+          throwsWith<FormatException>('FormatException: Invalid escape at 0'));
     });
     test('custom unreserved characters', () {
-      expect(() => PercentCodec.custom('%'), throwsArgumentError);
-      expect(() => PercentCodec.custom('aé'), throwsArgumentError);
-      expect(() => PercentCodec.custom('\u0080'), throwsArgumentError);
-      expect(() => PercentCodec.custom('+', spaceAsPlus: true),
-          throwsArgumentError);
-      expect(() => PercentCodec.custom(' ', spaceAsPlus: true),
-          throwsArgumentError);
+      expect(
+          () => PercentCodec.custom('%'),
+          throwsWith<ArgumentError>(
+              'Invalid argument (unreserved): Invalid character 37 at 0: "%"'));
+      expect(
+          () => PercentCodec.custom('aé'),
+          throwsWith<ArgumentError>(
+              'Invalid argument (unreserved): Invalid character 233 at 1: "aé"'));
+      expect(
+          () => PercentCodec.custom('\u0080'),
+          throwsWith<ArgumentError>(
+              'Invalid argument (unreserved): Invalid character 128 at 0: "\u0080"'));
+      expect(
+          () => PercentCodec.custom('+', spaceAsPlus: true),
+          throwsWith<ArgumentError>(
+              'Invalid argument (unreserved): Invalid character 43 at 0: "+"'));
+      expect(
+          () => PercentCodec.custom(' ', spaceAsPlus: true),
+          throwsWith<ArgumentError>(
+              'Invalid argument (unreserved): Invalid character 32 at 0: " "'));
       expect(PercentCodec.custom('+ '), isA<PercentCodec>());
     });
   });

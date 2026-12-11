@@ -4,6 +4,8 @@
 import 'dart:math';
 
 import 'package:test/test.dart';
+
+import 'utils.dart';
 import 'package:convertlib/src/codecs/crypt/crypt_data.dart';
 
 void main() {
@@ -69,40 +71,32 @@ void main() {
       final data = CryptData('Argon2id!');
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'id')
-              .having((e) => e.message, 'message',
-                  'must be [a-z0-9-] and under 32 characters')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (id): must be [a-z0-9-] and under 32 characters: "Argon2id!"'));
     });
 
     test('validate fails for invalid version', () {
       final data = CryptData('id', version: 'v19');
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'version')
-              .having((e) => e.message, 'message',
-                  'must be decimal digits without leading zeros')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (version): must be decimal digits without leading zeros: "v19"'));
     });
 
     test('validate fails for invalid param key', () {
       final data = CryptData('id', params: {'bad_key!': '123'});
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'params.key')
-              .having((e) => e.message, 'message',
-                  'must be [a-z0-9-] and under 32 chars')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (params.key): must be [a-z0-9-] and under 32 chars: "bad_key!"'));
     });
 
     test('validate fails for reserved param key "v"', () {
       final data = CryptData('id', params: {'v': '123'});
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'params.key')
-              .having((e) => e.message, 'message',
-                  'reserved; use version field instead')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (params.key): reserved; use version field instead: "v"'));
     });
 
     test('validate allows empty param value (PHC spec permits it)', () {
@@ -116,30 +110,24 @@ void main() {
       final data = CryptData('id', params: {'x': 'bad*value'});
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'params[x]')
-              .having((e) => e.message, 'message',
-                  'value has invalid characters')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (params[x]): value has invalid characters: "bad*value"'));
     });
 
     test('validate fails for invalid salt', () {
       final data = CryptData('id', salt: 'bad*salt');
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'salt')
-              .having((e) => e.message, 'message',
-                  'must be characters in [a-zA-Z0-9/+.-]')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (salt): must be characters in [a-zA-Z0-9/+.-]: "bad*salt"'));
     });
 
     test('validate fails for invalid hash', () {
       final data = CryptData('id', hash: 'bad*hash');
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'hash')
-              .having((e) => e.message, 'message',
-                  'must be characters in [a-zA-Z0-9/+.-]')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (hash): must be characters in [a-zA-Z0-9/+.-]: "bad*hash"'));
     });
 
     test('validate fails for version with leading zeros', () {
@@ -148,10 +136,8 @@ void main() {
       final data = CryptData('id', version: '019');
       expect(
           () => data.validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'version')
-              .having((e) => e.message, 'message',
-                  'must be decimal digits without leading zeros')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (version): must be decimal digits without leading zeros: "019"'));
       expect(() => CryptData('id', version: '0').validate(), returnsNormally);
     });
 
@@ -168,10 +154,8 @@ void main() {
       // Padding ('=') is still not part of the allowed character set.
       expect(
           () => CryptData('id', hash: 'aGFzaA==').validate(),
-          throwsA(isA<ArgumentError>()
-              .having((e) => e.name, 'name', 'hash')
-              .having((e) => e.message, 'message',
-                  'must be characters in [a-zA-Z0-9/+.-]')));
+          throwsWith<ArgumentError>(
+              'Invalid argument (hash): must be characters in [a-zA-Z0-9/+.-]: "aGFzaA=="'));
     });
 
     test('builder returns CryptDataBuilder', () {

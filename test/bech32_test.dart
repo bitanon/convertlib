@@ -210,8 +210,7 @@ void main() {
     void rejects(Object? Function() f, String message) {
       expect(
         f,
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', message)),
+        throwsWith<FormatException>('FormatException: $message'),
       );
     }
 
@@ -258,27 +257,56 @@ void main() {
     });
     test('encoding rejects bad arguments', () {
       const c = Bech32Codec.bech32;
-      expect(() => toBech32('', []), throwsArgumentError);
-      expect(() => toBech32('a b', []), throwsArgumentError);
-      expect(() => toBech32('a\u007f', []), throwsArgumentError);
       expect(
-          () => c.encoder.convert(Bech32Data('a', [32])), throwsArgumentError);
+          () => toBech32('', []),
+          throwsWith<ArgumentError>(
+              'Invalid argument (hrp): must not be empty: ""'));
       expect(
-          () => c.encoder.convert(Bech32Data('a', [-1])), throwsArgumentError);
+          () => toBech32('a b', []),
+          throwsWith<ArgumentError>(
+              'Invalid argument (hrp): invalid character 32 at 1: "a b"'));
+      expect(
+          () => toBech32('a\u007f', []),
+          throwsWith<ArgumentError>(
+              'Invalid argument (hrp): invalid character 127 at 1: "a\u007F"'));
+      expect(
+          () => c.encoder.convert(Bech32Data('a', [32])),
+          throwsWith<ArgumentError>(
+              'Invalid argument (words[0]): not a 5-bit value: 32'));
+      expect(
+          () => c.encoder.convert(Bech32Data('a', [-1])),
+          throwsWith<ArgumentError>(
+              'Invalid argument (words[0]): not a 5-bit value: -1'));
       // 1 + 1 + 82 + 6 = 90 characters fit; one more word does not.
       expect(c.encoder.convert(Bech32Data('a', List.filled(82, 0))).length, 90);
-      expect(() => c.encoder.convert(Bech32Data('a', List.filled(83, 0))),
-          throwsArgumentError);
-      expect(() => toSegwitAddress('bc', 17, List.filled(20, 0)),
-          throwsArgumentError);
-      expect(() => toSegwitAddress('bc', -1, List.filled(20, 0)),
-          throwsArgumentError);
-      expect(() => toSegwitAddress('bc', 0, List.filled(21, 0)),
-          throwsArgumentError);
-      expect(() => toSegwitAddress('bc', 1, [0]), throwsArgumentError);
-      expect(() => toSegwitAddress('bc', 1, List.filled(41, 0)),
-          throwsArgumentError);
-      expect(() => toSegwitAddress('', 1, [0, 0]), throwsArgumentError);
+      expect(
+          () => c.encoder.convert(Bech32Data('a', List.filled(83, 0))),
+          throwsWith<ArgumentError>(
+              'Invalid argument (words): too long: 91 characters, above 90: 83'));
+      expect(
+          () => toSegwitAddress('bc', 17, List.filled(20, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (version): not between 0 and 16: 17'));
+      expect(
+          () => toSegwitAddress('bc', -1, List.filled(20, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (version): not between 0 and 16: -1'));
+      expect(
+          () => toSegwitAddress('bc', 0, List.filled(21, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (program): length not 20 or 32 for version 0: 21'));
+      expect(
+          () => toSegwitAddress('bc', 1, [0]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (program): length not between 2 and 40: 1'));
+      expect(
+          () => toSegwitAddress('bc', 1, List.filled(41, 0)),
+          throwsWith<ArgumentError>(
+              'Invalid argument (program): length not between 2 and 40: 41'));
+      expect(
+          () => toSegwitAddress('', 1, [0, 0]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (hrp): must not be empty: ""'));
     });
   });
 }

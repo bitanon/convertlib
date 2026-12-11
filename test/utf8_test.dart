@@ -173,48 +173,47 @@ void main() {
     test('Negative code unit throws FormatException', () {
       expect(
         () => encoder.convert([-1]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Negative code -1 at 0')),
+        throwsWith<FormatException>('FormatException: Negative code -1 at 0'),
       );
     });
 
     test('with unpaired low surrogate', () {
       expect(
         () => encoder.convert([0xDC00]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Unpaired low surrogate 56320 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Unpaired low surrogate 56320 at 0'),
       );
     });
 
     test('with unpaired high surrogate', () {
       expect(
         () => encoder.convert([0xD801]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Unpaired high surrogate 55297 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Unpaired high surrogate 55297 at 0'),
       );
     });
 
     test('with invalid surrogate pair with low value', () {
       expect(
         () => encoder.convert([0xD805, 0xDB00]),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid surrogate pair (55301, 56064) at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate pair (55301, 56064) at 1'),
       );
     });
 
     test('with invalid surrogate pair with high value', () {
       expect(
         () => encoder.convert([0xD805, 0xEFFF]),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid surrogate pair (55301, 61439) at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate pair (55301, 61439) at 1'),
       );
     });
 
     test('with value exceeding range', () {
       expect(
         () => encoder.convert([0x110000]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid code 1114112 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid code 1114112 at 0'),
       );
     });
 
@@ -326,17 +325,20 @@ void main() {
     // which clips each element to its low 8 bits, so [0x141] decoded as "A".
     // dart:convert rejects every one of these inputs.
     group('rejects elements outside 0..255', () {
-      for (final input in [
-        [0x141],
-        [0x100],
-        [-1],
-        [0x41, 0x1C3, 0xA9], // 0x1C3 clips to 0xC3, a valid lead byte
+      for (final (input, message) in [
+        ([0x141], 'FormatException: Invalid byte 321 at 0'),
+        ([0x100], 'FormatException: Invalid byte 256 at 0'),
+        ([-1], 'FormatException: Invalid byte -1 at 0'),
+        // 0x1C3 clips to 0xC3, a valid lead byte
+        ([0x41, 0x1C3, 0xA9], 'FormatException: Invalid byte 451 at 1'),
       ]) {
         test('$input', () {
           expect(() => utf8.decode(input), throwsFormatException);
-          expect(() => fromUtf8(input), throwsFormatException);
-          expect(() => decoder.convert(input), throwsFormatException);
-          expect(() => decoder.decode(input), throwsFormatException);
+          expect(() => fromUtf8(input), throwsWith<FormatException>(message));
+          expect(() => decoder.convert(input),
+              throwsWith<FormatException>(message));
+          expect(() => decoder.decode(input),
+              throwsWith<FormatException>(message));
           expect(tryFromUtf8(input), isNull);
         });
       }
@@ -358,13 +360,11 @@ void main() {
           expect(() => utf8.decode(input), throwsFormatException);
           expect(
             () => decoder.convert(input),
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', '$message $x at $p')),
+            throwsWith<FormatException>('FormatException: $message $x at $p'),
           );
           expect(
             () => decoder.decode(input),
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', '$message $x at $p')),
+            throwsWith<FormatException>('FormatException: $message $x at $p'),
           );
           expect(tryFromUtf8(input), isNull);
         });
@@ -427,8 +427,14 @@ void main() {
       ]) {
         test('rejects truncated $input', () {
           expect(() => utf8.decode(input), throwsFormatException);
-          expect(() => decoder.decode(input), throwsFormatException);
-          expect(() => decoder.convert(input), throwsFormatException);
+          expect(
+              () => decoder.decode(input),
+              throwsWith<FormatException>(
+                  'FormatException: Insufficient input'));
+          expect(
+              () => decoder.convert(input),
+              throwsWith<FormatException>(
+                  'FormatException: Insufficient input'));
         });
       }
     });
@@ -453,8 +459,8 @@ void main() {
         ]) {
           expect(
             f,
-            throwsA(isA<FormatException>()
-                .having((e) => e.message, 'message', 'Above U+10FFFF at $at')),
+            throwsWith<FormatException>(
+                'FormatException: Above U+10FFFF at $at'),
           );
         }
       }
@@ -477,120 +483,115 @@ void main() {
         'continuation', () {
       expect(
         () => decoder.convert([0xF0, 0x90]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Insufficient input')),
+        throwsWith<FormatException>('FormatException: Insufficient input'),
       );
     });
 
     test('with insufficient input for 2-byte sequence', () {
       expect(
         () => decoder.convert([0xC2]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Insufficient input')),
+        throwsWith<FormatException>('FormatException: Insufficient input'),
       );
     });
 
     test('with invalid continuation byte at 1 for 2-byte sequence', () {
       expect(
         () => decoder.convert([0xC2, 0xC2]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 194 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 194 at 1'),
       );
     });
 
     test('with insufficient input for 3-byte sequence', () {
       expect(
         () => decoder.convert([0xE1, 0x80]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Insufficient input')),
+        throwsWith<FormatException>('FormatException: Insufficient input'),
       );
     });
 
     test('with invalid continuation byte at 1 for 3-byte sequence', () {
       expect(
         () => decoder.convert([0xE1, 0x41, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 1'),
       );
     });
 
     test('with invalid continuation byte at 2 for 3-byte sequence', () {
       expect(
         () => decoder.convert([0xE1, 0x80, 0x41]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 2')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 2'),
       );
     });
 
     test('with overlong 3-byte sequence', () {
       expect(
         () => decoder.convert([0xE0, 0x80, 0xAF]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Overlong 3-byte sequence at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Overlong 3-byte sequence at 0'),
       );
     });
 
     test('with invalid surrogate for 3-byte', () {
       expect(
         () => decoder.convert([0xED, 0xA1, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid surrogate 55360 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate 55360 at 0'),
       );
     });
 
     test('with insufficient input for 4-byte sequence', () {
       expect(
         () => decoder.convert([0xF0, 0x90, 0x80]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Insufficient input')),
+        throwsWith<FormatException>('FormatException: Insufficient input'),
       );
     });
 
     test('with invalid 4-byte lead', () {
       expect(
         () => decoder.convert([0xF5, 0x80, 0x80, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid 4-byte lead 245 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid 4-byte lead 245 at 0'),
       );
     });
 
     test('with overlong 4-byte sequence', () {
       expect(
         () => decoder.convert([0xF0, 0x8F, 0x80, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Overlong 4-byte sequence at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Overlong 4-byte sequence at 0'),
       );
     });
 
     test('with invalid continuation byte at 1 for 4-byte sequence', () {
       expect(
         () => decoder.convert([0xF0, 0x41, 0x80, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 1'),
       );
     });
 
     test('with invalid continuation byte at 2 for 4-byte sequence', () {
       expect(
         () => decoder.convert([0xF0, 0x90, 0x41, 0x80]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 2')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 2'),
       );
     });
 
     test('with invalid continuation byte at 3 for 4-byte sequence', () {
       expect(
         () => decoder.convert([0xF0, 0x90, 0x80, 0x41]),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 3')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 3'),
       );
     });
 
     test('with value above U+10FFFF', () {
       expect(
         () => decoder.convert([0xF4, 0x90, 0x80, 0x80]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Above U+10FFFF at 3')),
+        throwsWith<FormatException>('FormatException: Above U+10FFFF at 3'),
       );
     });
 
@@ -599,8 +600,8 @@ void main() {
       var invalid = [0xC2, 0x41];
       expect(
         () => decoder.convert(invalid),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Invalid continuation byte 65 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid continuation byte 65 at 1'),
       );
     });
 
@@ -609,8 +610,8 @@ void main() {
       var overlong = [0xC1, 0x81];
       expect(
         () => decoder.convert(overlong),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Overlong 2-byte sequence at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Overlong 2-byte sequence at 0'),
       );
     });
 
@@ -619,16 +620,15 @@ void main() {
       var invalid = [0xF4, 0x90, 0x80, 0x80];
       expect(
         () => decoder.convert(invalid),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Above U+10FFFF at 3')),
+        throwsWith<FormatException>('FormatException: Above U+10FFFF at 3'),
       );
     });
 
     test('with 5 or more bytes', () {
       expect(
         () => decoder.convert([0xF8]),
-        throwsA(isA<FormatException>()
-            .having((e) => e.message, 'message', 'Invalid lead byte 248 at 0')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid lead byte 248 at 0'),
       );
     });
   });
@@ -722,24 +722,52 @@ void main() {
     // Malformed sequences from Kuhn's stress test that MUST be rejected.
     // [0xE0,0x80,0xAF] (overlong '/') is omitted here as it is already
     // asserted verbatim in the Decoder / decodeToString groups.
-    final malformed = <String, List<int>>{
-      "overlong 2-byte '/' (0xC0 0xAF)": [0xC0, 0xAF],
-      "overlong 4-byte '/' (0xF0 0x80 0x80 0xAF)": [0xF0, 0x80, 0x80, 0xAF],
-      'overlong NUL (0xC0 0x80)': [0xC0, 0x80],
-      'lone 2-byte start byte (0xC0)': [0xC0],
-      'lone 3-byte start byte (0xE0)': [0xE0],
-      'lone 4-byte start byte (0xF0)': [0xF0],
-      'max overlong 2-byte (0xC1 0xBF)': [0xC1, 0xBF],
-      'max overlong 3-byte (0xE0 0x9F 0xBF)': [0xE0, 0x9F, 0xBF],
-      'max overlong 4-byte (0xF0 0x8F 0xBF 0xBF)': [0xF0, 0x8F, 0xBF, 0xBF],
-      'UTF-16 surrogate U+D800 (0xED 0xA0 0x80)': [0xED, 0xA0, 0x80],
-      'UTF-16 surrogate U+DFFF (0xED 0xBF 0xBF)': [0xED, 0xBF, 0xBF],
+    final malformed = <String, (List<int>, String)>{
+      "overlong 2-byte '/' (0xC0 0xAF)": (
+        [0xC0, 0xAF],
+        'Overlong 2-byte sequence at 0'
+      ),
+      "overlong 4-byte '/' (0xF0 0x80 0x80 0xAF)": (
+        [0xF0, 0x80, 0x80, 0xAF],
+        'Overlong 4-byte sequence at 0'
+      ),
+      'overlong NUL (0xC0 0x80)': (
+        [0xC0, 0x80],
+        'Overlong 2-byte sequence at 0'
+      ),
+      'lone 2-byte start byte (0xC0)': (
+        [0xC0],
+        'Overlong 2-byte sequence at 0'
+      ),
+      'lone 3-byte start byte (0xE0)': ([0xE0], 'Insufficient input'),
+      'lone 4-byte start byte (0xF0)': ([0xF0], 'Insufficient input'),
+      'max overlong 2-byte (0xC1 0xBF)': (
+        [0xC1, 0xBF],
+        'Overlong 2-byte sequence at 0'
+      ),
+      'max overlong 3-byte (0xE0 0x9F 0xBF)': (
+        [0xE0, 0x9F, 0xBF],
+        'Overlong 3-byte sequence at 0'
+      ),
+      'max overlong 4-byte (0xF0 0x8F 0xBF 0xBF)': (
+        [0xF0, 0x8F, 0xBF, 0xBF],
+        'Overlong 4-byte sequence at 0'
+      ),
+      'UTF-16 surrogate U+D800 (0xED 0xA0 0x80)': (
+        [0xED, 0xA0, 0x80],
+        'Invalid surrogate 55296 at 0'
+      ),
+      'UTF-16 surrogate U+DFFF (0xED 0xBF 0xBF)': (
+        [0xED, 0xBF, 0xBF],
+        'Invalid surrogate 57343 at 0'
+      ),
     };
-    malformed.forEach((name, bytes) {
+    malformed.forEach((name, input) {
+      final (bytes, message) = input;
       test('$name is rejected', () {
         expect(
           () => fromUtf8(Uint8List.fromList(bytes)),
-          throwsA(isA<FormatException>()),
+          throwsWith<FormatException>('FormatException: $message'),
         );
       });
     });
@@ -875,16 +903,14 @@ void main() {
         var input = [...ascii, ...bad.seq, ...ascii];
         expect(
           () => fromUtf8(Uint8List.fromList(input)),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', bad.bulkMessage)),
+          throwsWith<FormatException>('FormatException: ${bad.bulkMessage}'),
         );
       });
       test('$name at the tail', () {
         var input = [...ascii, ...bad.seq];
         expect(
           () => fromUtf8(Uint8List.fromList(input)),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', bad.tailMessage)),
+          throwsWith<FormatException>('FormatException: ${bad.tailMessage}'),
         );
       });
     });
@@ -925,8 +951,8 @@ void main() {
       var text = String.fromCharCodes([0x41, 0xDC00, 0x42]);
       expect(
         () => toUtf8(text),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Unpaired low surrogate 56320 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Unpaired low surrogate 56320 at 1'),
       );
     });
 
@@ -934,8 +960,8 @@ void main() {
       var text = String.fromCharCodes([0x41, 0xD801, 0x42]);
       expect(
         () => toUtf8(text),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid surrogate pair (55297, 66) at 2')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate pair (55297, 66) at 2'),
       );
     });
 
@@ -943,8 +969,8 @@ void main() {
       var text = String.fromCharCodes([0x41, 0xD801]);
       expect(
         () => toUtf8(text),
-        throwsA(isA<FormatException>().having(
-            (e) => e.message, 'message', 'Unpaired high surrogate 55297 at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Unpaired high surrogate 55297 at 1'),
       );
     });
 
@@ -952,8 +978,8 @@ void main() {
       var text = String.fromCharCodes([0xD805, 0xDB00]);
       expect(
         () => toUtf8(text),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid surrogate pair (55301, 56064) at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate pair (55301, 56064) at 1'),
       );
     });
 
@@ -961,8 +987,8 @@ void main() {
       var text = String.fromCharCodes([0xD805, 0xEFFF]);
       expect(
         () => toUtf8(text),
-        throwsA(isA<FormatException>().having((e) => e.message, 'message',
-            'Invalid surrogate pair (55301, 61439) at 1')),
+        throwsWith<FormatException>(
+            'FormatException: Invalid surrogate pair (55301, 61439) at 1'),
       );
     });
 
@@ -991,14 +1017,18 @@ void main() {
       test('allowMalformed selects the lenient codec', () {
         expect(fromUtf8([0x80], allowMalformed: true), '�');
         expect(tryFromUtf8([0x80], allowMalformed: true), '�');
-        expect(() => fromUtf8([0x80]), throwsFormatException);
+        expect(
+            () => fromUtf8([0x80]),
+            throwsWith<FormatException>(
+                'FormatException: Unexpected continuation byte 128 at 0'));
         expect(tryFromUtf8([0x80]), isNull);
       });
       test('codec beats allowMalformed', () {
         expect(
           () =>
               fromUtf8([0x80], allowMalformed: true, codec: UTF8Codec.standard),
-          throwsFormatException,
+          throwsWith<FormatException>(
+              'FormatException: Unexpected continuation byte 128 at 0'),
         );
         expect(fromUtf8([0x80], codec: lenient), '�');
       });

@@ -463,37 +463,37 @@ void main() {
       test('"Error!"', () {
         expect(
           () => fromBase32("Error!"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 33 at 5')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 33 at 5'),
         );
       });
       test('"-10"', () {
         expect(
           () => fromBase32("-10"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 45 at 0')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 45 at 0'),
         );
       });
       test('"s*mething"', () {
         expect(
           () => fromBase32("s*mething"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 42 at 1')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 42 at 1'),
         );
       });
       // Digits 0, 1, 8 and 9 are not part of the RFC 4648 base32 alphabet.
       test('"01" (digit 0 = code 48)', () {
         expect(
           () => fromBase32("01"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 48 at 0')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 48 at 0'),
         );
       });
       test('"89" (digit 8 = code 56)', () {
         expect(
           () => fromBase32("89"),
-          throwsA(isA<FormatException>().having(
-              (e) => e.message, 'message', 'Invalid character 56 at 0')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid character 56 at 0'),
         );
       });
     });
@@ -505,43 +505,43 @@ void main() {
       test('"B" (1 char)', () {
         expect(
           () => fromBase32("B"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
       test('"MZX" (3 chars)', () {
         expect(
           () => fromBase32("MZX"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
       test('"MZXW6Y" (6 chars)', () {
         expect(
           () => fromBase32("MZXW6Y"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
       test('"MZXW6YTBO" (full group + 1)', () {
         expect(
           () => fromBase32("MZXW6YTBO"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
       test('"MZXW6YTBOI2" (full group + 3)', () {
         expect(
           () => fromBase32("MZXW6YTBOI2"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
       test('"MZXW6YTBOI2XX2" (full group + 6)', () {
         expect(
           () => fromBase32("MZXW6YTBOI2XX2"),
-          throwsA(isA<FormatException>().having((e) => e.message, 'message',
-              'Invalid length or non-zero trailing bits')),
+          throwsWith<FormatException>(
+              'FormatException: Invalid length or non-zero trailing bits'),
         );
       });
     });

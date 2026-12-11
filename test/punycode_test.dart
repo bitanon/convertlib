@@ -306,10 +306,8 @@ void main() {
 
   group('Punycode rejection', () {
     void fails(String input, String message, {bool domain = false}) {
-      expect(
-          () => fromPunycode(input, domain: domain),
-          throwsA(isA<FormatException>()
-              .having((e) => e.message, 'message', message)));
+      expect(() => fromPunycode(input, domain: domain),
+          throwsWith<FormatException>('FormatException: $message'));
       expect(tryFromPunycode(input, domain: domain), isNull);
     }
 
@@ -408,20 +406,18 @@ void main() {
         'a\uDBFF': 'Unpaired surrogate 56319 at 1',
         '\uDC00\uD800': 'Unpaired surrogate 56320 at 0',
       }.entries) {
-        expect(
-            () => toPunycode(e.key),
-            throwsA(isA<FormatException>()
-                .having((x) => x.message, 'message', e.value)));
+        expect(() => toPunycode(e.key),
+            throwsWith<FormatException>('FormatException: ${e.value}'));
       }
       expect(
           () => toPunycode('de.mü\uD800', domain: true),
-          throwsA(isA<FormatException>().having(
-              (x) => x.message, 'message', 'Unpaired surrogate 55296 at 5')));
+          throwsWith<FormatException>(
+              'FormatException: Unpaired surrogate 55296 at 5'));
     });
     // RFC 3492 section 6.4, with the 32-bit maxint of appendix C.
     test('encoding: a delta above 32 bits', () {
-      final overflow = throwsA(isA<FormatException>().having(
-          (x) => x.message, 'message', 'Overflow: delta above 4294967295'));
+      final overflow = throwsWith<FormatException>(
+          'FormatException: Overflow: delta above 4294967295');
       // (0x10FFFF - 0x80) * 5001 is above 2^32.
       final a = '${'a' * 5000}\u{10FFFF}';
       expect(_refEncode(a.runes.toList()), isNull);
@@ -438,10 +434,8 @@ void main() {
     // points. Python 3: 'xn--' + ('a' * 55 + 'ü').encode('punycode') is
     // 63 characters, and with 56 'a' 64.
     test('encoding, domain: a label of more than 63 characters', () {
-      Matcher tooLong(int at) => throwsA(isA<FormatException>().having(
-          (x) => x.message,
-          'message',
-          'Invalid label at $at: encodes to more than 63 characters'));
+      Matcher tooLong(int at) => throwsWith<FormatException>(
+          'FormatException: Invalid label at $at: encodes to more than 63 characters');
       expect(toPunycode('${'a' * 55}ü', domain: true), 'xn--${'a' * 55}-8yf');
       expect(() => toPunycode('${'a' * 56}ü', domain: true), tooLong(0));
       expect(() => toPunycode('de.${'a' * 56}ü', domain: true), tooLong(3));

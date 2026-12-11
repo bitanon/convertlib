@@ -9,6 +9,8 @@ import 'dart:convert' as cvt;
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
+import '../utils.dart';
+
 import 'fuzz.dart';
 
 void main() {
@@ -25,6 +27,13 @@ void main() {
     });
 
     test('utf8 decoder agrees with dart:convert on random bytes', () {
+      // The messages differ from dart:convert's, and random bytes can fail
+      // any check: each rejection must still be one the decoder writes.
+      final rejection = matches(RegExp(r'^FormatException: ('
+          r'(Unexpected continuation byte|Invalid lead byte|'
+          r'Invalid 4-byte lead|Invalid continuation byte|Invalid surrogate)'
+          r' \d+ at \d+|Overlong [234]-byte sequence at \d+|'
+          r'Above U\+10FFFF at \d+|Insufficient input)$'));
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng, rng.nextInt(17));
         String? ref;
@@ -38,7 +47,7 @@ void main() {
         } else {
           expect(
             () => fromUtf8(b),
-            throwsFormatException,
+            throwsWith<FormatException>(rejection),
             reason: 'round=$i input=$b',
           );
         }
