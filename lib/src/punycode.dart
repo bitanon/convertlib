@@ -19,7 +19,11 @@ PunycodeCodec _codecFromParameters({bool domain = false}) =>
 ///
 /// Throws:
 /// - [FormatException] if [input] has an unpaired surrogate, or is so long
-///   that a number of the encoding would exceed 32 bits.
+///   that a number of the encoding would exceed 32 bits. With [domain], also
+///   if a label would be longer than 63 characters with the prefix `xn--`.
+///
+/// Without [domain], the time grows with the square of the length of
+/// [input]: limit the length of untrusted input.
 ///
 /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
 String toPunycode(
@@ -45,7 +49,11 @@ String toPunycode(
 ///   the last `-` is not ASCII, a character after it is not a digit, it ends
 ///   inside a number, a number exceeds 32 bits, or it decodes to a surrogate
 ///   or a value above U+10FFFF. With [domain], also if [input] is not ASCII,
-///   or a label with the prefix `xn--` decodes to ASCII only.
+///   or a label with the prefix `xn--` is longer than 63 characters, or
+///   decodes to ASCII only or to text with a dot (U+3002, U+FF0E or U+FF61).
+///
+/// Without [domain], the time grows with the square of the length of
+/// [input]: limit the length of untrusted input.
 ///
 /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
 String fromPunycode(

@@ -42,6 +42,17 @@ value)` read and write a word at any offset of a byte list, in either
     escaped, such as binary data or text in a non-Latin script: 51 to 72
     or 126 to 145 bytes that are all escaped threw, and a chunked encoding
     could throw the same way. Output that did not throw is unchanged.
+  - `PunycodeCodec.domain` (`toPunycode` and `fromPunycode` with
+    `domain: true`) now rejects a label with the prefix `xn--` of more than
+    63 characters, the limit of a DNS label. Punycode takes time that grows
+    with the square of the length, so a long label from untrusted input
+    could take seconds. Decoding also rejects an `xn--` label that decodes
+    to text with `。`, `．` or `｡` (U+3002, U+FF0E, U+FF61), which read as
+    a dot and would make it look like two labels. Valid domain names are not
+    affected.
+- 📝 **Documentation**
+  - `PunycodeCodec.standard`, `toPunycode` and `fromPunycode` say that
+    their time grows with the square of the length: limit untrusted input.
 
 # 4.0.0
 

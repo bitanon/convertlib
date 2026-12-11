@@ -367,6 +367,38 @@ void main() {
           domain: true);
       fails('a.xn--', 'Invalid label at 2: decodes to ASCII', domain: true);
     });
+    // RFC 1034 section 3.1: a DNS label has at most 63 octets, which
+    // ToASCII checks (RFC 3490 section 4.1, step 8). Python 3:
+    // 'xn--' + ('a' * 55 + 'ü').encode('punycode') is 63 characters, and
+    // with 56 'a' 64.
+    test('domain: a label with the prefix of more than 63 characters', () {
+      final ok = 'xn--${'a' * 55}-8yf', long = 'xn--${'a' * 56}-t2f';
+      expect(ok.length, 63);
+      expect(fromPunycode(ok, domain: true), '${'a' * 55}ü');
+      fails(long, 'Invalid label at 0: more than 63 characters', domain: true);
+      fails('de.$long', 'Invalid label at 3: more than 63 characters',
+          domain: true);
+      // Checked before the Punycode, whose time grows with the square of
+      // the length.
+      fails(
+          'xn--${'9' * 100000}', 'Invalid label at 0: more than 63 characters',
+          domain: true);
+      // Labels without the prefix are kept as they are, at any length.
+      expect(fromPunycode('a' * 64, domain: true), 'a' * 64);
+    });
+    // RFC 3490 section 3.1: U+3002, U+FF0E and U+FF61 separate labels like
+    // `.`, so a label that decodes to one would be two labels. Python 3:
+    // 'a。b'.encode('punycode') is b'ab-r13a', 'a．b' b'ab-yu3n',
+    // and 'a｡b' b'ab-213n'.
+    test('domain: a label that decodes to a dot', () {
+      expect(fromPunycode('ab-r13a'), 'a。b');
+      fails('xn--ab-r13a', 'Invalid label at 0: decodes to a dot 12290',
+          domain: true);
+      fails('de.xn--ab-yu3n', 'Invalid label at 3: decodes to a dot 65294',
+          domain: true);
+      fails('xn--ab-213n.de', 'Invalid label at 0: decodes to a dot 65377',
+          domain: true);
+    });
 
     test('encoding: an unpaired surrogate', () {
       for (final e in {
@@ -401,6 +433,23 @@ void main() {
       // One less basic code point fits.
       final c = '${'a' * 4098}\u{FFC80}';
       expect(fromPunycode(toPunycode(c)), c);
+    });
+    // RFC 3490 section 4.1, step 8: the ACE label has at most 63 code
+    // points. Python 3: 'xn--' + ('a' * 55 + 'ü').encode('punycode') is
+    // 63 characters, and with 56 'a' 64.
+    test('encoding, domain: a label of more than 63 characters', () {
+      Matcher tooLong(int at) => throwsA(isA<FormatException>().having(
+          (x) => x.message,
+          'message',
+          'Invalid label at $at: encodes to more than 63 characters'));
+      expect(toPunycode('${'a' * 55}ü', domain: true), 'xn--${'a' * 55}-8yf');
+      expect(() => toPunycode('${'a' * 56}ü', domain: true), tooLong(0));
+      expect(() => toPunycode('de.${'a' * 56}ü', domain: true), tooLong(3));
+      // Rejected before the Punycode, whose time grows with the square of
+      // the length.
+      expect(() => toPunycode('ü' * 100000, domain: true), tooLong(0));
+      // ASCII labels are kept as they are, at any length.
+      expect(toPunycode('a' * 64, domain: true), 'a' * 64);
     });
   });
 }

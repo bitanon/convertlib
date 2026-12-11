@@ -35,14 +35,31 @@ const _punycodeDecoding = <int>[
 // The Punycode parameters of RFC 3492, section 5: base 36, tmin 1, tmax 26,
 // skew 38, damp 700, initial bias 72, and initial n 128.
 
-/// The largest value of the integers of the algorithm: the unsigned 32-bit
-/// `maxint` of the RFC 3492 sample implementation. Every value stays at or
-/// below it and is computed without bitwise operators, so the results are
-/// exact and identical on the web, where integers are doubles.
-const int _maxInt = 0xFFFFFFFF;
+const int _mask32 = 0xFFFFFFFF;
 
 /// The largest Unicode code point.
 const int _maxCodePoint = 0x10FFFF;
+
+/// The most digits of one delta: every digit after the first divides it by
+/// at least 36 - tmax = 10, and a delta is below 2^32 < 10^10.
+const int _maxDigits = 11;
+
+/// The most characters of a label with the ACE prefix `xn--`: a DNS label
+/// has at most 63 octets ([RFC 1034, section 3.1][rfc1034]), which ToASCII
+/// checks ([RFC 3490, section 4.1][rfc3490], step 8). It also bounds the
+/// time Punycode takes, which grows with the square of the length.
+///
+/// [rfc1034]: https://www.rfc-editor.org/rfc/rfc1034#section-3.1
+/// [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490#section-4.1
+const int _maxLabel = 63;
+
+/// Whether [c] is one of the three dots other than `.` that
+/// [RFC 3490, section 3.1][rfc3490] treats as a full stop: U+3002, U+FF0E
+/// and U+FF61.
+///
+/// [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490#section-3.1
+@pragma('vm:prefer-inline')
+bool _isOtherDot(int c) => c == 0x3002 || c == 0xff0e || c == 0xff61;
 
 /// The bias adaptation function, RFC 3492 section 6.1.
 int _adapt(int delta, int numPoints, bool first) {
@@ -50,16 +67,11 @@ int _adapt(int delta, int numPoints, bool first) {
   delta = first ? delta ~/ 700 : delta ~/ 2;
   delta += delta ~/ numPoints;
   // ((base - tmin) * tmax) div 2 = 455
-  while (delta > 455) {
+  for (; delta > 455; k += 36) {
     delta ~/= 35;
-    k += 36;
   }
   return k + (36 * delta) ~/ (delta + 38);
 }
-
-/// The most digits of one delta: every digit after the first divides it by
-/// at least 36 - tmax = 10, and a delta is below 2^32 < 10^10.
-const int _maxDigits = 11;
 
 /// The state of one encoding: the output, and a scratch list for the code
 /// points of the label being encoded.
@@ -68,11 +80,11 @@ const int _maxDigits = 11;
 /// one with a copy, but from a [Uint16List] one code unit at a time, many
 /// times slower.
 class _Encoding {
-  /// The output characters; the first [pos] of them are written.
-  Uint8List out;
-
   /// The number of characters written to [out].
   int pos = 0;
+
+  /// The output characters; the first [pos] of them are written.
+  Uint8List out;
 
   /// The code points of the current label.
   Int32List cps;
@@ -85,11 +97,11 @@ class _Encoding {
 /// The state of one decoding: the output as UTF-16, and a scratch list for
 /// the code points of the label being decoded.
 class _Decoding {
-  /// The output code units; the first [pos] of them are written.
-  Uint16List out;
-
   /// The number of code units written to [out].
   int pos = 0;
+
+  /// The output code units; the first [pos] of them are written.
+  Uint16List out;
 
   /// The code points of the current label.
   Int32List cps;
@@ -101,11 +113,13 @@ class _Decoding {
 
 /// Returns a copy of the first [pos] characters of [out], with room for [n]
 /// more after them.
+@pragma('vm:prefer-inline')
 Uint8List _grow8(Uint8List out, int pos, int n) =>
     Uint8List(2 * out.length + n)..setRange(0, pos, out);
 
 /// Returns a copy of the first [pos] code units of [out], with room for [n]
 /// more after them.
+@pragma('vm:prefer-inline')
 Uint16List _grow16(Uint16List out, int pos, int n) =>
     Uint16List(2 * out.length + n)..setRange(0, pos, out);
 
@@ -114,7 +128,7 @@ Uint16List _grow16(Uint16List out, int pos, int n) =>
 /// basic code points and the delimiter: `end - start + 1` characters.
 ///
 /// Throws a [FormatException] if the input has an unpaired surrogate, or a
-/// delta would exceed [_maxInt].
+/// delta would exceed [_mask32].
 void _encode(String input, int start, int end, _Encoding s) {
   int i, c, d, j, q, r, k, t, count = 0, b = 0;
   int n = 128, m = _maxCodePoint, delta = 0, bias = 72, h;
@@ -157,8 +171,8 @@ void _encode(String input, int start, int end, _Encoding s) {
   // Insert the non-basic code points in increasing order. Each pass also
   // finds m, the smallest code point above n, for the next one.
   for (h = b; h < count;) {
-    if (m - n > (_maxInt - delta) ~/ (h + 1)) {
-      throw FormatException('Overflow: delta above $_maxInt');
+    if (m - n > (_mask32 - delta) ~/ (h + 1)) {
+      throw FormatException('Overflow: delta above $_mask32');
     }
     delta += (m - n) * (h + 1);
     n = m;
@@ -166,8 +180,8 @@ void _encode(String input, int start, int end, _Encoding s) {
     for (j = 0; j < count; j++) {
       c = cps[j];
       if (c < n) {
-        if (++delta > _maxInt) {
-          throw FormatException('Overflow: delta above $_maxInt');
+        if (++delta > _mask32) {
+          throw FormatException('Overflow: delta above $_mask32');
         }
       } else if (c == n) {
         if (pos + _maxDigits > out.length) {
@@ -205,7 +219,7 @@ void _encode(String input, int start, int end, _Encoding s) {
 ///
 /// Throws a [FormatException] if a character before the last delimiter is
 /// not ASCII, a character after it is not a digit, the input ends inside a
-/// delta, an integer would exceed [_maxInt], or a decoded value is a
+/// delta, an integer would exceed [_mask32], or a decoded value is a
 /// surrogate or above U+10FFFF.
 int _decode(String input, int start, int end, _Decoding s) {
   int p, c, b, j, k, t, w, digit, oldi, size, len, basic;
@@ -243,8 +257,8 @@ int _decode(String input, int start, int end, _Decoding s) {
       if (digit < 0) {
         throw FormatException('Invalid character $c at $p');
       }
-      if (digit > (_maxInt - i) ~/ w) {
-        throw FormatException('Overflow at $p: integer above $_maxInt');
+      if (digit > (_mask32 - i) ~/ w) {
+        throw FormatException('Overflow at $p: integer above $_mask32');
       }
       p++;
       i += digit * w;
@@ -298,6 +312,9 @@ int _decode(String input, int start, int end, _Decoding s) {
 
 /// Writes each label of the domain name [input] to [s]: as it is if it is
 /// ASCII, and otherwise as the ACE prefix `xn--` and its Punycode.
+///
+/// Throws a [FormatException] if a label with the prefix would be longer
+/// than [_maxLabel] characters.
 void _encodeDomain(String input, _Encoding s) {
   final int n = input.length;
   int i, j, c, pos, start = 0;
@@ -308,8 +325,7 @@ void _encodeDomain(String input, _Encoding s) {
       c = input.codeUnitAt(i);
       if (c != 0x2e) {
         if (c < 0x80) continue;
-        // The three dots that RFC 3490 section 3.1 treats as a full stop.
-        if (c != 0x3002 && c != 0xff0e && c != 0xff61) {
+        if (!_isOtherDot(c)) {
           ascii = false;
           continue;
         }
@@ -329,12 +345,22 @@ void _encodeDomain(String input, _Encoding s) {
       }
       s.pos = pos;
     } else {
+      // Each code point, at most 2 code units, takes at least 1 character:
+      // a longer label can not fit, and is not encoded at all.
+      if (i - start > 2 * (_maxLabel - 4)) {
+        throw FormatException(
+            'Invalid label at $start: encodes to more than $_maxLabel characters');
+      }
       out[pos++] = 0x78; // x
       out[pos++] = 0x6e; // n
       out[pos++] = 0x2d; // -
       out[pos++] = 0x2d; // -
       s.pos = pos;
       _encode(input, start, i, s);
+      if (s.pos - pos + 4 > _maxLabel) {
+        throw FormatException(
+            'Invalid label at $start: encodes to more than $_maxLabel characters');
+      }
     }
     start = i + 1;
     ascii = true;
@@ -344,9 +370,11 @@ void _encodeDomain(String input, _Encoding s) {
 /// Writes each label of the domain name [input] to [s]: decoded if it
 /// starts with the ACE prefix `xn--` (in any case), and as it is otherwise.
 ///
-/// Throws a [FormatException] if [input] is not ASCII, a label with the ACE
-/// prefix is not valid Punycode, or it decodes to ASCII only: such a label
-/// would be encoded without the prefix, RFC 3490 section 4.
+/// Throws a [FormatException] if [input] is not ASCII, or a label with the
+/// ACE prefix is longer than [_maxLabel] characters, is not valid Punycode,
+/// or decodes to ASCII only, which would be encoded without the prefix (RFC
+/// 3490, section 4), or to one of the dots of [_isOtherDot], which would
+/// split it into two labels.
 void _decodeDomain(String input, _Decoding s) {
   final int n = input.length;
   int i, j, c, pos, start = 0;
@@ -364,15 +392,27 @@ void _decodeDomain(String input, _Decoding s) {
     if (pos + i - start + 1 > out.length) {
       out = s.out = _grow16(out, pos, i - start + 1);
     }
-    if (start > 0) out[pos++] = 0x2e;
+    if (start > 0) {
+      out[pos++] = 0x2e;
+    }
     if (i - start >= 4 &&
         (input.codeUnitAt(start) | 0x20) == 0x78 && // x
         (input.codeUnitAt(start + 1) | 0x20) == 0x6e && // n
         input.codeUnitAt(start + 2) == 0x2d &&
         input.codeUnitAt(start + 3) == 0x2d) {
+      if (i - start > _maxLabel) {
+        throw FormatException(
+            'Invalid label at $start: more than $_maxLabel characters');
+      }
       s.pos = pos;
       if (_decode(input, start + 4, i, s) == 0) {
         throw FormatException('Invalid label at $start: decodes to ASCII');
+      }
+      for (j = pos; j < s.pos; j++) {
+        c = s.out[j];
+        if (_isOtherDot(c)) {
+          throw FormatException('Invalid label at $start: decodes to a dot $c');
+        }
       }
     } else {
       for (j = start; j < i; j++) {
@@ -395,7 +435,8 @@ class _PunycodeEncoder extends Converter<String, String> {
 
   /// Throws:
   /// - [FormatException] if the [input] has an unpaired surrogate, or is so
-  ///   long that a delta would exceed 32 bits.
+  ///   long that a delta would exceed 32 bits. If [domain], also if a label
+  ///   would be longer than 63 characters with the prefix `xn--`.
   @override
   String convert(String input) {
     final s = _Encoding(input.length + 16, domain ? 64 : 0);
@@ -417,7 +458,9 @@ class _PunycodeDecoder extends Converter<String, String> {
   /// - [FormatException] if the [input] is not valid Punycode: a character
   ///   before the last `-` is not ASCII, a character after it is not a digit,
   ///   it ends inside a number, a number exceeds 32 bits, or it decodes to a
-  ///   surrogate or a value above U+10FFFF.
+  ///   surrogate or a value above U+10FFFF. If [domain], also if a label with
+  ///   the prefix `xn--` is longer than 63 characters, or decodes to ASCII
+  ///   only or to text with a dot.
   @override
   String convert(String input) {
     final s = _Decoding(input.length + 16, domain ? 64 : 0);
@@ -463,6 +506,10 @@ final class PunycodeCodec extends Codec<String, String> {
   /// Codec instance for Punycode as defined in [RFC 3492][rfc3492], applied
   /// to the whole string, without a prefix: `bücher` encodes to `bcher-kva`.
   ///
+  /// Its time grows with the square of the length, and this instance has
+  /// no length limit: 100,000 characters take seconds. Limit the length of
+  /// untrusted input, or use [domain], which limits each label.
+  ///
   /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
   static const PunycodeCodec standard = PunycodeCodec._(
     encoder: _PunycodeEncoder(false),
@@ -475,13 +522,16 @@ final class PunycodeCodec extends Codec<String, String> {
   /// they are. `münchen.de` encodes to `xn--mnchen-3ya.de`.
   ///
   /// Labels are separated by `.`, and when encoding also by `。` (U+3002),
-  /// `．` (U+FF0E) and `｡` (U+FF61), which are written as `.`. Decoding
-  /// rejects a non-ASCII input, and a label with the prefix that decodes to
-  /// ASCII only.
+  /// `．` (U+FF0E) and `｡` (U+FF61), which are written as `.`. A label with
+  /// the prefix has at most 63 characters, the limit of a DNS label.
+  /// Decoding rejects a non-ASCII input, and a label with the prefix that
+  /// decodes to ASCII only or to text with one of those three dots, which
+  /// would read as two labels.
   ///
   /// This is not a full IDNA implementation: it does not map or normalize
   /// the labels (Nameprep, [UTS #46][uts46]), such as converting them to
-  /// lowercase, nor check their characters or lengths.
+  /// lowercase, nor check their characters, nor the length of ASCII labels
+  /// and of the whole name.
   ///
   /// [rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
   /// [uts46]: https://www.unicode.org/reports/tr46/
