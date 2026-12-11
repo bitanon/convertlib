@@ -4,7 +4,7 @@ description: Fast, zero-dependency codecs for Base2/8/16/32/36/45/58/62/64/85,
   PHC/crypt format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
-version: 4.1.0
+version: 4.1.1
 
 topics:
   - encoding

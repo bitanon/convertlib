@@ -1,4 +1,4 @@
-# _next_
+# 4.1.1
 
 `fromCrypt` throws a `FormatException` for every invalid string.
 
