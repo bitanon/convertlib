@@ -33,7 +33,8 @@ value)` read and write a word at any offset of a byte list, in either
     build a one-byte string), 1.5x for CJK, and 1.1-1.2x for Cyrillic and
     mixed text. Below 128 bytes, input that is not all ASCII is decoded by
     `dart:convert`, which builds short strings faster (mixed text at 32 B:
-    323 ns to 231 ns). Decoding to code points (`UTF8Codec.decode`) is up
+    323 ns to 231 ns); input that starts with a byte order mark is not, so
+    the mark is still kept as U+FEFF. Decoding to code points (`UTF8Codec.decode`) is up
     to 11% faster.
 
 # 4.0.0

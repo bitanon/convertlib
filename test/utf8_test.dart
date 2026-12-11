@@ -117,6 +117,31 @@ void main() {
       var decoded = fromUtf8(mine);
       expect(decoded, equals(test));
     });
+
+    test('a leading byte order mark EF BB BF is kept as U+FEFF', () {
+      // The decoder does no signature handling, so the BOM is an ordinary
+      // character, as in Python: b'\xef\xbb\xbfA'.decode('utf-8') is
+      // '﻿A' (only 'utf-8-sig' strips it). `dart:convert` strips it,
+      // so the short-input shortcut must not see it. Lengths 3 to 127 took
+      // that shortcut; 128 did not.
+      const bom = [0xEF, 0xBB, 0xBF];
+      var tails = {
+        '': <int>[],
+        'é': [0xC3, 0xA9],
+        'A' * 124: List.filled(124, 0x41),
+        'A' * 125: List.filled(125, 0x41),
+      };
+      tails.forEach((text, tail) {
+        var bytes = Uint8List.fromList([...bom, ...tail]);
+        var reason = 'length ${bytes.length}';
+        expect(fromUtf8(bytes), '﻿$text', reason: reason);
+        expect(
+          fromUtf8(bytes, allowMalformed: true),
+          '﻿$text',
+          reason: reason,
+        );
+      });
+    });
   });
 
   group('UTF-8 encoder', () {

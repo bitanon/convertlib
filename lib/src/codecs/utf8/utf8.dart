@@ -292,8 +292,10 @@ final class UTF8Decoder extends BitDecoder {
 
     // A string from a [Uint16List] costs a fixed ~100 ns and a scan of every
     // unit, which `dart:convert` avoids: below [_short] bytes it is faster.
-    // Its output is the same; on an error, the code below gives the message.
-    if (len < _short) {
+    // Its output is the same, except that it strips a leading byte order
+    // mark (EF BB BF), which this decoder keeps as U+FEFF: such input skips
+    // it. On an error, the code below gives the message.
+    if (len < _short && !(p == 0 && _startsWithBom(bytes, len))) {
       try {
         return cvt.utf8.decode(bytes, allowMalformed: allowMalformed);
       } on FormatException {
@@ -338,6 +340,11 @@ final class UTF8Decoder extends BitDecoder {
   // string by `dart:convert`: measured faster up to about 128 bytes of CJK
   // and 250 bytes of Cyrillic or mixed text.
   static const int _short = 128;
+
+  // Whether [b], of length [len], starts with the byte order mark EF BB BF.
+  @pragma('vm:prefer-inline')
+  static bool _startsWithBom(Uint8List b, int len) =>
+      len >= 3 && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF;
 
   // Decodes [b] from [p] into [out] from [n], and returns the new length of
   // [out]. A code point above U+FFFF is written as one value, or as a UTF-16
