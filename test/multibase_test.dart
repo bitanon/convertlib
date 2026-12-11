@@ -112,6 +112,16 @@ void main() {
   });
 
   group('Multibase paths agree', () {
+    test('bases that hold the encoding decode as without them', () {
+      for (final base in Multibase.values) {
+        final text = toMultibase(yesMani, base);
+        expect(fromMultibase(text, bases: [base]), fromMultibase(text),
+            reason: base.code);
+        expect(tryFromMultibase(text, bases: Multibase.values), yesMani,
+            reason: base.code);
+      }
+    });
+
     test('input types agree: toMultibase(b, Multibase.base58Btc)', () {
       expectInputTypesAgree((b) => toMultibase(b, Multibase.base58Btc));
     });
@@ -124,6 +134,35 @@ void main() {
             reason: cvt.jsonEncode(s));
         expect(tryFromMultibase(s), isNull);
       }
+    });
+
+    test('the exception does not hold the input, which may be a secret', () {
+      for (final s in ['', '1secret', 'Qsecret']) {
+        expect(
+            () => fromMultibase(s),
+            throwsA(isA<FormatException>()
+                .having((e) => e.source, 'source', isNull)
+                .having(
+                    (e) => e.toString(), 'text', isNot(contains('secret')))),
+            reason: cvt.jsonEncode(s));
+      }
+    });
+
+    test('an encoding outside bases throws before it is decoded', () {
+      final text = toMultibase(yesMani, Multibase.base58Btc);
+      expect(
+          () => fromMultibase(text, bases: {Multibase.base64}),
+          throwsA(isA<FormatException>().having((e) => e.message, 'message',
+              'Multibase base58btc is not accepted')));
+      expect(tryFromMultibase(text, bases: const []), isNull);
+      // Not decoded: Base-58 of a megabyte takes many seconds.
+      final long = 'z${'2' * 1000000}';
+      expect(tryFromMultibase(long, bases: [Multibase.base64]), isNull);
+      // An unknown prefix is still reported as such.
+      expect(
+          () => fromMultibase('1abc', bases: Multibase.values),
+          throwsA(isA<FormatException>().having(
+              (e) => e.message, 'message', 'Unknown multibase prefix')));
     });
 
     test('decode checks its own prefix', () {

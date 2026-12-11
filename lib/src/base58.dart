@@ -52,7 +52,8 @@ Uint8List toBase58Bytes(
 /// Each leading first character of the alphabet decodes to a zero byte, so
 /// `112` decodes to `[0, 0, 1]` with the Bitcoin alphabet. Decoding is
 /// case-sensitive, and there is no padding. The decoding takes time quadratic
-/// in the [input] length.
+/// in the [input] length. Limit the length of untrusted input: a megabyte
+/// takes seconds.
 @pragma('vm:prefer-inline')
 Uint8List fromBase58(
   String input, {

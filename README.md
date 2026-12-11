@@ -43,16 +43,16 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                               | What you get                                                                                                                                                                                                                                                                            |
-| :-: | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).                                                                                                                            |
-| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                                                                                                                                            |
+|     | Feature                               | What you get                                                                                                                                                                                                                                                                                               |
+| :-: | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).                                                                                                                                               |
+| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                                                                                                                                                               |
 | 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
-| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                                                                                                         |
-| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                          |
-| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                                                                                                                                           |
-| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                           |
-| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus top-level `constantTimeEquals` and typed-data helpers (`toUint8List`, `asUint8List`, words, numbers).                                                            |
+| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                                                                                                                            |
+| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                                             |
+| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                                                                                                                                                              |
+| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                                              |
+| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus top-level `constantTimeEquals` and typed-data helpers (`toUint8List`, `asUint8List`, words, numbers).                                                                |
 
 ## 📦 Install
 
@@ -196,20 +196,20 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
 
 **Formats** (the default is listed first):
 
-| Codec                      | Variants                                                                                                                                                 | Flags                                      |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| `Base64Codec`              | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                                                             |                                            |
-| `Base85Codec`              | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                                                                   |                                            |
-| `Bech32Codec`              | `bech32` (BIP-173), `bech32m` (BIP-350), `lightning` (no length limit)                                                                                   | `m: true`                                  |
-| `PunycodeCodec`            | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                                                                       | `domain: true`                             |
-| `ImapUtf7Codec`            | `standard` (strict decoding), `lenient`                                                                                                                  | `lenient: true`                            |
-| `PercentCodec`             | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`                                                          | `component: true`, `form: true`            |
-| `QuotedPrintableCodec`     | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                                                                  | `binary: true`, `header: true`             |
-| `BigIntCodec`              | `lsbFirst`, `msbFirst`                                                                                                                                   | `msbFirst: true`                           |
-| `UTF8Codec`                | `standard` (throws), `lenient` (`U+FFFD`)                                                                                                                | `allowMalformed: true`                     |
-| `ISO8859Codec`, `ASCIICodec` | `standard` (throws), `lenient` (`U+FFFD` when decoding)                                                                                                  | `allowMalformed: true`                     |
-| `UTF16Codec`, `UTF32Codec` | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor                                                   | `littleEndian:`, `bom:`, `allowMalformed:` |
-| `Multibase`                | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it, so `fromMultibase` takes no other argument |                                            |
+| Codec                        | Variants                                                                                                     | Flags                                      |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| `Base64Codec`                | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                 |                                            |
+| `Base85Codec`                | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                       |                                            |
+| `Bech32Codec`                | `bech32` (BIP-173), `bech32m` (BIP-350), `lightning` (no length limit)                                       | `m: true`                                  |
+| `PunycodeCodec`              | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                           | `domain: true`                             |
+| `ImapUtf7Codec`              | `standard` (strict decoding), `lenient`                                                                      | `lenient: true`                            |
+| `PercentCodec`               | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`              | `component: true`, `form: true`            |
+| `QuotedPrintableCodec`       | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                      | `binary: true`, `header: true`             |
+| `BigIntCodec`                | `lsbFirst`, `msbFirst`                                                                                       | `msbFirst: true`                           |
+| `UTF8Codec`                  | `standard` (throws), `lenient` (`U+FFFD`)                                                                    | `allowMalformed: true`                     |
+| `ISO8859Codec`, `ASCIICodec` | `standard` (throws), `lenient` (`U+FFFD` when decoding)                                                      | `allowMalformed: true`                     |
+| `UTF16Codec`, `UTF32Codec`   | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor       | `littleEndian:`, `bom:`, `allowMalformed:` |
+| `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it | `bases:` (accept only these)               |
 
 ### 🧰 Bytes, non-throwing decode, constant-time compare, and typed data
 
@@ -473,6 +473,7 @@ your input and the expected output.
 [open an issue]: https://github.com/bitanon/convertlib/issues
 
 <!-- file: BENCHMARK.md -->
+
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -1054,6 +1055,7 @@ your input and the expected output.
 > All benchmarks are done on _AMD Ryzen 7 5800X_ CPU + _3200MHz_ RAM using compiled _exe_
 >
 > Dart SDK version: 3.14.0 (stable) (Wed Nov 4 16:28:39 2026 -0800) on "windows_x64"
+
 <!-- end BENCHMARK.md -->
 
 ## 📄 License

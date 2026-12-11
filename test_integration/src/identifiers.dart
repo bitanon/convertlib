@@ -117,5 +117,14 @@ void multibaseApi() {
   check('every multibase', ok, Multibase.values.length);
   run('Multibase codes', () => Multibase.values.map((b) => b.code).join(' '));
   check('tryFromMultibase unknown prefix', tryFromMultibase('1abc'), null);
+  // Untrusted input: accept only the encodings the protocol uses.
+  const accepted = {Multibase.base64Url, Multibase.base58Btc};
+  final cid = toMultibase(data, Multibase.base58Btc);
+  check('fromMultibase(bases:) accepted',
+      fromMultibase(cid, bases: accepted).join(',') == data.join(','), true);
+  check(
+      'tryFromMultibase(bases:) refused',
+      tryFromMultibase(toMultibase(data, Multibase.base36), bases: accepted),
+      null);
   check('Multibase.of unknown', Multibase.of('!x'), null);
 }

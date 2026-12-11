@@ -58,7 +58,8 @@ Uint8List toBase36Bytes(
 ///
 /// Each leading `0` decodes to a zero byte, so `0073` decodes to
 /// `[0, 0, 255]`. Decoding accepts both cases, and there is no padding. The
-/// decoding takes time quadratic in the [input] length.
+/// decoding takes time quadratic in the [input] length. Limit the length of
+/// untrusted input: a megabyte takes seconds.
 Uint8List fromBase36(
   String input, {
   Base36Codec codec = Base36Codec.standard,

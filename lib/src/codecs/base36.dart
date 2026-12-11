@@ -47,7 +47,8 @@ const _base36Decoding = <int>[
 /// Base-36 treats the whole input as one big number written in [radix 36][wiki],
 /// the same digits as `BigInt.toRadixString(36)`, so encoding and decoding
 /// take time quadratic in the input length; it suits short values like
-/// identifiers and tokens. There is no padding: each leading zero byte is
+/// identifiers and tokens. Limit the length of untrusted input: a megabyte
+/// takes seconds. There is no padding: each leading zero byte is
 /// written as `0`, so the bytes roundtrip exactly. Decoding accepts both
 /// cases.
 ///

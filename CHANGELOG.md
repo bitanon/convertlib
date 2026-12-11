@@ -27,6 +27,10 @@ ISO-8859-1 and ASCII codecs, and typed-data helpers for bytes, words and numbers
   - `readUint16/32/64(bytes, offset)` and `writeUint16/32/64(bytes, offset,
 value)` read and write a word at any offset of a byte list, in either
     byte order.
+  - `fromMultibase` and `tryFromMultibase` take `bases:`, the encodings to
+    accept: text in any other is rejected before it is decoded. Untrusted
+    text picks its own encoding, and the radix ones (base10, base36,
+    base58) take time that grows with the square of the length.
 - ⚡ **Performance**
   - `fromUtf8` (`UTF8Decoder.decode`) is faster than `dart:convert` from
     1 KB on the VM: about 1.8-2.1x for Latin-1 text (accented letters now
@@ -55,9 +59,15 @@ value)` read and write a word at any offset of a byte list, in either
     chunks, such as a stream from the network. Each chunk copied and scanned
     the run held so far again: 40,000 spaces, one per chunk, took about
     7 seconds on the VM. The output is unchanged.
+  - The `FormatException` of `fromMultibase` for an empty text or an
+    unknown prefix no longer holds the input as its `source`, so printing
+    or logging it does not show text that may be a secret.
 - 📝 **Documentation**
   - `PunycodeCodec.standard`, `toPunycode` and `fromPunycode` say that
     their time grows with the square of the length: limit untrusted input.
+  - `Base58Codec`, `Base62Codec`, `Base36Codec` and their `from` functions
+    say to limit the length of untrusted input: a megabyte takes seconds
+    to decode.
 
 # 4.0.0
 

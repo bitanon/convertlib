@@ -25,20 +25,28 @@ String toMultibase(List<int> input, Multibase base) => base.encode(input);
 ///
 /// Parameters:
 /// - [input] is the multibase text. Use [Multibase.of] to find its encoding.
+/// - [bases], if given, are the encodings to accept; any other throws before
+///   it is decoded. The input picks its encoding, and the radix ones
+///   ([Multibase.base10], [Multibase.base36], [Multibase.base36Upper],
+///   [Multibase.base58Btc] and [Multibase.base58Flickr]) take time that
+///   grows with the square of the length: for untrusted input, accept only
+///   the encodings you expect.
 ///
 /// Throws:
 /// - [FormatException] if [input] is empty, starts with a character that is
-///   not the prefix of a [Multibase] encoding, or the rest of it is not valid
-///   in that encoding.
+///   not the prefix of a [Multibase] encoding or of one in [bases], or the
+///   rest of it is not valid in that encoding. The exception does not hold
+///   the [input], which may be a secret.
 ///
 /// [spec]: https://github.com/multiformats/multibase
-Uint8List fromMultibase(String input) {
+Uint8List fromMultibase(String input, {Iterable<Multibase>? bases}) {
   final base = Multibase.of(input);
   if (base == null) {
     throw FormatException(
-        input.isEmpty ? 'Empty multibase text' : 'Unknown multibase prefix',
-        input,
-        0);
+        input.isEmpty ? 'Empty multibase text' : 'Unknown multibase prefix');
+  }
+  if (bases != null && !bases.contains(base)) {
+    throw FormatException('Multibase ${base.code} is not accepted');
   }
   return base.decode(input);
 }
@@ -46,12 +54,13 @@ Uint8List fromMultibase(String input) {
 /// Decodes [multibase][spec] text to 8-bit integer sequence, returning `null`
 /// instead of throwing when the [input] is not valid.
 ///
-/// This is the non-throwing counterpart of [fromMultibase].
+/// This is the non-throwing counterpart of [fromMultibase]. See
+/// [fromMultibase] for the meaning of [bases].
 ///
 /// [spec]: https://github.com/multiformats/multibase
-Uint8List? tryFromMultibase(String input) {
+Uint8List? tryFromMultibase(String input, {Iterable<Multibase>? bases}) {
   try {
-    return fromMultibase(input);
+    return fromMultibase(input, bases: bases);
   } on FormatException {
     return null;
   }
