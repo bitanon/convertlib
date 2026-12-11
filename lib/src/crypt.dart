@@ -28,8 +28,9 @@ String toCrypt(CryptData input) {
 /// - [input] is the crypt string to parse.
 ///
 /// Throws:
-/// - [FormatException] if [input] is not a well-formed crypt string.
-/// - [ArgumentError] if a parsed field is invalid.
+/// - [FormatException] if [input] is not a well-formed crypt string, or a
+///   field has a character it does not allow. The message names the field,
+///   not its value.
 CryptData fromCrypt(String input) {
   return crypt.decoder.convert(input);
 }

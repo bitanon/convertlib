@@ -65,6 +65,8 @@ void cryptApi() {
   });
   checkThrows<FormatException>(
       'fromCrypt invalid', () => fromCrypt('no-dollar'));
-  checkThrows<Object>(
+  checkThrows<FormatException>(
+      'fromCrypt bad field', () => fromCrypt(r'$md5$salt$bad*hash'));
+  checkThrows<ArgumentError>(
       'validate rejects bad id', () => CryptData('bad id!').validate());
 }

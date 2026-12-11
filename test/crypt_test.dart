@@ -4,9 +4,7 @@
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
-void expectError<T>(Function fun, String message) {
-  expect(fun, throwsA(isA<T>().having((e) => '$e', 'message', message)));
-}
+import 'utils.dart';
 
 void main() {
   group('Crypt known answers', () {
@@ -80,136 +78,166 @@ void main() {
       });
     });
 
+    group('Encoder failure cases', () {
+      test('an invalid field throws ArgumentError', () {
+        expect(
+          () => toCrypt(CryptData('2', salt: 'salt', hash: 'er*er')),
+          throwsWith<ArgumentError>('Invalid argument (hash): '
+              'must be characters in [a-zA-Z0-9/+.-]: "er*er"'),
+        );
+      });
+    });
+
     group('Decoder failure cases', () {
       test('throws on empty string', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(''),
-          'FormatException: Empty string',
+          throwsWith<FormatException>('FormatException: Empty string'),
         );
       });
       test('throws on invalid start character', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt('s'),
-          r'FormatException: Does not start with "$"',
+          throwsWith<FormatException>(
+              r'FormatException: Does not start with "$"'),
         );
       });
 
       test('empty string with a single dollar sign', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r'$'),
-          'Invalid argument (id): must be [a-z0-9-] and under 32 characters: ""',
+          throwsWith<FormatException>(
+              'FormatException: Invalid id: must be [a-z0-9-] and under 32 characters'),
         );
       });
       test('id is more than 32 characters', () {
         var name = List.filled(50, 'a').join();
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt('\$$name'),
-          'Invalid argument (id): must be [a-z0-9-] and under 32 characters: "$name"',
+          throwsWith<FormatException>(
+              'FormatException: Invalid id: must be [a-z0-9-] and under 32 characters'),
         );
       });
       test('id contains invalid characters', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$v=19"),
-          'Invalid argument (id): must be [a-z0-9-] and under 32 characters: "v=19"',
+          throwsWith<FormatException>(
+              'FormatException: Invalid id: must be [a-z0-9-] and under 32 characters'),
         );
       });
 
       test('empty version', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$v=sd"),
-          'Invalid argument (version): '
-          'must be decimal digits without leading zeros: "sd"',
+          throwsWith<FormatException>('FormatException: Invalid version: '
+              'must be decimal digits without leading zeros'),
         );
       });
       test('version segment with a comma is treated as parameters', () {
         // `v=19,m=8` in the version position is a parameters segment, so the
         // reserved `v` key is reported instead of a bogus version error.
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$v=19,m=8$c2FsdA"),
-          'Invalid argument (params.key): '
-          'reserved; use version field instead: "v"',
+          throwsWith<FormatException>('FormatException: Invalid params.key: '
+              'reserved; use version field instead'),
         );
       });
       test('using reserved key in parameter', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$v=3$v=42"),
-          'Invalid argument (params.key): reserved; use version field instead: "v"',
+          throwsWith<FormatException>('FormatException: Invalid params.key: '
+              'reserved; use version field instead'),
         );
       });
       test('using reserved key in parameter', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$v=3$p=3,v=42"),
-          'Invalid argument (params.key): reserved; use version field instead: "v"',
+          throwsWith<FormatException>('FormatException: Invalid params.key: '
+              'reserved; use version field instead'),
         );
       });
       test('empty parameter name', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$=1"),
-          'Invalid argument (params.key): must be [a-z0-9-] and under 32 chars: ""',
+          throwsWith<FormatException>('FormatException: Invalid params.key: '
+              'must be [a-z0-9-] and under 32 chars'),
         );
       });
       test('parameter value with invalid character', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$argon2id$sd=o@o,3=2"),
-          'Invalid argument (params[sd]): value has invalid characters: "o@o"',
+          throwsWith<FormatException>(
+              'FormatException: Invalid params[sd]: value has invalid characters'),
         );
       });
       test('parameter without equal sign', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(r"$argon2id$k,f=3$salt$hash"),
-          'FormatException: Invalid parameter: "k"',
+          throwsWith<FormatException>(
+              'FormatException: Invalid parameter: "k"'),
         );
       });
       test('duplicate parameter keys', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(r"$argon2id$k=1,k=2$salt$hash"),
-          'FormatException: Duplicate parameter key: "k"',
+          throwsWith<FormatException>(
+              'FormatException: Duplicate parameter key: "k"'),
         );
       });
       test('empty parameters fields', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(r"$argon2id$,$salt"),
-          'FormatException: Invalid parameter: ""',
+          throwsWith<FormatException>('FormatException: Invalid parameter: ""'),
         );
       });
       test('invalid character in salt value', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$3$v=3$p=2$p&p"),
-          'Invalid argument (salt): '
-          'must be characters in [a-zA-Z0-9/+.-]: "p&p"',
+          throwsWith<FormatException>('FormatException: Invalid salt: '
+              'must be characters in [a-zA-Z0-9/+.-]'),
         );
       });
       test('equal sign with salt value', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$3$v=3$p=2$salt="),
-          'Invalid argument (salt): '
-          'must be characters in [a-zA-Z0-9/+.-]: "salt="',
+          throwsWith<FormatException>('FormatException: Invalid salt: '
+              'must be characters in [a-zA-Z0-9/+.-]'),
         );
       });
       test('invalid character in hash value', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$2$salt$er*er"),
-          'Invalid argument (hash): '
-          'must be characters in [a-zA-Z0-9/+.-]: "er*er"',
+          throwsWith<FormatException>('FormatException: Invalid hash: '
+              'must be characters in [a-zA-Z0-9/+.-]'),
         );
       });
       test('equal sign with hash value', () {
-        expectError<ArgumentError>(
+        expect(
           () => fromCrypt(r"$2$salt$hash="),
-          'Invalid argument (hash): '
-          'must be characters in [a-zA-Z0-9/+.-]: "hash="',
+          throwsWith<FormatException>('FormatException: Invalid hash: '
+              'must be characters in [a-zA-Z0-9/+.-]'),
         );
       });
       test('extra characters at the end', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(r"$argon2id$salt$hash$extra"),
-          'FormatException: Extra characters at the end',
+          throwsWith<FormatException>(
+              'FormatException: Extra characters at the end'),
+        );
+      });
+      test('the message names the field, not its value', () {
+        // A crypt string is often a password hash: an error that quotes it
+        // would carry the hash into logs.
+        expect(
+          () => fromCrypt(r"$2$salt$secret*hash"),
+          throwsWith<FormatException>(isNot(contains('secret'))),
         );
       });
       test('extra dollar sign at the end', () {
-        expectError<FormatException>(
+        expect(
           () => fromCrypt(r"$argon2id$salt$hash$"),
-          'FormatException: Extra characters at the end',
+          throwsWith<FormatException>(
+              'FormatException: Extra characters at the end'),
         );
       });
     });

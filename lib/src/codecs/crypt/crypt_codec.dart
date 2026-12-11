@@ -3,6 +3,7 @@
 
 import 'dart:convert';
 
+import 'crypt_check.dart';
 import 'crypt_data.dart';
 
 /// Provides encoding and decoding of [PHC string format][phc] data.
@@ -71,6 +72,10 @@ final class CryptDecoder extends Converter<String, CryptData> {
   /// Creates a new [CryptDecoder] instance.
   const CryptDecoder();
 
+  /// Decodes [input] into [CryptData].
+  ///
+  /// Throws a [FormatException] if [input] is not a well-formed crypt string,
+  /// or a field has a character it does not allow.
   @override
   CryptData convert(String input) {
     if (input.isEmpty) {
@@ -139,7 +144,10 @@ final class CryptDecoder extends Converter<String, CryptData> {
       hash: hash,
       params: params,
     );
-    data.validate();
+    final error = cryptDataError(data);
+    if (error != null) {
+      throw FormatException('Invalid ${error.name}: ${error.message}');
+    }
     return data;
   }
 }

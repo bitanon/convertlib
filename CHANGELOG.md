@@ -1,3 +1,14 @@
+# _next_
+
+`fromCrypt` throws a `FormatException` for every invalid string.
+
+- 🐛 **Fixes**
+  - `fromCrypt` and `CryptDecoder` throw a `FormatException`, instead of an
+    `ArgumentError`, when a field has a character it does not allow. The
+    message names the field but no longer quotes its value, which is often a
+    password hash. `toCrypt`, `CryptData.validate` and `CryptDataBuilder`
+    still throw an `ArgumentError`.
+
 # 4.1.0
 
 ISO-8859-1 and ASCII codecs, typed-data helpers for bytes, words and numbers,
