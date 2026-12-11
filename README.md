@@ -56,12 +56,11 @@ text. It carries no runtime dependencies of its own.
 
 ## 📦 Install
 
-```yaml
-dependencies:
-  convertlib: ^4.0.0
+```sh
+dart pub add convertlib
 ```
 
-or run `dart pub add convertlib`. A single import exposes every codec:
+A single import allows access to every codec:
 
 ```dart
 import 'package:convertlib/convertlib.dart';

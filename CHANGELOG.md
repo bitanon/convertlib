@@ -1,6 +1,7 @@
-# _next_
+# 4.1.0
 
-ISO-8859-1 and ASCII codecs, and typed-data helpers for bytes, words and numbers.
+ISO-8859-1 and ASCII codecs, typed-data helpers for bytes, words and numbers,
+a multibase allow-list, and fixes for untrusted input.
 
 - ✨ **New**
   - Add the ISO-8859-1 (Latin-1) and ASCII codecs (`ISO8859Codec`,
@@ -24,9 +25,9 @@ ISO-8859-1 and ASCII codecs, and typed-data helpers for bytes, words and numbers
   - `fromNumber(value, length)` and `toNumber(bytes)` convert an integer to
     and from 1 to 8 bytes; `fromNumber` rejects a value that does not fit
     unless `truncate: true`.
-  - `readUint16/32/64(bytes, offset)` and `writeUint16/32/64(bytes, offset,
-value)` read and write a word at any offset of a byte list, in either
-    byte order.
+  - `readUint16/32/64(bytes, offset)` and
+    `writeUint16/32/64(bytes, offset, value)` read and write a word at any
+    offset of a byte list, in either byte order.
   - `fromMultibase` and `tryFromMultibase` take `bases:`, the encodings to
     accept: text in any other is rejected before it is decoded. Untrusted
     text picks its own encoding, and the radix ones (base10, base36,
@@ -37,9 +38,9 @@ value)` read and write a word at any offset of a byte list, in either
     build a one-byte string), 1.5x for CJK, and 1.1-1.2x for Cyrillic and
     mixed text. Below 128 bytes, input that is not all ASCII is decoded by
     `dart:convert`, which builds short strings faster (mixed text at 32 B:
-    323 ns to 231 ns); input that starts with a byte order mark is not, so
-    the mark is still kept as U+FEFF. Decoding to code points
-    (`UTF8Codec.decode`) is up to 11% faster.
+    323 ns to 231 ns), unless it starts with a byte order mark, which is
+    kept as U+FEFF. Decoding to code points (`UTF8Codec.decode`) is up to
+    11% faster.
 - 🐛 **Fixes**
   - `toQuotedPrintable` and the `standard` and `binary` quoted-printable
     encoders no longer throw a `RangeError` on input where most bytes are
@@ -63,15 +64,14 @@ value)` read and write a word at any offset of a byte list, in either
     unknown prefix no longer holds the input as its `source`, so printing
     or logging it does not show text that may be a secret.
   - `constantTimeEquals` (and `ByteCollector.isEqual` with a list) compares
-    whole integers on the web too. With dart2js it compared only the low
-    32 bits, so `[0x100000005]` equaled `[5]`. Byte lists are not
-    affected; on the web the loop is about 0.8x to 0.9x as fast on node.
+    whole integers on the web too: with dart2js it compared only the low
+    32 bits, so `[0x100000005]` equaled `[5]`. Byte lists compare as
+    before, at about 0.8-0.9x the speed on node.
 - 📝 **Documentation**
-  - `PunycodeCodec.standard`, `toPunycode` and `fromPunycode` say that
-    their time grows with the square of the length: limit untrusted input.
-  - `Base58Codec`, `Base62Codec`, `Base36Codec` and their `from` functions
-    say to limit the length of untrusted input: a megabyte takes seconds
-    to decode.
+  - `PunycodeCodec.standard`, `toPunycode`, `fromPunycode`, `Base58Codec`,
+    `Base62Codec`, `Base36Codec` and their `from` functions say to limit
+    the length of untrusted input: their time grows with the square of
+    the length, so a megabyte takes seconds.
   - The README and SECURITY.md say that only `constantTimeEquals` and
     `ByteCollector.isEqual` are constant time: the encoders and decoders
     take time that depends on the data.
