@@ -62,12 +62,24 @@ value)` read and write a word at any offset of a byte list, in either
   - The `FormatException` of `fromMultibase` for an empty text or an
     unknown prefix no longer holds the input as its `source`, so printing
     or logging it does not show text that may be a secret.
+  - `constantTimeEquals` (and `ByteCollector.isEqual` with a list) compares
+    whole integers on the web too. With dart2js it compared only the low
+    32 bits, so `[0x100000005]` equaled `[5]`. Byte lists are not
+    affected; on the web the loop is about 0.8x to 0.9x as fast on node.
 - 📝 **Documentation**
   - `PunycodeCodec.standard`, `toPunycode` and `fromPunycode` say that
     their time grows with the square of the length: limit untrusted input.
   - `Base58Codec`, `Base62Codec`, `Base36Codec` and their `from` functions
     say to limit the length of untrusted input: a megabyte takes seconds
     to decode.
+  - The README and SECURITY.md say that only `constantTimeEquals` and
+    `ByteCollector.isEqual` are constant time: the encoders and decoders
+    take time that depends on the data.
+  - `Bech32Codec.bech32` and `toBech32` say to use Bech32m for a new
+    format: a Bech32 checksum stays valid when `q` characters are
+    inserted before a final `p` (BIP-350).
+  - `CryptData ==` says it is not constant time, and not for checking a
+    password against a stored hash.
 
 # 4.0.0
 

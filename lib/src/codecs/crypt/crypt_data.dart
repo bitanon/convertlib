@@ -180,6 +180,11 @@ class CryptData {
     }
   }
 
+  /// Whether [other] has the same fields.
+  ///
+  /// This compares strings, which is not constant time: do not use it to
+  /// check a password against a stored hash. Use the `constantTimeEquals`
+  /// for that.
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;

@@ -29,13 +29,14 @@ Reports we want to see include:
 
 - Incorrect encode/decode behavior with a security impact, such as a decoder accepting malformed input as valid, or wrong-alphabet / masking errors that silently corrupt or confuse data.
 - Memory-safety or denial-of-service issues when handling untrusted or malformed input — for example unbounded allocation, crashes, or pathological slowdowns while decoding a Base-N string, a BigInt, or a PHC/Modular Crypt Format string.
-- Timing or side-channel weaknesses in the constant-time comparison helper (`ByteCollector.isEqual`) that could leak information about the bytes being compared.
+- Timing or side-channel weaknesses in the constant-time comparison helpers (`constantTimeEquals` and `ByteCollector.isEqual`) that could leak information about the bytes being compared.
 - **Downstream integration**: convertlib is the base of the [`hashlib`](https://pub.dev/packages/hashlib) and [`cipherlib`](https://pub.dev/packages/cipherlib) packages. Issues in how those packages _consume_ convertlib should be reported to that project; report it here if you believe the flaw is in convertlib itself.
 
 ## Scope (out of scope or lower priority)
 
 - Theoretical issues without a plausible impact for this package’s use on supported platforms.
 - Treating an encoding as if it were encryption. convertlib provides **codecs, not cryptography** — Base-64, hex, and the other encodings are reversible transformations and hide nothing; using them to protect secrets is a misuse, not a vulnerability.
+- Timing of the encoders and decoders. Only `constantTimeEquals` and `ByteCollector.isEqual` are constant time; the codecs look up tables and branch on the data, so encoding or decoding a secret, such as a key in hex, takes time that depends on it.
 - Vulnerabilities in your application that only misuse the public API (we may still document hardening, but the fix may be in your code).
 - Automated tool output without a clear, reproducible security impact.
 

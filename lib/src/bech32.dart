@@ -20,7 +20,9 @@ Bech32Codec _codecFromParameters({bool m = false}) =>
 /// - [data] is a sequence of 8-bit integers. Only the low 8 bits of each
 ///   element are used.
 /// - If [m] is true, the checksum is Bech32m ([Bech32Codec.bech32m]) instead
-///   of Bech32 ([Bech32Codec.bech32]).
+///   of Bech32 ([Bech32Codec.bech32]). Use it for a new format: a Bech32
+///   checksum stays valid when `q` characters are inserted before a final
+///   `p`.
 /// - [codec] overrides [m] when given.
 ///
 /// Throws:

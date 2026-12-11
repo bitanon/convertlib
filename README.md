@@ -200,7 +200,7 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | `Base64Codec`                | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                 |                                            |
 | `Base85Codec`                | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                       |                                            |
-| `Bech32Codec`                | `bech32` (BIP-173), `bech32m` (BIP-350), `lightning` (no length limit)                                       | `m: true`                                  |
+| `Bech32Codec`                | `bech32` (BIP-173), `bech32m` (BIP-350, for a new format), `lightning` (no length limit)                     | `m: true`                                  |
 | `PunycodeCodec`              | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                           | `domain: true`                             |
 | `ImapUtf7Codec`              | `standard` (strict decoding), `lenient`                                                                      | `lenient: true`                            |
 | `PercentCodec`               | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`              | `component: true`, `form: true`            |
@@ -219,6 +219,9 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
   of throwing a `FormatException` on invalid input.
 - **Constant-time compare** — `constantTimeEquals(a, b)` compares two byte lists
   without exiting early on the first mismatch, for verifying MACs and digests.
+  It and `ByteCollector.isEqual` are the only constant-time code: the
+  encoders and decoders look up tables and branch on the data, so their
+  timing depends on it.
 - **Typed data** — `toUint8List` copies any list of bytes into a new
   `Uint8List`, faster than `Uint8List.fromList`, and `asUint8List` returns
   one without copying when its memory already holds the bytes (with

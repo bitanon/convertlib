@@ -350,7 +350,13 @@ final class Bech32Codec extends Codec<Bech32Data, String> {
   /// checksum constant `1` and strings of at most 90 characters. Nostr
   /// (NIP-19) keys use it.
   ///
+  /// Its checksum has a weakness, which [BIP-350][bip350] fixes with
+  /// [bech32m]: when the last character is `p`, inserting or deleting `q`
+  /// characters just before it keeps the checksum valid. Use [bech32m] for a
+  /// new format, and check the length of the decoded data.
+  ///
   /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
+  /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
   static const Bech32Codec bech32 = Bech32Codec._(
     encoder: _Bech32Encoder(_bech32Constant, _maxLength),
     decoder: _Bech32Decoder(_bech32Constant, _maxLength),
