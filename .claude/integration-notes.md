@@ -1,9 +1,9 @@
 # Integration: notes for convertlib
 
 Read with the shared `integration` skill
-(<https://github.com/bitanon/agent-skills/blob/main/skills/integration/SKILL.md>,
-or `../agent-skills/skills/integration/SKILL.md`). These notes win where the
-two disagree.
+(<https://github.com/bitanon/agent-skills/blob/main/plugins/dart/skills/integration/SKILL.md>,
+or `../agent-skills/plugins/dart/skills/integration/SKILL.md`). These notes win
+where the two disagree.
 
 Agreement checks here: `toBase32(x, codec: c)` == `c.encode(x)`, chunked ==
 whole, stream == whole, `toXBytes` == `toX` as bytes.
