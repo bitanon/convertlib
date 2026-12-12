@@ -94,3 +94,28 @@ void expectInputTypesAgree(
 /// check that throws the same type would pass a type-only test.
 Matcher throwsWith<T>(Object message) =>
     throwsA(isA<T>().having((e) => '$e', 'toString()', message));
+
+/// Regroups [words] of [source] bits into words of [target] bits, most
+/// significant bit first, the last padded with zero bits. Written with bit
+/// strings, apart from the code under test.
+List<int> regroupBits(List<int> words, int source, int target) {
+  final bits = words.map((w) => w.toRadixString(2).padLeft(source, '0')).join();
+  final n = (bits.length + target - 1) ~/ target * target;
+  final padded = bits.padRight(n, '0');
+  return [
+    for (int i = 0; i < n; i += target)
+      int.parse(padded.substring(i, i + target), radix: 2),
+  ];
+}
+
+/// The widest source width a bit converter takes with [target]: the bit
+/// accumulator holds `source + target - 1` bits, which must fit in 64 bits
+/// on the VM and 32 on the web, where bitwise operations are 32-bit.
+int widestSource(int target) => (identical(0, 0.0) ? 32 : 64) + 1 - target;
+
+/// Words of [bits] bits that set each end of the word: the top bit, the
+/// bottom bit, both, all, and none.
+List<int> edgeWords(int bits) {
+  final top = 1 << (bits - 1);
+  return [top, 1, top + 1, top + (top - 1), 0];
+}

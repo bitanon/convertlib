@@ -2,6 +2,7 @@
 // All rights reserved. Check LICENSE file for details.
 
 import 'dart:convert' as cvt;
+import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
@@ -263,10 +264,36 @@ void main() {
       ('Hashlib!', 'Invalid character 33 at 7'),
       ('a.10', 'Invalid character 46 at 1'),
       ('s*methings', 'Invalid character 42 at 1'),
+      ('Zg==Zg==', 'Invalid character 61 at 2'),
     ]) {
       test('"$input" throws "$message"', () {
         expect(() => fromBase64(input),
             throwsWith<FormatException>('FormatException: $message'));
+      });
+    }
+
+    // Each way to be invalid: outside the alphabet (*, and 128, which is
+    // inside the decoding table), above the table, negative, and 0x141,
+    // which is 'A' in its low 8 bits. The message names the element and its
+    // own position, in any place of a whole group of 4 or of the last
+    // partial group, and before the invalid length of 1, 5 or 9 elements.
+    for (final y in const [0x2A, 0x80, 0xFF, -1, 0x141]) {
+      test('$y throws "Invalid character $y at" its position', () {
+        final decoder = Base64Codec.standard.decoder;
+        for (var n = 1; n <= 12; n++) {
+          for (var at = 0; at < n; at++) {
+            final input = List.filled(n, 0x41)..[at] = y;
+            final message = 'FormatException: Invalid character $y at $at';
+            expect(() => decoder.convert(input),
+                throwsWith<FormatException>(message),
+                reason: 'n=$n');
+            if (y >= 0 && y <= 0xFF) {
+              expect(() => decoder.convert(Uint8List.fromList(input)),
+                  throwsWith<FormatException>(message),
+                  reason: 'Uint8List n=$n');
+            }
+          }
+        }
       });
     }
 

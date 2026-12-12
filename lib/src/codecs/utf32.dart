@@ -48,6 +48,7 @@ final class UTF32Encoder extends BitEncoder {
   /// order mark, if any, is written once. The output is the same as
   /// [convert] of the whole input.
   @override
+  @pragma('vm:prefer-inline')
   Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
       _UTF32EncoderSink(this, sink);
 
@@ -55,6 +56,7 @@ final class UTF32Encoder extends BitEncoder {
   /// - [FormatException] if the [input] has a value outside
   ///   `U+0000..U+10FFFF`, or a surrogate that is not part of a pair.
   @override
+  @pragma('vm:prefer-inline')
   Uint8List convert(List<int> input) => _encode(input, bom);
 
   /// Encodes the UTF-16 code units of [input] into UTF-32 octets.
@@ -64,22 +66,20 @@ final class UTF32Encoder extends BitEncoder {
   /// Throws:
   /// - [FormatException] if the [input] has a surrogate that is not part of
   ///   a pair.
+  @pragma('vm:prefer-inline')
   Uint8List encode(String input) => _encode(input.codeUnits, bom);
 
   // Encodes [input], after a byte order mark if [mark] is true.
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List _encode(List<int> input, bool mark) {
     final int len = input.length;
     final le = littleEndian;
     int i, p = 0, x, y;
     final out = Uint8List(4 * len + 4);
     if (mark) {
-      if (le) {
-        out[0] = 0xFF;
-        out[1] = 0xFE;
-      } else {
-        out[2] = 0xFE;
-        out[3] = 0xFF;
-      }
+      // FF FE 00 00 or 00 00 FE FF
+      out[le ? 0 : 3] = 0xFF;
+      out[le ? 1 : 2] = 0xFE;
       p = 4;
     }
     for (i = 0; i < len; i++) {
@@ -94,13 +94,13 @@ final class UTF32Encoder extends BitEncoder {
         if (i + 1 >= len) {
           throw FormatException('Unpaired high surrogate $x at $i');
         }
-        y = input[i + 1];
+        y = input[++i];
         if (y < 0xDC00 || y > 0xDFFF) {
-          throw FormatException('Invalid surrogate pair ($x, $y) at ${i + 1}');
+          throw FormatException('Invalid surrogate pair ($x, $y) at $i');
         }
         x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
-        i++;
       }
+      // the top octet is always 0, as in the new buffer
       if (le) {
         out[p] = x;
         out[p + 1] = x >>> 8;
@@ -119,11 +119,16 @@ final class UTF32Encoder extends BitEncoder {
 /// The sink of a chunked UTF-32 encoding. It holds back a high surrogate at
 /// the end of a chunk, and writes the byte order mark once.
 class _UTF32EncoderSink extends ChunkedSink {
-  bool _marked = false;
+  // Whether the byte order mark is still to be written.
+  bool _mark;
 
-  _UTF32EncoderSink(UTF32Encoder super.converter, super.sink);
+  _UTF32EncoderSink(UTF32Encoder super.converter, super.sink)
+      : _mark = converter.bom;
+
+  UTF32Encoder get _encoder => converter as UTF32Encoder;
 
   @override
+  @pragma('vm:prefer-inline')
   int split(List<int> data) {
     final n = data.length;
     if (n > 0 && data[n - 1] >= 0xD800 && data[n - 1] <= 0xDBFF) return n - 1;
@@ -131,21 +136,20 @@ class _UTF32EncoderSink extends ChunkedSink {
   }
 
   @override
+  @pragma('vm:prefer-inline')
   List<int> convert(List<int> data, int start, int end, bool last) {
-    final encoder = converter as UTF32Encoder;
-    final mark = encoder.bom && !_marked;
-    _marked = true;
-    return encoder._encode(data.sublist(start, end), mark);
+    final mark = _mark;
+    _mark = false;
+    return _encoder._encode(data.sublist(start, end), mark);
   }
 
   @override
   void close() {
-    final encoder = converter as UTF32Encoder;
-    if (encoder.bom && !_marked) {
+    if (_mark) {
       // Nothing was written yet: the byte order mark comes before the
       // held-back input, or alone, as for an empty input.
-      _marked = true;
-      emit(encoder._encode(const <int>[], true));
+      _mark = false;
+      emit(_encoder._encode(const <int>[], true));
     }
     super.close();
   }
@@ -154,6 +158,20 @@ class _UTF32EncoderSink extends ChunkedSink {
 // ========================================================
 // UTF-32 Decoder
 // ========================================================
+
+// True only where integers are doubles: dart2js.
+const bool _web = identical(0, 0.0);
+
+// Whether [a] or [b] is outside `0..255`. On the web, `|` and `&` keep only
+// the low 32 bits, so 0x100000041 would pass as 0x41: compare instead.
+@pragma('vm:prefer-inline')
+bool _notBytes(int a, int b) =>
+    _web ? a < 0 || a > 0xFF || b < 0 || b > 0xFF : ((a | b) & ~0xFF) != 0;
+
+// Whether any of [a], [b], [c] and [d] is outside `0..255`, as [_notBytes].
+@pragma('vm:prefer-inline')
+bool _notBytes4(int a, int b, int c, int d) =>
+    _web ? _notBytes(a, b) || _notBytes(c, d) : ((a | b | c | d) & ~0xFF) != 0;
 
 /// Decodes UTF-32 octets back into a sequence of Unicode code points.
 ///
@@ -216,6 +234,7 @@ final class UTF32Decoder extends BitDecoder {
   /// inputs that throw a [FormatException], though the position in the
   /// message counts from the start of a chunk instead of the input.
   @override
+  @pragma('vm:prefer-inline')
   Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
       _UTF32DecoderSink(this, sink);
 
@@ -224,6 +243,7 @@ final class UTF32Decoder extends BitDecoder {
   ///   multiple of 4, a code unit that is a surrogate or above U+10FFFF, or
   ///   a value outside `0..255`, unless [allowMalformed] is true.
   @override
+  @pragma('vm:prefer-inline')
   List<int> convert(List<int> encoded) {
     final order = bom ? _byteOrder(encoded) : 0;
     final le = order == 0 ? littleEndian : order < 0;
@@ -251,9 +271,15 @@ final class UTF32Decoder extends BitDecoder {
   // with a little-endian one, and 0 if with neither.
   int _byteOrder(List<int> encoded) {
     if (encoded.length < 4) return 0;
-    final mask = allowMalformed ? 0xFF : -1;
-    final b0 = encoded[0] & mask, b1 = encoded[1] & mask;
-    final b2 = encoded[2] & mask, b3 = encoded[3] & mask;
+    // Strict, the elements are compared whole: on the web, `& -1` would keep
+    // only their low 32 bits.
+    int b0 = encoded[0], b1 = encoded[1], b2 = encoded[2], b3 = encoded[3];
+    if (allowMalformed) {
+      b0 &= 0xFF;
+      b1 &= 0xFF;
+      b2 &= 0xFF;
+      b3 &= 0xFF;
+    }
     if (b0 == 0 && b1 == 0 && b2 == 0xFE && b3 == 0xFF) return 1;
     if (b0 == 0xFF && b1 == 0xFE && b2 == 0 && b3 == 0) return -1;
     return 0;
@@ -261,6 +287,7 @@ final class UTF32Decoder extends BitDecoder {
 
   // Decodes [encoded] from [start] to [end] with the byte order [le] into
   // code points.
+  @pragma('vm:prefer-inline')
   List<int> _decode(List<int> encoded, int start, int end, bool le) {
     final out = Uint32List(((end - start) >>> 2) + 1);
     final n = _decodeInto(encoded, start, end, le, out, false);
@@ -272,16 +299,26 @@ final class UTF32Decoder extends BitDecoder {
   // written as one value, or as a UTF-16 surrogate pair if [utf16] is true.
   //
   // Inlined so each caller gets a copy for its own typed [out] list, with the
-  // constant [utf16] branch folded away.
+  // constant [utf16] branch folded away. A byte list gets a copy per byte
+  // order, from the call to itself with [bytes] true, which says that every
+  // element is in `0..255`: it skips the range check, and reads the list
+  // without interface calls (1.9-2.3x faster on the VM).
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int _decodeInto(
     List<int> encoded,
     int start,
     int end,
     bool le,
     List<int> out,
-    bool utf16,
-  ) {
+    bool utf16, [
+    bool bytes = false,
+  ]) {
+    if (!bytes && encoded is Uint8List) {
+      return le
+          ? _decodeInto(encoded, start, end, true, out, utf16, true)
+          : _decodeInto(encoded, start, end, false, out, utf16, true);
+    }
     final lenient = allowMalformed;
     int i, k, p = 0, b0, b1, b2, b3, x;
     for (i = start; i + 3 < end; i += 4) {
@@ -289,9 +326,9 @@ final class UTF32Decoder extends BitDecoder {
       b1 = encoded[i + 1];
       b2 = encoded[i + 2];
       b3 = encoded[i + 3];
-      if (((b0 | b1 | b2 | b3) & ~0xFF) != 0) {
+      if (!bytes && _notBytes4(b0, b1, b2, b3)) {
         if (!lenient) {
-          for (k = i; (encoded[k] & ~0xFF) == 0; k++) {}
+          for (k = i; !_notBytes(encoded[k], 0); k++) {}
           throw FormatException('Invalid byte ${encoded[k]} at $k');
         }
         b0 &= 0xFF;
@@ -304,20 +341,27 @@ final class UTF32Decoder extends BitDecoder {
       x = le
           ? (b3 * 0x1000000) + ((b2 << 16) | (b1 << 8) | b0)
           : (b0 * 0x1000000) + ((b1 << 16) | (b2 << 8) | b3);
-      if (x > 0x10FFFF || (x >= 0xD800 && x <= 0xDFFF)) {
-        if (!lenient) {
-          throw FormatException(x > 0x10FFFF
-              ? 'Above U+10FFFF: $x at $i'
-              : 'Invalid surrogate $x at $i');
+      if (x <= 0xFFFF) {
+        if ((x & 0xF800) == 0xD800) {
+          if (!lenient) {
+            throw FormatException('Invalid surrogate $x at $i');
+          }
+          x = 0xFFFD;
         }
-        x = 0xFFFD;
-      }
-      if (utf16 && x > 0xFFFF) {
-        x -= 0x10000;
-        out[p++] = 0xD800 | (x >>> 10);
-        out[p++] = 0xDC00 | (x & 0x3FF);
-      } else {
         out[p++] = x;
+      } else if (x <= 0x10FFFF) {
+        if (utf16) {
+          x -= 0x10000;
+          out[p++] = 0xD800 | (x >>> 10);
+          out[p++] = 0xDC00 | (x & 0x3FF);
+        } else {
+          out[p++] = x;
+        }
+      } else {
+        if (!lenient) {
+          throw FormatException('Above U+10FFFF: $x at $i');
+        }
+        out[p++] = 0xFFFD;
       }
     }
     if (i < end) {
@@ -344,23 +388,22 @@ class _UTF32DecoderSink extends ChunkedSink {
   void add(Iterable<int> chunk) {
     final data = join(chunk);
     int start = 0;
-    if (_le == null) {
+    bool? le = _le;
+    if (le == null) {
       final decoder = _decoder;
-      if (decoder.bom) {
-        if (data.length < 4) {
-          hold(data, 0);
-          return;
-        }
-        final order = decoder._byteOrder(data);
-        if (order != 0) start = 4;
-        _le = order == 0 ? decoder.littleEndian : order < 0;
-      } else {
-        _le = decoder.littleEndian;
+      if (decoder.bom && data.length < 4) {
+        // wait for the whole byte order mark
+        hold(data, 0);
+        return;
       }
+      final order = decoder.bom ? decoder._byteOrder(data) : 0;
+      if (order != 0) start = 4;
+      le = order == 0 ? decoder.littleEndian : order < 0;
+      _le = le;
     }
     final end = data.length - ((data.length - start) & 3);
     if (end > start) {
-      emit(_decoder._decode(data, start, end, _le!));
+      emit(_decoder._decode(data, start, end, le));
     }
     hold(data, end > start ? end : start);
   }
@@ -368,10 +411,11 @@ class _UTF32DecoderSink extends ChunkedSink {
   @override
   void close() {
     final data = join(const <int>[]);
+    final le = _le;
     if (data.isNotEmpty) {
-      emit(_le == null
+      emit(le == null
           ? _decoder.convert(data)
-          : _decoder._decode(data, 0, data.length, _le!));
+          : _decoder._decode(data, 0, data.length, le));
     }
     sink.close();
   }

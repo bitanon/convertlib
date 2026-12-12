@@ -31,19 +31,28 @@ void encoding(String name, String alphabet) {
 
 // Prints `const <name> = <int>[...];`: the value of each character, indexed
 // by its ASCII code, or `__` (-1) if it is not in any of the [alphabets]. See
-// rev() for [alias].
+// rev() for [alias] and [length].
 void decoding(
   String name,
   List<String> alphabets, [
   Map<String, int> alias = const {},
+  int length = 0,
 ]) {
   stdout.write("const $name = <int>[");
-  rev(alphabets, alias);
+  rev(alphabets, alias, length);
   stdout.write("];\n");
 }
 
-void rev(List<String> merge, [Map<String, int> alias = const {}]) {
-  var v = <int>[];
+// Prints the reverse table of the [merge] alphabets. [alias] maps more
+// characters to values. The table has at least [length] entries, so a
+// decoder can bound its index by a power of two instead of the last
+// character.
+void rev(
+  List<String> merge, [
+  Map<String, int> alias = const {},
+  int length = 0,
+]) {
+  var v = List.filled(length, -1, growable: true);
   void put(int c, int value) {
     while (c >= v.length) {
       v.addAll(List.filled(19, -1));
@@ -214,6 +223,11 @@ void main() {
   // decoding("_qpHeaderSafe", [
   //   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!*+-/",
   // ]);
+
+  // Base-16: both cases, in 128 entries so that one `(a | b) < 0x80` check
+  // bounds the lookups of two characters.
+  // const hexLower = "0123456789abcdef";
+  // decoding("_base16Decoding", [hexLower, hexLower.toUpperCase()], {}, 128);
 
   // Multibase: the octal of `base8`, in 3-bit groups from the start as in
   // RFC 4648, and the decimal digits of `base10`.

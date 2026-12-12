@@ -1,6 +1,8 @@
 // Copyright (c) 2026, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
+import 'dart:typed_data';
+
 import 'package:convertlib/convertlib.dart';
 import 'package:test/test.dart';
 
@@ -225,22 +227,53 @@ void main() {
       }
     });
 
+    // On the web, `|` and `&` keep only the low 32 bits of a number, and
+    // these values decoded as the byte 2^32 below or above them.
+    test('a value 2^32 away from a byte', () {
+      for (final x in [0x100000041, -0xFFFFFFBF]) {
+        final input = [0, 0, 0, x];
+        expect(
+            () => fromUtf32(input),
+            throwsWith<FormatException>(
+                'FormatException: Invalid byte $x at 3'));
+        expect(tryFromUtf32(input), isNull);
+      }
+      // The first element out of range is the one named.
+      expect(
+          () => fromUtf32([0, 0, 0x100000000, 0x100000041]),
+          throwsWith<FormatException>(
+              'FormatException: Invalid byte 4294967296 at 2'));
+      // Not a byte order mark, so the bytes are read from the start.
+      expect(
+          () => fromUtf32([0, 0, 0x1000000FE, 0xFF, 0, 0, 0, 0x41], bom: true),
+          throwsWith<FormatException>(
+              'FormatException: Invalid byte 4294967550 at 2'));
+    });
+
+    // A byte list and a plain list take different decoding loops.
     test('unpaired surrogates', () {
       final high = 32 == 16 ? [0xD8, 0x00] : [0, 0, 0xD8, 0];
       final low = 32 == 16 ? [0xDC, 0x00] : [0, 0, 0xDC, 0];
-      expect(
-          () => fromUtf32(high),
-          throwsWith<FormatException>(
-              'FormatException: Invalid surrogate 55296 at 0'));
-      expect(
-          () => fromUtf32(low),
-          throwsWith<FormatException>(
-              'FormatException: Invalid surrogate 56320 at 0'));
-      expect(
-          () => fromUtf32([...high, ...reference('A')]),
-          throwsWith<FormatException>(
-              'FormatException: Invalid surrogate 55296 at 0'));
-      expect(fromUtf32(high, allowMalformed: true), '\uFFFD');
+      for (final bytes in [false, true]) {
+        List<int> of(List<int> x) => bytes ? Uint8List.fromList(x) : x;
+        expect(
+            () => fromUtf32(of(high)),
+            throwsWith<FormatException>(
+                'FormatException: Invalid surrogate 55296 at 0'),
+            reason: 'bytes=$bytes');
+        expect(
+            () => fromUtf32(of(low)),
+            throwsWith<FormatException>(
+                'FormatException: Invalid surrogate 56320 at 0'),
+            reason: 'bytes=$bytes');
+        expect(
+            () => fromUtf32(of([...high, ...reference('A')])),
+            throwsWith<FormatException>(
+                'FormatException: Invalid surrogate 55296 at 0'),
+            reason: 'bytes=$bytes');
+        expect(fromUtf32(of(high), allowMalformed: true), '\uFFFD',
+            reason: 'bytes=$bytes');
+      }
     });
 
     test('the encoder rejects lone surrogates and values above U+10FFFF', () {

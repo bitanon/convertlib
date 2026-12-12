@@ -1,3 +1,66 @@
+# _next_
+
+`fromCrypt` no longer quotes a password hash in its errors, more fixes for
+untrusted input, public Base-16 encoder and decoder classes, and faster
+UTF-16, UTF-32 and line-wrapped Base-64 for byte lists.
+
+- ✨ **New**
+  - `Base16Encoder` and `Base16Decoder` are public, as the types of
+    `Base16Codec.encoder` and `Base16Codec.decoder`.
+    `Base16Decoder.decode` decodes a hex `String` directly, without a list
+    of its code units, and `fromHex` now uses it.
+- ⚡ **Performance**
+  - `fromUtf16`, `fromUtf32` and the UTF-16 and UTF-32 decoders read a
+    `Uint8List` in a loop of its own, without a range check per byte. On
+    the VM, UTF-16 decoding is about 2.1x faster at 1 MB, 2.6x at 1 KB and
+    1.7x at 32 B, and UTF-32 decoding 2.2x, 2.3x and 1.9x. Other lists
+    decode as before.
+  - Line-wrapped Base-64 encoding (`Base64Codec.mime`, `Base64Codec.pem`,
+    `Base64Codec.wrapped`) of a `Uint8List` is about 1.7-1.8x faster on the
+    VM from 32 B to 1 MB, and about 1.9x in 1 KB chunks from 1 KB.
+- 🐛 **Fixes**
+  - `fromCrypt` and `CryptDecoder` no longer quote the input in the two
+    messages 4.1.1 missed: a parameters segment that is not `name=value`
+    pairs, and a name given twice. A hash with `=` padding and no
+    parameters, such as `$scrypt$c2VjcmV0aGFzaA==`, was copied into the
+    message. `toCrypt`, `CryptData.validate` and `CryptDataBuilder.build`
+    still throw an `ArgumentError`, but its message no longer ends with the
+    value, and its `invalidValue` is `null`.
+  - On the web (dart2js), the strict UTF-16 and UTF-32 decoders
+    (`fromUtf16`, `fromUtf32` and their codecs, one-shot and chunked) and
+    the Base-16 decoder (`fromHex`, `Base16Codec`) reject an input value
+    2^32 or more away from a byte, as the VM does. They read only its low
+    32 bits, so `fromUtf16([0x100000000, 0x100000041])` returned `"A"`,
+    and such values could be read as a byte order mark.
+  - A line-wrapped Base-64 encoding (`Base64Codec.wrapped`) sent in small
+    chunks takes time linear in the line length. Each chunk copied the part
+    of the line held so far, so a line of 2^18 characters sent one byte at
+    a time could take minutes. The output is unchanged.
+  - `Base64Codec.wrapped` with a `lineLength` of 2^32 or more encodes on
+    the web too: it threw a `RangeError`.
+  - The `encode` and `decode` of every codec take any `Iterable`, as their
+    type says: a `Set` or a lazy `Iterable`, such as the result of `where`,
+    threw a `TypeError`.
+  - `BitEncoder.convert` and `BitDecoder.convert` throw an `ArgumentError`
+    for widths they would get wrong, a `target` above 8 or a
+    `source + target - 1` above 64 (32 on the web), instead of returning
+    wrong output. No codec of this package uses such widths. Their
+    message gives the range that applies: a `target` of 2 to 8, and a
+    `source` of 2 to `65 - target` (`33 - target` on the web).
+  - `RadixEncoder` with fewer than 2 characters in its `alphabet`, and
+    `RadixDecoder` with a `radix` below 2, throw an `ArgumentError` instead
+    of never returning.
+- 📝 **Documentation**
+  - `fromMultibase` and `Multibase` say how decoding is lenient (padding,
+    the two Base-64 alphabets, and lengths no encoder writes), so several
+    texts decode to the same bytes: compare the decoded bytes, not text.
+  - `ByteCollector.isEqual` says that a hex string matches in either case,
+    and with an odd number of digits as if a `0` came first.
+  - `toMultibase` says it uses the low 8 bits of each input value. It said
+    it threw a `FormatException` for a value outside `0..255`.
+  - `Base58Codec`, `Base62Codec`, `Base36Codec` and their `from` functions
+    say that a megabyte of input can take minutes, not seconds.
+
 # 4.1.1
 
 `fromCrypt` throws a `FormatException` for every invalid string.

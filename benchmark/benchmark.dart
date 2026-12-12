@@ -90,7 +90,10 @@ final encoders = <String, List<Benchmark> Function(int size)>{
         utf8.DartConvertUtf8Encode(size, ascii: true),
       ],
   'UTF-16': (size) => [utf16.ConvertlibUtf16Encode(size)],
-  'UTF-32': (size) => [utf32.ConvertlibUtf32Encode(size)],
+  'UTF-32': (size) => [
+        utf32.ConvertlibUtf32Encode(size),
+        utf32.CharsetUtf32Encode(size),
+      ],
   'ISO-8859-1': (size) => [
         latin1.ConvertlibLatin1Encode(size),
         latin1.DartLatin1Encode(size),
@@ -169,8 +172,14 @@ final decoders = <String, List<Benchmark> Function(int size)>{
         utf8.ConvertlibUtf8Decode(size, script: utf8.Script.cjk),
         utf8.DartConvertUtf8Decode(size, script: utf8.Script.cjk),
       ],
-  'UTF-16': (size) => [utf16.ConvertlibUtf16Decode(size)],
-  'UTF-32': (size) => [utf32.ConvertlibUtf32Decode(size)],
+  'UTF-16': (size) => [
+        utf16.ConvertlibUtf16Decode(size),
+        utf16.CharsetUtf16Decode(size),
+      ],
+  'UTF-32': (size) => [
+        utf32.ConvertlibUtf32Decode(size),
+        utf32.CharsetUtf32Decode(size),
+      ],
   'ISO-8859-1': (size) => [
         latin1.ConvertlibLatin1Decode(size),
         latin1.DartLatin1Decode(size),
@@ -224,6 +233,7 @@ void writeHeaders(StringSink out) {
   out.writeln("- **Base Codecs** : https://pub.dev/packages/base_codecs");
   out.writeln("- **Base32** : https://pub.dev/packages/base32");
   out.writeln("- **Base X** : https://pub.dev/packages/base_x");
+  out.writeln("- **Charset** : https://pub.dev/packages/charset");
   out.writeln("- **Convert** : https://pub.dev/packages/convert");
   out.writeln("- **Hex** : https://pub.dev/packages/hex");
   out.writeln("- **PointyCastle** : https://pub.dev/packages/pointycastle");

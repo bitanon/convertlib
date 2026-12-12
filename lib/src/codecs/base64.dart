@@ -13,6 +13,9 @@ import '../core/codec.dart';
 
 const int _padding = 0x3d;
 
+// True only where integers are doubles: dart2js.
+const bool _web = identical(0, 0.0);
+
 // ignore: constant_identifier_names
 const int __ = -1;
 
@@ -118,6 +121,7 @@ final class Base64Encoder extends AlphabetEncoder {
   }) : super(bits: 6);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
     final table = alphabet;
     final pad = padding;
@@ -193,71 +197,50 @@ final class Base64Decoder extends AlphabetDecoder {
   }) : super(bits: 6);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
-    final table = alphabet;
-    final pad = padding;
-    final tlen = table.length;
+    int i, p = 0, n, l;
+    int c0, c1, c2, c3;
     int len = encoded.length;
 
-    // Padding is only valid as a trailing suffix, strip it here. A padding
-    // character anywhere else is rejected as an invalid character.
-    // decode table maps it to -1).
-    if (pad != null) {
-      while (len > 0 && encoded[len - 1] == pad) {
+    // Strip trailing padding. A padding character anywhere else is invalid.
+    if (padding != null) {
+      while (len > 0 && encoded[len - 1] == padding) {
         len--;
       }
     }
 
-    int i = 0, l = 0;
-    int y0, y1, y2, y3, c0, c1, c2, c3;
-
-    var out = Uint8List((len * 6) >>> 3);
+    n = ((len << 2) + (len << 1)) >>> 3; // (6 * len) ~/ 8
+    final out = Uint8List(n);
 
     // Fast path: complete 4-character groups into 3 bytes.
-    int fastEnd = len - (len & 3);
-    while (i < fastEnd) {
-      y0 = encoded[i];
-      y1 = encoded[i + 1];
-      y2 = encoded[i + 2];
-      y3 = encoded[i + 3];
-      if (y0 < 0 ||
-          y1 < 0 ||
-          y2 < 0 ||
-          y3 < 0 ||
-          y0 >= tlen ||
-          y1 >= tlen ||
-          y2 >= tlen ||
-          y3 >= tlen) {
-        break;
-      }
-      c0 = table[y0];
-      c1 = table[y1];
-      c2 = table[y2];
-      c3 = table[y3];
-      if (c0 < 0 || c1 < 0 || c2 < 0 || c3 < 0) {
-        break;
-      }
-      out[l++] = (c0 << 2) | (c1 >>> 4);
-      out[l++] = ((c1 & 0xF) << 4) | (c2 >>> 2);
-      out[l++] = ((c2 & 0x3) << 6) | c3;
-      i += 4;
+    for (i = l = 0; i + 4 <= len; i += 4, l += 3) {
+      c0 = _validate(alphabet, encoded, i);
+      c1 = _validate(alphabet, encoded, i + 1);
+      c2 = _validate(alphabet, encoded, i + 2);
+      c3 = _validate(alphabet, encoded, i + 3);
+      out[l] = (c0 << 2) | (c1 >>> 4);
+      out[l + 1] = ((c1 & 0xF) << 4) | (c2 >>> 2);
+      out[l + 2] = ((c2 & 0x3) << 6) | c3;
     }
 
-    // Tail: the final partial group (and any group the fast path rejected).
-    // No padding remains, so this only regroups bits and validates characters.
-    int p = 0, n = 0, x, y;
-    for (; i < len; ++i) {
-      y = encoded[i];
-      if (y < 0 || y >= tlen || (x = table[y]) < 0) {
-        throw FormatException('Invalid character $y at $i');
-      }
-      p = (p << 6) ^ x;
-      n += 6;
-      while (n >= 8) {
-        n -= 8;
-        out[l++] = p >>> n;
-        p &= (1 << n) - 1;
-      }
+    // Tail: the last 1 to 3 characters, or the group the fast path stopped
+    // at. Each character adds 6 bits to the [p] bits not yet written.
+    if (i < len) {
+      p = _validate(alphabet, encoded, i++);
+    }
+    if (i < len) {
+      c1 = _validate(alphabet, encoded, i++);
+      out[l] = (p << 2) | (c1 >>> 4);
+      p = c1 & 0xF;
+    }
+    if (i < len) {
+      c2 = _validate(alphabet, encoded, i++);
+      out[l + 1] = (p << 4) | (c2 >>> 2);
+      p = c2 & 0x3;
+    }
+    if (i < len) {
+      throw FormatException('Invalid character ${encoded[i]} at $i');
     }
 
     // A non-zero partial word means the input was not a valid length.
@@ -266,6 +249,20 @@ final class Base64Decoder extends AlphabetDecoder {
     }
 
     return out;
+  }
+
+  @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
+  static int _validate(List<int> table, List<int> input, int i) {
+    final x = input[i];
+    if (x < 0 || x >= table.length) {
+      throw FormatException('Invalid character $x at $i');
+    }
+    int y = table[x];
+    if (y == __) {
+      throw FormatException('Invalid character $x at $i');
+    }
+    return y;
   }
 }
 
@@ -291,49 +288,66 @@ final class _WrappedEncoder extends Base64Encoder {
       _WrappedSink(this, sink);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
-    final table = alphabet;
-    final sep = separator;
-    final int n = input.length, full = n ~/ 3, rem = n - full * 3;
-    final int line = lineLength >>> 2, sl = sep.length;
+    const table = _base64EncodingRfc4648;
+    final int n = input.length;
+    final int full = n ~/ 3;
+    final int rem = n - full * 3;
     final int chars = (full + (rem == 0 ? 0 : 1)) << 2;
     if (chars == 0) {
       return Uint8List(0);
     }
-    final int lines = (chars + lineLength - 1) ~/ lineLength;
-    final out = Uint8List(chars + (lines - 1) * sl);
 
-    // c counts the groups of 4 characters left in the current line.
-    int i = 0, j = 0, k, g, c = line, b0, b1, b2;
-    for (g = 0; g < full; ++g) {
-      if (c == 0) {
+    final sep = separator;
+    final int ll = lineLength;
+    final int sl = sep.length;
+    final int lines = (chars + ll - 1) ~/ ll;
+    final out = Uint8List(chars + (lines - 1) * sl);
+    final int line = _web ? ll ~/ 4 : ll >>> 2;
+
+    // One line of groups per pass, then the separator if more follows.
+    bool whole;
+    int i = 0, j = 0, g = 0, e, k, b0, b1, b2;
+    while (g < full) {
+      e = g + line;
+      whole = e <= full;
+      if (!whole) {
+        e = full;
+      }
+      for (; g < e; ++g) {
+        b0 = input[i] & 0xFF;
+        b1 = input[i + 1] & 0xFF;
+        b2 = input[i + 2] & 0xFF;
+        i += 3;
+        out[j] = table[b0 >>> 2];
+        out[j + 1] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
+        out[j + 2] = table[((b1 & 0xF) << 2) | (b2 >>> 6)];
+        out[j + 3] = table[b2 & 0x3F];
+        j += 4;
+      }
+      if (whole && (g < full || rem > 0)) {
         for (k = 0; k < sl; k++) {
           out[j++] = sep[k];
         }
-        c = line;
       }
-      c--;
-      b0 = input[i++] & 0xFF;
-      b1 = input[i++] & 0xFF;
-      b2 = input[i++] & 0xFF;
-      out[j++] = table[b0 >>> 2];
-      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
-      out[j++] = table[((b1 & 0xF) << 2) | (b2 >>> 6)];
-      out[j++] = table[b2 & 0x3F];
     }
 
-    if (rem > 0) {
-      if (c == 0) {
-        for (k = 0; k < sl; k++) {
-          out[j++] = sep[k];
-        }
-      }
+    if (rem == 1) {
       b0 = input[i] & 0xFF;
-      b1 = rem == 2 ? input[i + 1] & 0xFF : 0;
-      out[j++] = table[b0 >>> 2];
-      out[j++] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
-      out[j++] = rem == 2 ? table[(b1 & 0xF) << 2] : _padding;
-      out[j] = _padding;
+      out[j] = table[b0 >>> 2];
+      out[j + 1] = table[((b0 & 0x3) << 4)];
+      out[j + 2] = _padding;
+      out[j + 3] = _padding;
+    }
+
+    if (rem == 2) {
+      b0 = input[i] & 0xFF;
+      b1 = input[i + 1] & 0xFF;
+      out[j] = table[b0 >>> 2];
+      out[j + 1] = table[((b0 & 0x3) << 4) | (b1 >>> 4)];
+      out[j + 2] = table[(b1 & 0xF) << 2];
+      out[j + 3] = _padding;
     }
 
     return out;
@@ -346,9 +360,64 @@ class _WrappedSink extends ChunkedSink {
   final List<int> _separator;
   bool _started = false;
 
+  // The input of the line in progress: the first [_held] bytes of [_line].
+  // The encoder uses only the low 8 bits of each element, which is what a
+  // byte buffer keeps.
+  Uint8List _line = Uint8List(0);
+  int _held = 0;
+
   _WrappedSink(_WrappedEncoder super.converter, super.sink)
       : _separator = converter.separator,
-        super(block: (converter.lineLength >>> 2) * 3);
+        super(block: converter.lineLength ~/ 4 * 3);
+
+  // A chunk first completes the line in progress. Its whole lines after
+  // that convert in place, and the rest is copied once into [_line], which
+  // doubles as it fills: a long line sent in many small chunks then takes
+  // time linear in its length, where joining copied the held bytes again
+  // for every chunk.
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  void add(Iterable<int> chunk) {
+    final List<int> data = chunk is List<int> ? chunk : List<int>.of(chunk);
+    final int n = data.length;
+    int i = 0;
+    if (_held > 0) {
+      i = block - _held;
+      if (i > n) i = n;
+      _hold(data, 0, i);
+      if (_held < block) return;
+      _held = 0;
+      emit(convert(_line, 0, block, false));
+    }
+    final int k = n - (n - i) % block;
+    if (k > i) emit(convert(data, i, k, false));
+    _hold(data, k, n);
+  }
+
+  // Adds the [data] from [start] to [end] to the line in progress.
+  @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
+  void _hold(List<int> data, int start, int end) {
+    final int m = _held + end - start;
+    if (m > _line.length) {
+      int size = _line.length * 2;
+      if (size < m) size = m;
+      if (size > block) size = block;
+      final grown = Uint8List(size);
+      grown.setRange(0, _held, _line);
+      _line = grown;
+    }
+    _line.setRange(_held, m, data, start);
+    _held = m;
+  }
+
+  @override
+  void close() {
+    if (_held > 0) {
+      emit(convert(_line, 0, _held, true));
+    }
+    super.close();
+  }
 
   @override
   @pragma('vm:prefer-inline')
@@ -365,13 +434,16 @@ class _WrappedSink extends ChunkedSink {
 /// Returns [encoded] without the characters that are neither in the RFC 4648
 /// alphabet nor padding, which MIME decoding ignores. Returns [encoded]
 /// itself if it has none.
+@pragma('vm:unsafe:no-bounds-checks')
 List<int> _stripMime(List<int> encoded) {
   const table = _base64DecodingMime;
   final int n = encoded.length, tlen = table.length;
   int i, x, m = 0;
   for (i = 0; i < n; i++) {
     x = encoded[i];
-    if (x == _padding || (x >= 0 && x < tlen && table[x] >= 0)) m++;
+    if (x == _padding || (x >= 0 && x < tlen && table[x] >= 0)) {
+      m++;
+    }
   }
   if (m == n) {
     return encoded;

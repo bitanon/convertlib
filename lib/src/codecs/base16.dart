@@ -91,10 +91,11 @@ class Base16Decoder extends ByteDecoder {
   @pragma('vm:prefer-inline')
   @pragma('vm:unsafe:no-bounds-checks')
   static int _validate(int x, int p) {
-    if (x < 0 || x >= _base16Decoding.length || _base16Decoding[x] == __) {
+    const table = _base16Decoding;
+    if (x < 0 || x >= table.length || table[x] == __) {
       throw FormatException('Invalid character $x at $p');
     }
-    return _base16Decoding[x];
+    return table[x];
   }
 
   @override

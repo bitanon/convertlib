@@ -71,6 +71,24 @@ void main() {
       expect(toBase64('foobar'.codeUnits, codec: codec), 'Zm9v\nYmFy');
     });
 
+    // On the web, `lineLength >>> 2` kept only the low 32 bits: a line of
+    // 2^32 + 4 characters became one of 4, and encoding threw a RangeError.
+    test('a line of 2^32 + 4 characters holds 12 bytes on every platform', () {
+      final codec = Base64Codec.wrapped(4294967300, lineSeparator: '|');
+      final input = List<int>.generate(12, (i) => i);
+      final expected = cvt.base64.encode(input); // AAECAwQFBgcICQoL
+      expect(toBase64(input, codec: codec), expected);
+      final out = <int>[];
+      final sink = codec.encoder.startChunkedConversion(
+          cvt.ChunkedConversionSink<Iterable<int>>.withCallback(
+              (chunks) => chunks.forEach(out.addAll)));
+      for (final x in input) {
+        sink.add([x]);
+      }
+      sink.close();
+      expect(String.fromCharCodes(out), expected);
+    });
+
     test('57 and 58 bytes make one and two MIME lines', () {
       expect(toBase64(randomBytes(57), codec: Base64Codec.mime).length, 76);
       final two = toBase64(randomBytes(58), codec: Base64Codec.mime);

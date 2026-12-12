@@ -9,9 +9,9 @@ version: 4.1.1
 topics:
   - encoding
   - base64
-  - base58
-  - base32
+  - multibase
   - hex
+  - charset
 
 environment:
   sdk: ^3.0.0
@@ -38,6 +38,7 @@ dev_dependencies:
   base_x: ^2.0.1
   microbench: ^0.9.0
   multibase: ^1.0.0
+  charset: ^2.0.1
 
 funding:
   - https://paypal.me/bitan0n
