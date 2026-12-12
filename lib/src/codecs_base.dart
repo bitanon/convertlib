@@ -23,7 +23,7 @@ export 'codecs/base36.dart';
 export 'codecs/base45.dart';
 export 'codecs/base58.dart';
 export 'codecs/base62.dart';
-export 'codecs/base64.dart';
+export 'codecs/base64/base64.dart';
 export 'codecs/base8.dart';
 export 'codecs/base85/base85.dart';
 export 'codecs/bech32.dart';

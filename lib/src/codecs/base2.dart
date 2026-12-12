@@ -11,7 +11,9 @@ const int _zero = 0x30;
 
 extension on List<int> {
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int dec(int p) {
+    // In range: every caller passes an index below the length.
     int x = this[p] - _zero;
     if (x != 0 && x != 1) {
       throw FormatException('Invalid character ${this[p]} at $p');
@@ -36,7 +38,9 @@ class _Base2Encoder extends ByteEncoder {
       ChunkedSink(this, sink);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: byte [i] is below [n] and writes its 8 characters at 8 * i.
     int i, p, x, n;
     n = input.length;
     var out = Uint8List(n << 3);
@@ -73,7 +77,11 @@ class _Base2Decoder extends ByteDecoder {
       );
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: [out] holds a byte per 8 characters and one for a partial
+    // group, filled from the end; each 8 are read only while [n] is at least
+    // 8, and the partial group is the first [n] characters.
     int i, p, n, x;
 
     n = encoded.length;

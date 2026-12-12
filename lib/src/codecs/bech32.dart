@@ -60,7 +60,10 @@ const _polymodStep = <int>[
 // on the web too, where bitwise operators work on 32 bits.
 
 /// Feeds the 5-bit value [v] into the checksum state [chk].
+// In range: [chk] is below 2^30, so `chk >>> 25` is below 32, the length of
+// the table.
 @pragma('vm:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 int _polymod(int chk, int v) =>
     ((chk & 0x1ffffff) << 5) ^ v ^ _polymodStep[chk >>> 25];
 
@@ -98,6 +101,10 @@ String _checkHrp(String hrp) {
 }
 
 /// Writes [hrp], `1`, the 5-bit [words], and the checksum for [constant].
+// In range: [out] holds the [n] characters written, and each word and
+// checksum digit is below 32, the length of the table: a word is checked
+// first, and a digit is masked.
+@pragma('vm:unsafe:no-bounds-checks')
 String _encode(String hrp, List<int> words, int constant, int limit) {
   final h = _checkHrp(hrp);
   final int hn = h.length, wn = words.length, n = hn + 1 + wn + 6;
@@ -142,6 +149,9 @@ typedef _Parsed = ({String hrp, Uint8List words, int residue});
 /// computes its checksum state.
 ///
 /// Throws a [FormatException] if the format is not valid.
+// In range: a code indexes the table only once it is below its length, and
+// [words] holds the data characters: index `i - sep - 1` for `i < n - 6`.
+@pragma('vm:unsafe:no-bounds-checks')
 _Parsed _parse(String input, int limit) {
   final int n = input.length;
   int i, c, w, sep = -1, lower = 0, upper = 0, chk;
@@ -191,6 +201,9 @@ _Parsed _parse(String input, int limit) {
 }
 
 /// Regroups bytes into 5-bit values, padding the last one with zero bits.
+// In range: every caller sizes [out] as [offset] plus `_wordCount(n)`: a
+// value per 5 bits, and one for the last partial value.
+@pragma('vm:unsafe:no-bounds-checks')
 Uint8List _toWords(List<int> bytes, int offset, Uint8List out) {
   final int n = bytes.length;
   int i, acc = 0, bits = 0, p = offset;
@@ -216,6 +229,9 @@ int _wordCount(int n) => (n * 8 + 4) ~/ 5;
 /// requires: the padding is at most 4 bits, and zero.
 ///
 /// Throws a [FormatException] otherwise, or if a value is not 5 bits.
+// In range: every caller passes an [offset] of at most the length, and
+// [out] holds a byte per 8 bits of the values after it.
+@pragma('vm:unsafe:no-bounds-checks')
 Uint8List _toBytes(List<int> words, int offset) {
   final int n = words.length;
   int i, w, acc = 0, bits = 0, p = 0;

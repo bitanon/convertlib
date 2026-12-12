@@ -129,6 +129,12 @@ Uint16List _grow16(Uint16List out, int pos, int n) =>
 ///
 /// Throws a [FormatException] if the input has an unpaired surrogate, or a
 /// delta would exceed [_mask32].
+// In range: [cps] holds at least end - start code points, more than the
+// units give. [out] has the room the caller reserves for the basic code
+// points and the delimiter, and grows to [_maxDigits] more before each
+// delta: each digit divides it by at least 10, so a delta up to [_mask32]
+// takes at most 11. Each digit, below 36, indexes the table of 36.
+@pragma('vm:unsafe:no-bounds-checks')
 void _encode(String input, int start, int end, _Encoding s) {
   int i, c, d, j, q, r, k, t, count = 0, b = 0;
   int n = 128, m = _maxCodePoint, delta = 0, bias = 72, h;
@@ -221,6 +227,11 @@ void _encode(String input, int start, int end, _Encoding s) {
 /// not ASCII, a character after it is not a digit, the input ends inside a
 /// delta, an integer would exceed [_mask32], or a decoded value is a
 /// surrogate or above U+10FFFF.
+// In range: [cps] holds at least end - start code points, and each code
+// point takes at least one character, so an insertion at [len] fits; [i] is
+// below len + 1 after the division. [out] grows to 2 units per code point
+// first, and a code unit indexes the decoding table only below its length.
+@pragma('vm:unsafe:no-bounds-checks')
 int _decode(String input, int start, int end, _Decoding s) {
   int p, c, b, j, k, t, w, digit, oldi, size, len, basic;
   int n = 128, i = 0, bias = 72;
@@ -315,6 +326,10 @@ int _decode(String input, int start, int end, _Decoding s) {
 ///
 /// Throws a [FormatException] if a label with the prefix would be longer
 /// than [_maxLabel] characters.
+// In range: before each label, [out] grows to hold a dot, the ACE prefix
+// and the label with its delimiter, i - start + 6, which [_encode] expects;
+// reads stay below [n].
+@pragma('vm:unsafe:no-bounds-checks')
 void _encodeDomain(String input, _Encoding s) {
   final int n = input.length;
   int i, j, c, pos, start = 0;
@@ -375,6 +390,10 @@ void _encodeDomain(String input, _Encoding s) {
 /// or decodes to ASCII only, which would be encoded without the prefix (RFC
 /// 3490, section 4), or to one of the dots of [_isOtherDot], which would
 /// split it into two labels.
+// In range: before each label, [out] grows to hold a dot and the label,
+// i - start + 1, and [_decode] grows it itself; `s.out` is read below
+// `s.pos`, and the prefix only in a label of at least 4 characters.
+@pragma('vm:unsafe:no-bounds-checks')
 void _decodeDomain(String input, _Decoding s) {
   final int n = input.length;
   int i, j, c, pos, start = 0;

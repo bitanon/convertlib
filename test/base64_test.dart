@@ -326,5 +326,18 @@ void main() {
           throwsWith<FormatException>(
               'FormatException: Invalid length or non-zero trailing bits'));
     });
+
+    // Every 6-bit word indexes the alphabet, so a shorter one is refused
+    // before any input is read.
+    test('an alphabet of fewer than 64 characters', () {
+      final encoder = Base64Encoder(alphabet: List.filled(63, 0x41));
+      for (final input in [<int>[], List.filled(3, 0xFF)]) {
+        expect(
+            () => encoder.convert(input),
+            throwsWith<ArgumentError>('Invalid argument (alphabet): '
+                'should have at least 64 characters: 63'),
+            reason: '$input');
+      }
+    });
   });
 }

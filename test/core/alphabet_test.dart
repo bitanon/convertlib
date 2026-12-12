@@ -315,6 +315,20 @@ void main() {
       );
     });
 
+    // Every word indexes the alphabet, so a shorter one is refused before
+    // any input is read.
+    test('Encoder throws for an alphabet of fewer than 2^bits characters', () {
+      final enc = AlphabetEncoder(bits: 6, alphabet: b64codes.sublist(0, 63));
+      for (final input in [<int>[], List.filled(3, 0xFF)]) {
+        expect(
+          () => enc.convert(input),
+          throwsWith<ArgumentError>('Invalid argument (alphabet): '
+              'should have at least 2^6 characters: 63'),
+          reason: '$input',
+        );
+      }
+    });
+
     // The unpadded output length must equal ceil(len * 8 / bits) with no
     // padding character ever appended.
     test('base32 unpadded output length is exactly ceil(len*8/5)', () {

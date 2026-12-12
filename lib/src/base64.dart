@@ -3,7 +3,7 @@
 
 import 'dart:typed_data';
 
-import 'codecs/base64.dart';
+import 'codecs/base64/base64.dart';
 
 Base64Codec _codecFromParameters({
   bool url = false,

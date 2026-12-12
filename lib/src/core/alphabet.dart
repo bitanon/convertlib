@@ -48,14 +48,25 @@ class AlphabetEncoder extends ByteEncoder {
     return ChunkedSink(this, sink, block: bits ~/ g);
   }
 
+  /// Throws:
+  /// - [ArgumentError] if [bits] is not 2 to 64, or the [alphabet] has fewer
+  ///   than 2^[bits] characters.
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: [input] is read below [len], and [out] holds a word per [tb]
+    // bits, one for a partial word, and the padding. Each word, below 2^tb,
+    // indexes the caller's [alphabet], checked to have that many entries.
     final table = alphabet;
     final pad = padding;
     final tb = target;
     final len = input.length;
     if (tb < 2 || tb > 64) {
       throw ArgumentError.value(target, 'target', 'should be between 2 to 64');
+    }
+    if ((table.length >>> tb) == 0) {
+      throw ArgumentError.value(
+          table.length, 'alphabet', 'should have at least 2^$tb characters');
     }
 
     // number of output words = ceil(total input bits / tb)
@@ -141,7 +152,11 @@ class AlphabetDecoder extends ByteDecoder {
   }
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: [encoded] is read below [len], a character indexes [table]
+    // only below its length, and [out] holds (len * sb) ~/ 8 bytes: a byte
+    // is written per 8 bits gathered, [sb] per character.
     final table = alphabet;
     final tlen = table.length;
     final pad = padding;

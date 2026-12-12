@@ -16,6 +16,10 @@ const int _z = 0x7a; // 'z', an all-zero group in Ascii85
 /// Writes each group of 4 bytes in `input[0..end)` as 5 characters of
 /// [table] into [out], from index 0, and returns the number written. If
 /// [zeroGroup] is true, an all-zero group is written as `z` instead.
+// In range: the caller passes an [end] that is a multiple of 4 within
+// [input], an [out] with 5 characters per group, and a [table] of 85; each
+// index is a digit below 85, as the multiply-shift divisions are exact.
+@pragma('vm:unsafe:no-bounds-checks')
 int encodeGroups(
   List<int> input,
   int end,
@@ -63,6 +67,12 @@ int encodeGroups(
 ///
 /// Throws:
 /// - [FormatException] if a group is above 2^32 - 1.
+// In range: reads stay below [e], within [encoded]; a code indexes the
+// [table] of the caller, which has at least 128 entries, only once it is
+// below 128; and a group is written only while [out] has room for it. The
+// caller sizes [out] so it always has, but counts after a `z` or a space by
+// reading the input once more, so the loop does not rely on that.
+@pragma('vm:unsafe:no-bounds-checks')
 int decodeGroups(
   List<int> encoded,
   int i,
@@ -72,7 +82,8 @@ int decodeGroups(
   List<int> table,
 ) {
   int x, x1, x2, x3, x4, d, d1, d2, d3, d4, v;
-  for (; i + 5 <= e; i += 5) {
+  final int full = out.length - 4;
+  for (; i + 5 <= e && p <= full; i += 5) {
     x = encoded[i];
     x1 = encoded[i + 1];
     x2 = encoded[i + 2];

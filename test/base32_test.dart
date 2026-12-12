@@ -545,5 +545,18 @@ void main() {
         );
       });
     });
+
+    // Every 5-bit word indexes the alphabet, so a shorter one is refused
+    // before any input is read.
+    test('an alphabet of fewer than 32 characters', () {
+      final encoder = Base32Encoder(alphabet: List.filled(31, 0x41));
+      for (final input in [<int>[], List.filled(5, 0xFF)]) {
+        expect(
+            () => encoder.convert(input),
+            throwsWith<ArgumentError>('Invalid argument (alphabet): '
+                'should have at least 32 characters: 31'),
+            reason: '$input');
+      }
+    });
   });
 }

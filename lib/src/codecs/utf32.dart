@@ -70,6 +70,10 @@ final class UTF32Encoder extends BitEncoder {
   Uint8List encode(String input) => _encode(input.codeUnits, bom);
 
   // Encodes [input], after a byte order mark if [mark] is true.
+  //
+  // In range: [out] holds 4 octets per element and 4 for the mark, and no
+  // element writes more: a code point 4, a surrogate pair 4 for its two
+  // units, the second read only below [len].
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List _encode(List<int> input, bool mark) {
     final int len = input.length;
@@ -303,6 +307,11 @@ final class UTF32Decoder extends BitDecoder {
   // order, from the call to itself with [bytes] true, which says that every
   // element is in `0..255`: it skips the range check, and reads the list
   // without interface calls (1.9-2.3x faster on the VM).
+  //
+  // In range: reads stay below [end], at most the length of [encoded], and
+  // the search for an invalid octet stops within its group of 4. Every
+  // caller sizes [out] for one value per 4 octets, or two if [utf16], and
+  // one more for a partial last group: no group writes more.
   @pragma('vm:prefer-inline')
   @pragma('vm:unsafe:no-bounds-checks')
   int _decodeInto(

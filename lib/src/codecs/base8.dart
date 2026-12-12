@@ -9,14 +9,18 @@ import '../core/codec.dart';
 
 const int _zero = 0x30;
 
+// In range: every caller passes an index below the length, and to [enc] a
+// length of at least 3.
 extension on List<int> {
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int enc(int n) =>
       (this[n - 1] & 0xFF) ^
       ((this[n - 2] & 0xFF) << 8) ^
       ((this[n - 3] & 0xFF) << 16);
 
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int dec(int p) {
     int x = this[p] - _zero;
     if (x < 0 || x > 7) {
@@ -40,7 +44,11 @@ class _Base8Encoder extends ByteEncoder {
       ChunkedSink(this, sink, block: 0);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: [out] holds ceil(8n / 3) characters, filled from the end: 8
+    // per group of 3 bytes, read while [n] is at least 3, and then 3 or 6
+    // for the 1 or 2 bytes left.
     int p, x, n, nb;
     n = input.length;
     nb = n << 3;
@@ -89,7 +97,12 @@ class _Base8Decoder extends ByteDecoder {
       ChunkedSink(this, sink, block: 0);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: [out] holds 3 bytes per group of 8 characters, read while
+    // [n] is at least 8, and 1 to 3 for the value [z] of the partial group
+    // at the start, below 2^21: one byte, a second if [z] is above 0xFF (or
+    // has more than 3 digits), and a third if above 0xFFFF.
     int i, p, x, n, z;
 
     n = encoded.length;

@@ -173,10 +173,20 @@ final class Base32Encoder extends AlphabetEncoder {
     super.padding,
   }) : super(bits: 5);
 
+  /// Throws:
+  /// - [ArgumentError] if the [alphabet] has fewer than 32 characters.
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: [input] is read below its length, [out] is sized for each
+    // group of 5 bytes, the last partial group and the padding, and a 5-bit
+    // word indexes the caller's [alphabet], checked to have 32 entries.
     const tailChars = [0, 2, 4, 5, 7];
     final table = alphabet;
+    if (table.length < 32) {
+      throw ArgumentError.value(
+          table.length, 'alphabet', 'should have at least 32 characters');
+    }
     final pad = padding;
     int n = input.length;
     int full = n ~/ 5;
@@ -262,7 +272,11 @@ final class Base32Decoder extends AlphabetDecoder {
   }) : super(bits: 5);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: [encoded] is read below [len], a character indexes the
+    // [alphabet] only once it is below its length, and [out] holds 5 bits per
+    // character: a byte is written for each 8 bits gathered.
     final table = alphabet;
     final pad = padding;
     final tlen = table.length;

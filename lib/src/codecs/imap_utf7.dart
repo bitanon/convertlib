@@ -4,7 +4,7 @@
 import 'dart:convert' show Codec, Converter;
 import 'dart:typed_data';
 
-import 'base64.dart';
+import 'base64/base64.dart';
 
 const int _amp = 0x26; // &
 const int _dash = 0x2d; // -
@@ -33,7 +33,11 @@ class _ImapUtf7Encoder extends Converter<String, String> {
   /// Throws:
   /// - [FormatException] if the [input] has an unpaired surrogate.
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   String convert(String input) {
+    // In range: [out] holds more than any input takes (see below), and each
+    // index into the table of 64 is 6 bits: masked, or the fewer than 6
+    // [bits] left, shifted into place.
     final table = Base64Codec.imap.encoder.alphabet;
     final int n = input.length;
     // An `&` takes 2 characters, and a run of k code units at most
@@ -111,7 +115,11 @@ class _ImapUtf7Decoder extends Converter<String, String> {
   ///   run that does not end with `-`, two runs in a row, a run that encodes
   ///   a printable ASCII character, or a character outside printable ASCII.
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   String convert(String input) {
+    // In range: [out] holds more than any input decodes to (see below), and
+    // only a character that [_isBase64] accepts, below 128, indexes the
+    // table of 133.
     final table = Base64Codec.imap.decoder.alphabet;
     final int n = input.length;
     // A run of k characters decodes to fewer than k code units.

@@ -53,6 +53,9 @@ final class UTF8Encoder extends BitEncoder {
   @pragma('vm:prefer-inline')
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: [out] holds 4 octets per element, and none writes more: a
+    // code point 1 to 4, a surrogate pair 4 for its two units, the second
+    // read only below [len].
     int len = input.length;
     int l = 0, p = 0, x, y;
     var out = Uint8List(len << 2);
@@ -127,6 +130,9 @@ final class UTF8Encoder extends BitEncoder {
   // surrogate pair is two units for four octets).
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List encode(String input) {
+    // In range: [out] holds the ASCII prefix a byte per unit, then 3 per
+    // unit left, and none writes more: a unit 1 to 3, a surrogate pair 4 for
+    // its two units, the second read only below [len].
     int l, p = 0, x, y;
 
     final len = input.length;
@@ -264,7 +270,6 @@ final class UTF8Decoder extends BitDecoder {
   // always has room.
 
   @override
-  @pragma('vm:unsafe:no-bounds-checks')
   List<int> convert(List<int> encoded) {
     var bytes = asUint8List(encoded, clip: allowMalformed);
     int len = bytes.length;
@@ -498,7 +503,6 @@ final class UTF8Decoder extends BitDecoder {
 
   // Throws a [FormatException] describing the ill-formed sequence at [p],
   // where a decoding loop stopped. Kept out of the loops so they stay small.
-  @pragma('vm:unsafe:no-bounds-checks')
   static Never _fail(Uint8List b, int p) {
     int x = b[p], i, k, z;
     if (x < 0xC0) {
@@ -541,7 +545,6 @@ class _UTF8EncoderSink extends ChunkedSink {
 
   @override
   @pragma('vm:prefer-inline')
-  @pragma('vm:unsafe:no-bounds-checks')
   int split(List<int> data) {
     final n = data.length;
     if (n > 0 && data[n - 1] >= 0xD800 && data[n - 1] <= 0xDBFF) return n - 1;
@@ -559,7 +562,6 @@ class _UTF8DecoderSink extends ChunkedSink {
   // to bytes, so the clipped value is tested.
   @override
   @pragma('vm:prefer-inline')
-  @pragma('vm:unsafe:no-bounds-checks')
   int split(List<int> data) {
     int i, x, n = data.length;
     for (i = n - 1; i >= 0 && i >= n - 3; i--) {

@@ -81,6 +81,9 @@ final class UTF16Encoder extends BitEncoder {
   // Encodes [input], after a byte order mark if [mark] is true, into a buffer
   // of [width] octets per element: 2 fits code units exactly, as a unit takes
   // 2 octets and a pair of units 4, and 4 fits any code points.
+  //
+  // In range: [out] holds the mark and [width] octets per element, which no
+  // element exceeds (see above), and [lo] is read only below [len].
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List _encode(List<int> input, bool mark, int width) {
     final int len = input.length;
@@ -309,6 +312,11 @@ final class UTF16Decoder extends BitDecoder {
   // order, from the call to itself with [bytes] true, which says that every
   // element is in `0..255`: it skips the range check, and reads the list
   // without interface calls (1.7-2.6x faster on the VM).
+  //
+  // In range: reads stay below [end], at most the length of [encoded]. Every
+  // caller sizes [out] for (end - start) ~/ 2 + 1 values: each 2 octets
+  // write at most one, a pair of units (4 octets) at most two, and an odd
+  // last octet one.
   @pragma('vm:prefer-inline')
   @pragma('vm:unsafe:no-bounds-checks')
   int _decodeInto(
@@ -398,7 +406,6 @@ class _UTF16DecoderSink extends ChunkedSink {
   UTF16Decoder get _decoder => converter as UTF16Decoder;
 
   @override
-  @pragma('vm:unsafe:no-bounds-checks')
   void add(Iterable<int> chunk) {
     final data = join(chunk);
     int start = 0;

@@ -86,10 +86,12 @@ int toNumber(List<int> bytes, {bool msbFirst = false}) {
 /// bits). On the web, the result is the unsigned value, exact only up to
 /// 2^53. Throws a [RangeError] if the word does not lie inside [bytes].
 @pragma('vm:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 int readUint64(List<int> bytes, int offset, {bool msbFirst = false}) {
   if (offset < 0 || offset > bytes.length - 8) {
     throw RangeError.range(offset, 0, bytes.length - 8, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 7 inside [bytes].
   int b0 = bytes[offset];
   int b1 = bytes[offset + 1];
   int b2 = bytes[offset + 2];
@@ -126,6 +128,7 @@ int readUint64(List<int> bytes, int offset, {bool msbFirst = false}) {
 /// On the web, [value] is exact only up to 2^53. Throws a [RangeError],
 /// writing nothing, if the word does not lie inside [bytes].
 @pragma('vm:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 void writeUint64(
   List<int> bytes,
   int offset,
@@ -135,6 +138,7 @@ void writeUint64(
   if (offset < 0 || offset > bytes.length - 8) {
     throw RangeError.range(offset, 0, bytes.length - 8, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 7 inside [bytes].
   if (msbFirst) {
     bytes[offset] = (value >>> 56) & 0xFF;
     bytes[offset + 1] = (value >>> 48) & 0xFF;

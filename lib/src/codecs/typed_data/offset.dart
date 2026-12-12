@@ -12,10 +12,12 @@ import 'dart:typed_data';
 /// Throws a [RangeError] if the word does not lie inside [bytes].
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 int readUint16(List<int> bytes, int offset, {bool msbFirst = false}) {
   if (offset < 0 || offset > bytes.length - 2) {
     throw RangeError.range(offset, 0, bytes.length - 2, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 1 inside [bytes].
   int b0 = bytes[offset];
   int b1 = bytes[offset + 1];
   if (bytes is! Uint8List) {
@@ -37,10 +39,12 @@ int readUint16(List<int> bytes, int offset, {bool msbFirst = false}) {
 /// faster; this needs no view, and reads any `List<int>`.
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 int readUint32(List<int> bytes, int offset, {bool msbFirst = false}) {
   if (offset < 0 || offset > bytes.length - 4) {
     throw RangeError.range(offset, 0, bytes.length - 4, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 3 inside [bytes].
   int b0 = bytes[offset];
   int b1 = bytes[offset + 1];
   int b2 = bytes[offset + 2];
@@ -65,6 +69,7 @@ int readUint32(List<int> bytes, int offset, {bool msbFirst = false}) {
 /// [bytes].
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 void writeUint16(
   List<int> bytes,
   int offset,
@@ -74,6 +79,7 @@ void writeUint16(
   if (offset < 0 || offset > bytes.length - 2) {
     throw RangeError.range(offset, 0, bytes.length - 2, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 1 inside [bytes].
   if (msbFirst) {
     bytes[offset] = (value >>> 8) & 0xFF;
     bytes[offset + 1] = value & 0xFF;
@@ -90,6 +96,7 @@ void writeUint16(
 /// [bytes].
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 void writeUint32(
   List<int> bytes,
   int offset,
@@ -99,6 +106,7 @@ void writeUint32(
   if (offset < 0 || offset > bytes.length - 4) {
     throw RangeError.range(offset, 0, bytes.length - 4, 'offset');
   }
+  // In range: the check leaves [offset] to [offset] + 3 inside [bytes].
   if (msbFirst) {
     bytes[offset] = (value >>> 24) & 0xFF;
     bytes[offset + 1] = (value >>> 16) & 0xFF;

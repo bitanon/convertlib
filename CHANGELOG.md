@@ -2,7 +2,7 @@
 
 `fromCrypt` no longer quotes a password hash in its errors, more fixes for
 untrusted input, public Base-16 encoder and decoder classes, and faster
-UTF-16, UTF-32 and line-wrapped Base-64 for byte lists.
+encoding and decoding on the VM for most codecs.
 
 - ✨ **New**
   - `Base16Encoder` and `Base16Decoder` are public, as the types of
@@ -18,6 +18,17 @@ UTF-16, UTF-32 and line-wrapped Base-64 for byte lists.
   - Line-wrapped Base-64 encoding (`Base64Codec.mime`, `Base64Codec.pem`,
     `Base64Codec.wrapped`) of a `Uint8List` is about 1.7-1.8x faster on the
     VM from 32 B to 1 MB, and about 1.9x in 1 KB chunks from 1 KB.
+  - Encoding is faster on the VM from 32 B to 1 MB: Base-16 and Base-32
+    about 1.3-1.45x, Base-45 1.25-1.35x, Base-2, Base-8, Base-85 and Z85
+    1.15-1.3x, and IMAP UTF-7 and quoted-printable about 1.1x. Base-36,
+    Base-58 and Base-62 encode 1.05-1.25x faster at 32 B and 1 KB.
+  - Decoding is faster on the VM from 32 B to 1 MB: quoted-printable about
+    1.2x, Base-32, Base-45, Base-64, Base-85 and Z85 1.1-1.15x, and Base-8
+    and Bech32 1.05-1.1x. IMAP UTF-7 decodes about 1.07x faster from 1 KB,
+    and Base-36, Base-58 and Base-62 1.1-1.2x faster at 32 B and 1 KB.
+    `AlphabetDecoder`, for a custom alphabet, is about 1.1-1.15x faster.
+  - `readUint32` with `msbFirst: true` is about 1.3-1.4x faster on the VM,
+    and now faster than `ByteData.getUint32`.
 - 🐛 **Fixes**
   - `fromCrypt` and `CryptDecoder` no longer quote the input in the two
     messages 4.1.1 missed: a parameters segment that is not `name=value`
@@ -50,6 +61,15 @@ UTF-16, UTF-32 and line-wrapped Base-64 for byte lists.
   - `RadixEncoder` with fewer than 2 characters in its `alphabet`, and
     `RadixDecoder` with a `radix` below 2, throw an `ArgumentError` instead
     of never returning.
+  - `AlphabetEncoder`, `Base64Encoder` and `Base32Encoder` throw an
+    `ArgumentError` for an `alphabet` with fewer than 2^`bits`, 64 or 32
+    characters, whatever the input. They threw a `RangeError` only for a
+    word past its end, and encoded other inputs. No codec of this package
+    uses such an alphabet.
+  - `RadixDecoder` throws a `FormatException` for a character whose value
+    in its `alphabet` is not below the `radix`. It decoded the character as
+    a digit of that value and returned wrong bytes. No codec of this
+    package has such a value.
 - 📝 **Documentation**
   - `fromMultibase` and `Multibase` say how decoding is lenient (padding,
     the two Base-64 alphabets, and lengths no encoder writes), so several

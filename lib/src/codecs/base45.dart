@@ -47,7 +47,11 @@ class _Base45Encoder extends ByteEncoder {
       ChunkedSink(this, sink, block: 2);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: [out] holds 3 characters per 2 bytes and 2 for a last one,
+    // and each table index is a digit below 45: [v] is below 2^16, so the
+    // multiply-shift divisions are exact.
     const table = _base45Encoding;
     final int n = input.length, end = n & ~1;
     int i, v, q, t, p = 0;
@@ -87,7 +91,11 @@ class _Base45Decoder extends ByteDecoder {
   ///   the alphabet, a group of 3 characters above 65535, a final group of 2
   ///   characters above 255, or a final group of 1 character.
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: [out] holds 2 bytes per 3 characters and 1 for a last 2,
+    // reads stay below [n], and a character indexes the table only once it
+    // is below [tlen].
     const table = _base45Decoding;
     int i, x, x1, x2, c, d, e, v, p = 0;
     final int tlen = table.length;

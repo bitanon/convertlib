@@ -109,7 +109,9 @@ class _QPEncoder extends ByteEncoder {
 
   // Whether position [i] of [input] is the end of a line: 1 if it is, 0 if it
   // is not, and -1 if that depends on input that has not come yet.
+  // In range: [n] is at most the length of [input].
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int _lineEnd(List<int> input, int i, int n, bool last) {
     if (i >= n) return last ? 1 : -1;
     if (binary || input[i] != _cr) return 0;
@@ -121,6 +123,12 @@ class _QPEncoder extends ByteEncoder {
   // output length. Unless [last], it stops before the first byte whose
   // encoding depends on the bytes after [input], and records in [state] how
   // many it encoded.
+  //
+  // In range: reads stay below the length, and every caller sizes [out] with
+  // [_capacity], the most any bytes can take whatever their values: at most
+  // 3 characters a byte, and a soft line break of 3 at most once per 25
+  // bytes, as the column must grow past 72 first, and once at the start.
+  @pragma('vm:unsafe:no-bounds-checks')
   int _encode(List<int> input, bool last, Uint8List out, _State state) {
     const hex = _qpHexEncoding;
     final int n = input.length;
@@ -278,6 +286,11 @@ class _QPDecoder extends ByteDecoder {
   // Decodes [encoded] into [out], and returns the output length. Unless
   // [last], it stops before the first character whose meaning depends on the
   // characters after [encoded], and records in [state] how many it decoded.
+  //
+  // In range: reads stay below the length, and every caller sizes [out] as
+  // [encoded]: each byte written consumes at least one character, so [p]
+  // never passes [i].
+  @pragma('vm:unsafe:no-bounds-checks')
   int _decode(List<int> encoded, bool last, Uint8List out, _State state) {
     final int n = encoded.length;
     int i = 0, k, p = 0, x, d1, d2;

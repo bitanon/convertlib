@@ -13,7 +13,7 @@ import 'base32.dart';
 import 'base36.dart';
 import 'base45.dart';
 import 'base58.dart';
-import 'base64.dart';
+import 'base64/base64.dart';
 
 // ignore: constant_identifier_names
 const int __ = -1;

@@ -40,7 +40,11 @@ class Base16Encoder extends ByteEncoder {
       ChunkedSink(this, sink);
 
   @override
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
+    // In range: byte [p], below [n], writes its 2 characters at [i] = 2 * p,
+    // and each index into [alphabet], one of the two 16-entry tables (the
+    // constructor is private), is 4 bits.
     int i, n, p, x;
     n = input.length;
     final out = Uint8List(n << 1);
@@ -88,6 +92,8 @@ class Base16Decoder extends ByteDecoder {
   Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
       ChunkedSink(this, sink, block: 2, partial: 'Invalid length: odd');
 
+  // In range: [x] indexes the table only after the check against its
+  // length.
   @pragma('vm:prefer-inline')
   @pragma('vm:unsafe:no-bounds-checks')
   static int _validate(int x, int p) {
@@ -101,6 +107,10 @@ class Base16Decoder extends ByteDecoder {
   @override
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> encoded) {
+    // In range: each loop steps [p] down by 2 from below [n] while it is at
+    // least 0, and [i] down from m - 1 with it: the first loop takes
+    // ceil(n / 2) = m steps and the second floor(n / 2), so [i] stays at or
+    // above 0.
     int i, p;
     final n = encoded.length;
     final m = (n >>> 1) + (n & 1);
@@ -129,6 +139,7 @@ class Base16Decoder extends ByteDecoder {
   ///   hexadecimal digit.
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List decode(String input) {
+    // In range: as in [convert].
     int i, p;
     final n = input.length;
     final m = (n >>> 1) + (n & 1);

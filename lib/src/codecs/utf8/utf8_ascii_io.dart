@@ -20,6 +20,10 @@ import 'dart:typed_data';
 /// 16 and 32 bytes.
 @pragma('vm:unsafe:no-bounds-checks')
 int asciiPrefix(Uint8List b, int len) {
+  // In range: every caller passes the length of [b] as [len]. Bytes are read
+  // below [len], 4 at a time only below a multiple of 4; the word view
+  // starts at an aligned byte after at most 7 and covers whole words, read
+  // below its length.
   int i = 0, k, w, m, off = b.offsetInBytes;
   if (len < 64) {
     w = len & ~3;
