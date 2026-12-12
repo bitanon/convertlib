@@ -21,13 +21,18 @@ const List<int> _lower = [
   0x61, 0x62, 0x63, 0x64, 0x65, 0x66
 ];
 
-class _Base16Encoder extends ByteEncoder {
+/// Encodes 8-bit bytes as Base-16 (hexadecimal) character codes.
+///
+/// Each byte becomes two characters, its high 4 bits first, so the output is
+/// twice as long as the input. Only the low 8 bits of each input value are
+/// used.
+///
+/// Get an instance from [Base16Codec.upper] or [Base16Codec.lower].
+class Base16Encoder extends ByteEncoder {
+  /// The character codes of the 16 digits, for the 4-bit values 0 to 15.
   final List<int> alphabet;
 
-  const _Base16Encoder._(this.alphabet) : super(bits: 4);
-
-  static const upper = _Base16Encoder._(_upper);
-  static const lower = _Base16Encoder._(_lower);
+  const Base16Encoder._(this.alphabet) : super(bits: 4);
 
   @override
   @pragma('vm:prefer-inline')
@@ -52,26 +57,29 @@ class _Base16Encoder extends ByteEncoder {
 // Base-16 Decoder
 // ========================================================
 
-const int _zero = 0x30;
-const int _smallA = 0x61;
+// ignore: constant_identifier_names
+const int __ = -1;
 
-extension on List<int> {
-  @pragma('vm:prefer-inline')
-  int dec(int p) {
-    int x = this[p];
-    if (x >= _zero && x <= _zero + 9) {
-      return x - _zero;
-    }
-    x = (x | 0x20) - _smallA;
-    if (x < 0 || x > 5) {
-      throw FormatException('Invalid character ${this[p]} at $p');
-    }
-    return x + 10;
-  }
-}
+const _base16Decoding = <int>[
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, //
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __,
+  __, __, __, __, __, __, __, __, __, __, 00, 01, 02, 03, 04, 05, 06, 07, 08,
+  09, __, __, __, __, __, __, __, 10, 11, 12, 13, 14, 15, __, __, __, __, __,
+  __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __, __,
+  __, __, 10, 11, 12, 13, 14, 15, __, __, __, __, __, __, __, __, __, __, __,
+];
 
-class _Base16Decoder extends ByteDecoder {
-  const _Base16Decoder() : super(bits: 4);
+/// Decodes Base-16 (hexadecimal) character codes to 8-bit bytes.
+///
+/// Uppercase and lowercase digits are both accepted, in any mix. An odd number
+/// of digits decodes as if a `0` were prepended, so `abc` decodes to
+/// `[0x0a, 0xbc]`. A chunked conversion cannot know the length until it ends,
+/// so it throws a [FormatException] for an odd number of digits instead.
+///
+/// Get an instance from [Base16Codec.upper] or [Base16Codec.lower]; both
+/// decode the same way.
+class Base16Decoder extends ByteDecoder {
+  const Base16Decoder._() : super(bits: 4);
 
   // An odd number of digits puts the half byte first, which a stream cannot
   // know until it ends, so a stream rejects it.
@@ -80,21 +88,59 @@ class _Base16Decoder extends ByteDecoder {
   Sink<Iterable<int>> startChunkedConversion(Sink<Iterable<int>> sink) =>
       ChunkedSink(this, sink, block: 2, partial: 'Invalid length: odd');
 
-  @override
-  Uint8List convert(List<int> encoded) {
-    int p, n, x, y;
-    n = encoded.length;
-    p = (n >>> 1) + (n & 1);
-    final out = Uint8List(p);
+  @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
+  static int _validate(int x, int p) {
+    if (x < 0 || x >= _base16Decoding.length || _base16Decoding[x] == __) {
+      throw FormatException('Invalid character $x at $p');
+    }
+    return _base16Decoding[x];
+  }
 
-    for (p--; n >= 2; n -= 2, p--) {
-      x = encoded.dec(n - 1);
-      y = encoded.dec(n - 2);
-      out[p] = x ^ (y << 4);
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List convert(List<int> encoded) {
+    int i, p;
+    final n = encoded.length;
+    final m = (n >>> 1) + (n & 1);
+    final out = Uint8List(m);
+
+    p = n - 1;
+    for (i = m - 1; p >= 0; p -= 2, i--) {
+      out[i] = _validate(encoded[p], p);
     }
 
-    if (n == 1) {
-      out[p] = encoded.dec(0);
+    p = n - 2;
+    for (i = m - 1; p >= 0; p -= 2, i--) {
+      out[i] ^= _validate(encoded[p], p) << 4;
+    }
+
+    return out;
+  }
+
+  /// Decodes the hexadecimal text [input] to bytes.
+  ///
+  /// This is the same as [convert], but reads the code units of the [String]
+  /// directly instead of a list of character codes.
+  ///
+  /// Throws:
+  /// - [FormatException] if [input] contains a character that is not a
+  ///   hexadecimal digit.
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List decode(String input) {
+    int i, p;
+    final n = input.length;
+    final m = (n >>> 1) + (n & 1);
+    final out = Uint8List(m);
+
+    p = n - 1;
+    for (i = m - 1; p >= 0; p -= 2, i--) {
+      out[i] = _validate(input.codeUnitAt(p), p);
+    }
+
+    p = n - 2;
+    for (i = m - 1; p >= 0; p -= 2, i--) {
+      out[i] ^= _validate(input.codeUnitAt(p), p) << 4;
     }
 
     return out;
@@ -110,10 +156,10 @@ class _Base16Decoder extends ByteDecoder {
 /// See [upper] and [lower] for the available alphabet variants.
 final class Base16Codec extends IterableCodec {
   @override
-  final ByteEncoder encoder;
+  final Base16Encoder encoder;
 
   @override
-  final ByteDecoder decoder;
+  final Base16Decoder decoder;
 
   const Base16Codec._({
     required this.encoder,
@@ -126,8 +172,8 @@ final class Base16Codec extends IterableCodec {
   /// 0123456789ABCDEF
   /// ```
   static const Base16Codec upper = Base16Codec._(
-    encoder: _Base16Encoder.upper,
-    decoder: _Base16Decoder(),
+    encoder: Base16Encoder._(_upper),
+    decoder: Base16Decoder._(),
   );
 
   /// Codec instance to encode and decode 8-bit integer sequence to 4-bit
@@ -136,7 +182,7 @@ final class Base16Codec extends IterableCodec {
   /// 0123456789abcdef
   /// ```
   static const Base16Codec lower = Base16Codec._(
-    encoder: _Base16Encoder.lower,
-    decoder: _Base16Decoder(),
+    encoder: Base16Encoder._(_lower),
+    decoder: Base16Decoder._(),
   );
 }

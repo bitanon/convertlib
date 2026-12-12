@@ -62,7 +62,7 @@ Uint8List fromHex(
   Base16Codec? codec,
 }) {
   codec ??= _codecFromParameters();
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-16 string to an 8-bit integer sequence, returning `null`

@@ -188,6 +188,22 @@ void main() {
       expect(tryFromHex('İı'), isNull);
     });
 
+    // On the web, `|` keeps only the low 32 bits of a number, and these
+    // values decoded as the digit 2^32 below or above them.
+    test('a value 2^32 away from a digit', () {
+      for (final (codec, x) in [
+        (Base16Codec.upper, 0x100000041), // A
+        (Base16Codec.lower, 0x100000066), // f
+        (Base16Codec.upper, -0xFFFFFFBF), // A
+      ]) {
+        expect(
+            () => codec.decoder.convert([x, 0x30]),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $x at 0'),
+            reason: '$x');
+      }
+    });
+
     test('code units above 0xFF name their value', () {
       expect(
           () => fromHex('İ0'),
