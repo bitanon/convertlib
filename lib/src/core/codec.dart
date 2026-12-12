@@ -23,6 +23,22 @@ abstract class IterableCodec extends Codec<Iterable<int>, Iterable<int>> {
   @override
   BitDecoder get decoder;
 
+  /// Encodes [input] with the [encoder].
+  ///
+  /// The converters read a [List], so any other [Iterable], such as a [Set]
+  /// or a `where` result, is copied into one first.
+  @override
+  Iterable<int> encode(Iterable<int> input) =>
+      encoder.convert(input is List<int> ? input : List<int>.of(input));
+
+  /// Decodes [encoded] with the [decoder].
+  ///
+  /// The converters read a [List], so any other [Iterable] is copied into
+  /// one first.
+  @override
+  Iterable<int> decode(Iterable<int> encoded) =>
+      decoder.convert(encoded is List<int> ? encoded : List<int>.of(encoded));
+
   /// Encodes an [input] buffer using this codec
   @pragma('vm:prefer-inline')
   Iterable<int> encodeBuffer(covariant ByteBuffer input) =>

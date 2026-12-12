@@ -22,12 +22,20 @@ class BadSourceEncoder extends BitEncoder {
   int get target => 8;
 }
 
+class WidthsEncoder extends BitEncoder {
+  @override
+  final int source;
+  @override
+  final int target;
+  const WidthsEncoder(this.source, this.target);
+}
+
 class BadTargetEncoder extends BitEncoder {
   const BadTargetEncoder();
   @override
   int get source => 3;
   @override
-  int get target => 65; // invalid (>64)
+  int get target => 65; // invalid (> 8)
 }
 
 void main() {
@@ -79,7 +87,8 @@ void main() {
       expect(
         () => enc.convert(const []),
         throwsWith<ArgumentError>(
-            'Invalid argument (source): should be between 2 to 64: 1'),
+            'Invalid argument (source): should be between 2 to '
+            '${widestSource(8)} with a target of 8: 1'),
       );
     });
 
@@ -88,8 +97,46 @@ void main() {
       expect(
         () => enc.convert(const []),
         throwsWith<ArgumentError>(
-            'Invalid argument (target): should be between 2 to 64: 65'),
+            'Invalid argument (target): should be between 2 to 8: 65'),
       );
     });
+
+    // A target of 9 to 64, or a source too wide for the target, gave wrong
+    // output without an error: the words are written as bytes, and the bit
+    // accumulator holds source + target - 1 bits, 64 on the VM and 32 on
+    // the web.
+    test('rejects a target outside 2 to 8', () {
+      for (final tb in [0, 1, 9, 16, 32, 64]) {
+        expect(
+          () => WidthsEncoder(3, tb).convert(const [1]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (target): should be between 2 to 8: $tb'),
+          reason: '$tb',
+        );
+      }
+    });
+
+    test('rejects a source too wide for the target', () {
+      for (int tb = 2; tb <= 8; tb++) {
+        final sb = widestSource(tb) + 1;
+        expect(
+          () => WidthsEncoder(sb, tb).convert(const [1]),
+          throwsWith<ArgumentError>('Invalid argument (source): should be '
+              'between 2 to ${sb - 1} with a target of $tb: $sb'),
+          reason: '$sb → $tb',
+        );
+      }
+    });
+  });
+
+  group('BitEncoder widest widths', () {
+    for (int tb = 2; tb <= 8; tb++) {
+      final sb = widestSource(tb);
+      test('$sb → $tb bits matches a bit-string reference', () {
+        final words = edgeWords(sb);
+        expect(
+            WidthsEncoder(sb, tb).convert(words), regroupBits(words, sb, tb));
+      });
+    }
   });
 }

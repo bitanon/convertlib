@@ -35,8 +35,14 @@ class RadixEncoder extends ByteEncoder {
     required this.alphabet,
   });
 
+  /// Throws:
+  /// - [ArgumentError] if the [alphabet] has fewer than 2 characters.
   @override
   Uint8List convert(List<int> input) {
+    if (alphabet.length < 2) {
+      throw ArgumentError.value(
+          alphabet.length, 'alphabet', 'should have at least 2 characters');
+    }
     return radixEncode(input, alphabet);
   }
 }
@@ -68,10 +74,14 @@ class RadixDecoder extends ByteDecoder {
   });
 
   /// Throws:
+  /// - [ArgumentError] if the [radix] is below 2.
   /// - [FormatException] if the [encoded] input contains a character outside
   ///   the alphabet.
   @override
   Uint8List convert(List<int> encoded) {
+    if (radix < 2) {
+      throw ArgumentError.value(radix, 'radix', 'should be at least 2');
+    }
     return radixDecode(encoded, alphabet, radix);
   }
 }

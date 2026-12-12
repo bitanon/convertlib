@@ -5,20 +5,37 @@ import 'dart:typed_data';
 
 import 'codec.dart';
 
+// The bits a bitwise operation keeps: 32 on the web (dart2js), 64 elsewhere.
+const int _intBits = identical(0, 0.0) ? 32 : 64;
+
+// Throws an [ArgumentError] for widths that the conversion would get wrong:
+// the words are written as bytes, so [tb] must be 2 to 8, and the bit
+// accumulator holds up to `sb + tb - 1` bits, which must fit in an int.
+@pragma('vm:prefer-inline')
+void _checkWidths(int sb, int tb) {
+  if (tb < 2 || tb > 8) {
+    throw ArgumentError.value(tb, 'target', 'should be between 2 to 8');
+  }
+  if (sb < 2 || sb > _intBits + 1 - tb) {
+    final max = _intBits + 1 - tb;
+    throw ArgumentError.value(
+        sb, 'source', 'should be between 2 to $max with a target of $tb');
+  }
+}
+
 /// A generic encoder that repacks a bit stream into fixed-width words.
 ///
 /// Treats the input as a continuous stream of [source]-bit words (most
 /// significant bit first) and regroups the bits into [target]-bit words,
-/// right-padding a trailing partial word with zero bits. Both [source] and
-/// [target] must be in the range 2 to 64.
+/// right-padding a trailing partial word with zero bits. [source] must be in
+/// the range 2 to 64, and [target] in the range 2 to 8: the regrouped words
+/// are returned in a byte list. Every shipped codec uses a [target] of 8 or
+/// less.
 ///
-/// The bit accumulator holds up to `source + target - 1` bits, so keep that sum
-/// at or below 64 on the VM, and at or below 32 on the web, where bitwise
-/// operations are 32-bit. Wider words produce wrong output without an error.
-///
-/// The regrouped words are returned in a byte list, so [target] must not exceed
-/// 8; a larger [target] produces words above 255 that are truncated to 8 bits.
-/// Every shipped codec uses a [target] of 8 or less.
+/// The bit accumulator holds up to `source + target - 1` bits, so that sum
+/// must be at most 64 on the VM, and at most 32 on the web, where bitwise
+/// operations are 32-bit. [convert] throws an [ArgumentError] for widths
+/// outside these limits.
 ///
 /// This is the shared engine behind the fixed-width base codecs.
 abstract class BitEncoder extends BitConverter {
@@ -35,12 +52,7 @@ abstract class BitEncoder extends BitConverter {
   List<int> convert(covariant List<int> input) {
     final sb = source;
     final tb = target;
-    if (sb < 2 || sb > 64) {
-      throw ArgumentError.value(source, 'source', 'should be between 2 to 64');
-    }
-    if (tb < 2 || tb > 64) {
-      throw ArgumentError.value(target, 'target', 'should be between 2 to 64');
-    }
+    _checkWidths(sb, tb);
 
     int p, s, t, l, n;
     l = input.length * sb;
@@ -79,16 +91,15 @@ abstract class BitEncoder extends BitConverter {
 /// Treats the encoded input as a continuous stream of [source]-bit words (most
 /// significant bit first) and regroups the bits into [target]-bit words. A
 /// negative value, or a value wider than [source] bits, marks the end of the
-/// input. A leftover non-zero partial word throws a [FormatException]. Both
-/// [source] and [target] must be in the range 2 to 64.
+/// input. A leftover non-zero partial word throws a [FormatException].
+/// [source] must be in the range 2 to 64, and [target] in the range 2 to 8:
+/// the regrouped words are returned in a byte list. Every shipped codec
+/// decodes to a [target] of 8.
 ///
-/// The bit accumulator holds up to `source + target - 1` bits, so keep that sum
-/// at or below 64 on the VM, and at or below 32 on the web, where bitwise
-/// operations are 32-bit. Wider words produce wrong output without an error.
-///
-/// The regrouped words are returned in a byte list, so [target] must not exceed
-/// 8; a larger [target] produces words above 255 that are truncated to 8 bits.
-/// Every shipped codec decodes to a [target] of 8.
+/// The bit accumulator holds up to `source + target - 1` bits, so that sum
+/// must be at most 64 on the VM, and at most 32 on the web, where bitwise
+/// operations are 32-bit. [convert] throws an [ArgumentError] for widths
+/// outside these limits.
 ///
 /// This is the shared engine behind the fixed-width base codecs.
 abstract class BitDecoder extends BitConverter {
@@ -108,12 +119,7 @@ abstract class BitDecoder extends BitConverter {
   List<int> convert(covariant List<int> encoded) {
     final sb = source;
     final tb = target;
-    if (sb < 2 || sb > 64) {
-      throw ArgumentError.value(source, 'source', 'should be between 2 to 64');
-    }
-    if (tb < 2 || tb > 64) {
-      throw ArgumentError.value(target, 'target', 'should be between 2 to 64');
-    }
+    _checkWidths(sb, tb);
 
     int p, s, t, l, n;
     l = encoded.length * sb;

@@ -81,6 +81,29 @@ void main() {
     });
   }
 
+  // With fewer than 2 digits there is no positional number: the loop that
+  // sizes a limb multiplied by the radix until a limit and never ended.
+  test('a radix below 2 throws instead of hanging', () {
+    for (final alphabet in [
+      <int>[],
+      [0x30]
+    ]) {
+      expect(
+          () => RadixEncoder(bits: 1, alphabet: alphabet).convert([1]),
+          throwsWith<ArgumentError>('Invalid argument (alphabet): '
+              'should have at least 2 characters: ${alphabet.length}'),
+          reason: '$alphabet');
+    }
+    for (final radix in [-1, 0, 1]) {
+      expect(
+          () => RadixDecoder(bits: 1, alphabet: [0], radix: radix)
+              .convert([0x30]),
+          throwsWith<ArgumentError>(
+              'Invalid argument (radix): should be at least 2: $radix'),
+          reason: '$radix');
+    }
+  });
+
   test('a table entry of -1 is not a digit', () {
     final decoder = RadixDecoder(bits: 2, alphabet: [0, -1, 1], radix: 2);
     expect(decoder.convert([2, 0, 2]), [5]); // binary 101
