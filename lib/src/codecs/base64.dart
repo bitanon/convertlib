@@ -224,8 +224,8 @@ final class Base64Decoder extends AlphabetDecoder {
       out[l + 2] = ((c2 & 0x3) << 6) | c3;
     }
 
-    // Tail: the last 1 to 3 characters, or the group the fast path stopped
-    // at. Each character adds 6 bits to the [p] bits not yet written.
+    // Tail: the last 0 to 3 characters. Each adds 6 bits to the [p] bits not
+    // yet written.
     if (i < len) {
       p = _validate(alphabet, encoded, i++);
     }
@@ -238,9 +238,6 @@ final class Base64Decoder extends AlphabetDecoder {
       c2 = _validate(alphabet, encoded, i++);
       out[l + 1] = (p << 4) | (c2 >>> 2);
       p = c2 & 0x3;
-    }
-    if (i < len) {
-      throw FormatException('Invalid character ${encoded[i]} at $i');
     }
 
     // A non-zero partial word means the input was not a valid length.
