@@ -18,6 +18,7 @@ import 'dart:typed_data';
 /// does not matter. Input shorter than 64 bytes skips the view, which costs
 /// more than it saves there, and ORs 4 bytes a step instead: 25% faster at
 /// 16 and 32 bytes.
+@pragma('vm:unsafe:no-bounds-checks')
 int asciiPrefix(Uint8List b, int len) {
   int i = 0, k, w, m, off = b.offsetInBytes;
   if (len < 64) {

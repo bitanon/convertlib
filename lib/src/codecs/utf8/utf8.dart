@@ -51,6 +51,7 @@ final class UTF8Encoder extends BitEncoder {
 
   @override
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List convert(List<int> input) {
     int len = input.length;
     int l = 0, p = 0, x, y;
@@ -124,6 +125,7 @@ final class UTF8Encoder extends BitEncoder {
   // about 2x slower on the VM. ASCII goes into an exact-size buffer, which
   // grows on the first non-ASCII unit to 3 octets per remaining unit (a
   // surrogate pair is two units for four octets).
+  @pragma('vm:unsafe:no-bounds-checks')
   Uint8List encode(String input) {
     int l, p = 0, x, y;
 
@@ -471,6 +473,7 @@ final class UTF8Decoder extends BitDecoder {
   // section 3.9, "U+FFFD Substitution of Maximal Subparts"). The allowed
   // range of the second byte rules out overlong forms, surrogates, and values
   // above U+10FFFF up front (Unicode 15.0, Table 3-7).
+  @pragma('vm:unsafe:no-bounds-checks')
   static int _skip(Uint8List b, int p) {
     int x = b[p], i, k, z, lo = 0x80, hi = 0xBF;
     if (x < 0xC2 || x > 0xF4) return 1;
@@ -495,6 +498,7 @@ final class UTF8Decoder extends BitDecoder {
 
   // Throws a [FormatException] describing the ill-formed sequence at [p],
   // where a decoding loop stopped. Kept out of the loops so they stay small.
+  @pragma('vm:unsafe:no-bounds-checks')
   static Never _fail(Uint8List b, int p) {
     int x = b[p], i, k, z;
     if (x < 0xC0) {
@@ -537,6 +541,7 @@ class _UTF8EncoderSink extends ChunkedSink {
 
   @override
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int split(List<int> data) {
     final n = data.length;
     if (n > 0 && data[n - 1] >= 0xD800 && data[n - 1] <= 0xDBFF) return n - 1;
@@ -554,6 +559,7 @@ class _UTF8DecoderSink extends ChunkedSink {
   // to bytes, so the clipped value is tested.
   @override
   @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
   int split(List<int> data) {
     int i, x, n = data.length;
     for (i = n - 1; i >= 0 && i >= n - 3; i--) {
