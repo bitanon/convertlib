@@ -33,7 +33,7 @@ Uint8List asUint8List(Iterable<int> data, {bool clip = true}) {
   if (data is TypedData) {
     final td = data as TypedData;
     if (td.elementSizeInBytes == 1 && (clip || data is Uint8ClampedList)) {
-      return Uint8List.view(td.buffer, td.offsetInBytes, td.lengthInBytes);
+      return _byteView(td);
     }
   }
   if (clip) {
@@ -53,6 +53,13 @@ Uint8List asUint8List(Iterable<int> data, {bool clip = true}) {
   }
   return out;
 }
+
+// A view of the bytes of [td]. Out of line: inlined into a caller that
+// writes to the view, the view's allocation crashed the AOT compiler
+// (Dart 3.14, in allocation sinking).
+@pragma('vm:never-inline')
+Uint8List _byteView(TypedData td) =>
+    Uint8List.view(td.buffer, td.offsetInBytes, td.lengthInBytes);
 
 /// Returns a new [Uint8List] holding the low 8 bits of each element of
 /// [data], like `Uint8List.fromList`, and accepting any [Iterable].

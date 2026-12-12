@@ -21,7 +21,7 @@ import 'radix_convert.dart' if (dart.library.io) 'radix_convert_io.dart';
 /// quadratic in the input length.
 class RadixEncoder extends ByteEncoder {
   /// The character code of each digit value; its length is the radix, from 2
-  /// to 255.
+  /// to 256.
   final List<int> alphabet;
 
   /// Creates a new [RadixEncoder] instance.
@@ -36,12 +36,13 @@ class RadixEncoder extends ByteEncoder {
   });
 
   /// Throws:
-  /// - [ArgumentError] if the [alphabet] has fewer than 2 characters.
+  /// - [ArgumentError] if the [alphabet] has fewer than 2 or more than 256
+  ///   characters.
   @override
   Uint8List convert(List<int> input) {
-    if (alphabet.length < 2) {
+    if (alphabet.length < 2 || alphabet.length > 256) {
       throw ArgumentError.value(
-          alphabet.length, 'alphabet', 'should have at least 2 characters');
+          alphabet.length, 'alphabet', 'should have 2 to 256 characters');
     }
     return radixEncode(input, alphabet);
   }
@@ -57,7 +58,7 @@ class RadixDecoder extends ByteDecoder {
   /// in the alphabet. Character codes past its end are not in the alphabet.
   final List<int> alphabet;
 
-  /// The number of digit values, from 2 to 255.
+  /// The number of digit values, from 2 to 256.
   final int radix;
 
   /// Creates a new [RadixDecoder] instance.
@@ -74,14 +75,9 @@ class RadixDecoder extends ByteDecoder {
   });
 
   /// Throws:
-  /// - [ArgumentError] if the [radix] is below 2.
+  /// - [ArgumentError] if the [radix] is below 2 or above 256.
   /// - [FormatException] if the [encoded] input contains a character outside
-  ///   the alphabet.
+  ///   the alphabet, or one whose value is not below the [radix].
   @override
-  Uint8List convert(List<int> encoded) {
-    if (radix < 2) {
-      throw ArgumentError.value(radix, 'radix', 'should be at least 2');
-    }
-    return radixDecode(encoded, alphabet, radix);
-  }
+  Uint8List convert(List<int> encoded) => radixDecode(encoded, alphabet, radix);
 }

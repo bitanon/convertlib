@@ -31,7 +31,7 @@ List<int> referenceDigits(List<int> bytes, int radix) {
 
 void main() {
   // Every power of two has no slack in the buffer size estimates.
-  const radixes = [2, 3, 7, 10, 16, 36, 58, 62, 64, 85, 128, 200, 255];
+  const radixes = [2, 3, 7, 10, 16, 36, 58, 62, 64, 85, 128, 200, 255, 256];
 
   for (final radix in radixes) {
     group('radix $radix', () {
@@ -78,28 +78,43 @@ void main() {
           );
         }
       });
+
+      // A table value of [radix] or more is not a digit either, in any of
+      // the groups.
+      test('table value radix at every position', () {
+        final wide =
+            RadixDecoder(bits: 8, alphabet: [...identity, radix], radix: radix);
+        for (int p = 0; p < 100; p++) {
+          final digits = List<int>.filled(100, 1)..[p] = radix;
+          expect(
+            () => wide.convert(digits),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at $p'),
+          );
+        }
+      });
     });
   }
 
   // With fewer than 2 digits there is no positional number: the loop that
-  // sizes a limb multiplied by the radix until a limit and never ended.
-  test('a radix below 2 throws instead of hanging', () {
-    for (final alphabet in [
-      <int>[],
-      [0x30]
-    ]) {
+  // sizes a limb multiplied by the radix until a limit and never ended. Above
+  // 256, the encoder can only repeat bytes, and a radix of 2^32 made the
+  // decoder's loop wrap to 0 and never end.
+  test('a radix outside 2 to 256 throws instead of hanging', () {
+    for (final n in [0, 1, 257]) {
       expect(
-          () => RadixEncoder(bits: 1, alphabet: alphabet).convert([1]),
+          () => RadixEncoder(bits: 1, alphabet: List.filled(n, 0x30))
+              .convert([1]),
           throwsWith<ArgumentError>('Invalid argument (alphabet): '
-              'should have at least 2 characters: ${alphabet.length}'),
-          reason: '$alphabet');
+              'should have 2 to 256 characters: $n'),
+          reason: '$n');
     }
-    for (final radix in [-1, 0, 1]) {
+    for (final radix in [-1, 0, 1, 257, 0x80000000, 0x100000000]) {
       expect(
           () => RadixDecoder(bits: 1, alphabet: [0], radix: radix)
               .convert([0x30]),
           throwsWith<ArgumentError>(
-              'Invalid argument (radix): should be at least 2: $radix'),
+              'Invalid argument (radix): should be between 2 to 256: $radix'),
           reason: '$radix');
     }
   });

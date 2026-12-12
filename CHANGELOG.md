@@ -58,9 +58,17 @@ encoding and decoding on the VM for most codecs.
     wrong output. No codec of this package uses such widths. Their
     message gives the range that applies: a `target` of 2 to 8, and a
     `source` of 2 to `65 - target` (`33 - target` on the web).
-  - `RadixEncoder` with fewer than 2 characters in its `alphabet`, and
-    `RadixDecoder` with a `radix` below 2, throw an `ArgumentError` instead
-    of never returning.
+  - `RadixEncoder` and `RadixDecoder` throw an `ArgumentError` for a radix
+    outside 2 to 256: the length of the encoder's `alphabet`, and the
+    decoder's `radix`. Below 2, or with a `radix` that is a multiple of
+    2^32, they never returned. The decoder returned wrong bytes for a
+    `radix` above 2^32 on the VM, or 2^29 on the web, and an encoder
+    `alphabet` of more than 256 characters can only repeat bytes. Their
+    docs gave the range as 2 to 255.
+  - `dart compile exe` no longer crashes on a program in which
+    `asUint8List` returns a view of an `Int8List` that the program then
+    writes to. Inlined there, the view crashed the AOT compiler of Dart
+    3.14. Returning such a view takes about 3.5 ns more on the VM.
   - `AlphabetEncoder`, `Base64Encoder` and `Base32Encoder` throw an
     `ArgumentError` for an `alphabet` with fewer than 2^`bits`, 64 or 32
     characters, whatever the input. They threw a `RangeError` only for a

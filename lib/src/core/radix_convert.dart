@@ -67,7 +67,9 @@ Uint8List radixEncode(List<int> input, List<int> table) =>
 /// leading character of value zero decodes to a zero byte.
 ///
 /// Throws:
-/// - [FormatException] if a character is outside the alphabet.
+/// - [ArgumentError] if the [radix] is below 2 or above 256.
+/// - [FormatException] if a character is outside the alphabet, or its value
+///   in [table] is not a digit below [radix].
 Uint8List radixDecode(List<int> encoded, List<int> table, int radix) => _web
     ? _decode(encoded, table, radix)
     : wide.radixDecode(encoded, table, radix);
@@ -137,6 +139,9 @@ Uint8List _encode(List<int> input, List<int> table) {
 }
 
 Uint8List _decode(List<int> encoded, List<int> table, int radix) {
+  if (radix < 2 || radix > 256) {
+    throw ArgumentError.value(radix, 'radix', 'should be between 2 to 256');
+  }
   final int tlen = table.length, r = radix, k = _digitsPerLimb(r);
   int i, j, c, d, m, x, carry, top, p, n = encoded.length, z = 0, nl = 0;
 
@@ -158,7 +163,7 @@ Uint8List _decode(List<int> encoded, List<int> table, int radix) {
     for (j = 0; j < c; j++, i++) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
-      if (d < 0) {
+      if (d < 0 || d >= r) {
         throw FormatException('Invalid character $x at $i');
       }
       carry = carry * r + d;

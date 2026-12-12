@@ -70,6 +70,8 @@ Uint8List radixEncode(List<int> input, List<int> table) {
     assert(_reciprocal58 == _reciprocal(_encode58));
     return _encode(input, table, 58, 6, _encode58, _reciprocal58, 27);
   }
+  // The radix, at most 256 (RadixEncoder checks it), keeps lp * radix
+  // below 2^45, so it cannot wrap.
   int k = 1, lp = radix;
   while (lp * radix < _encodeLimit) {
     lp *= radix;
@@ -82,7 +84,15 @@ Uint8List radixEncode(List<int> input, List<int> table) {
   return _encode(input, table, radix, k, lp, _reciprocal(lp), s);
 }
 
+// In range: the bit steps take exactly the 8 * (n - z) bits after the zero
+// bytes, so reads stop at [n]. [limbs] holds the whole number, which no
+// partial one exceeds: its at most 8 * (n - z) / log2(radix) + 1 digits fill
+// at most 8 * (n - z) / (k * floor(log2(radix))) + 2 limbs of [k] digits.
+// [out] holds exactly the [z] zero digits and the digits of the limbs, and
+// each digit, a remainder of [radix], indexes [table], which has [radix]
+// entries.
 @pragma('vm:prefer-inline')
+@pragma('vm:unsafe:no-bounds-checks')
 Uint8List _encode(
     List<int> input, List<int> table, int radix, int k, int lp, int m, int s) {
   int i, j, l, q, t, x, c, p, sa, sb, ea, eb, ca, cb, top;
@@ -194,13 +204,27 @@ Uint8List _encode(
 /// leading character of value zero decodes to a zero byte.
 ///
 /// Throws:
-/// - [FormatException] if a character is outside the alphabet.
+/// - [ArgumentError] if the [radix] is below 2 or above 256.
+/// - [FormatException] if a character is outside the alphabet, or its value
+///   in [table] is not a digit below [radix].
+// In range: a character indexes [table] only below its length, and its
+// value is a digit below [radix], so the number stays below
+// radix^(n - z): at most (n - z) * ceil(log2(radix)) bits, which [limbs]
+// holds with a limb to spare. [out] holds exactly the [z] zero bytes and
+// the bytes of the limbs.
+@pragma('vm:unsafe:no-bounds-checks')
 Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
+  // Checked here, not in RadixDecoder.convert: there, it made 32-byte
+  // inputs about 7% slower on the VM.
+  if (radix < 2 || radix > 256) {
+    throw ArgumentError.value(radix, 'radix', 'should be between 2 to 256');
+  }
   final int tlen = table.length, r = radix;
   int i, j, d, x, ma, mb, mc, ca, cb, cc, top, p;
   int n = encoded.length, z = 0, nl = 0, k = 1;
 
-  // k digits a group, with radix^k at most 2^32.
+  // k digits a group, with radix^k at most 2^32. The radix, at most 256,
+  // keeps x * r below 2^40, so it cannot wrap.
   for (x = r * r; x <= _decodeLimit; x *= r) {
     k++;
   }
@@ -224,7 +248,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
     for (j = i + k < n ? i + k : n; i < j; i++) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
-      if (d < 0) {
+      if (d < 0 || d >= r) {
         throw FormatException('Invalid character $x at $i');
       }
       ca = ca * r + d;
@@ -235,7 +259,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
     for (j = i + k < n ? i + k : n; i < j; i++) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
-      if (d < 0) {
+      if (d < 0 || d >= r) {
         throw FormatException('Invalid character $x at $i');
       }
       cb = cb * r + d;
@@ -246,7 +270,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
     for (j = i + k < n ? i + k : n; i < j; i++) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
-      if (d < 0) {
+      if (d < 0 || d >= r) {
         throw FormatException('Invalid character $x at $i');
       }
       cc = cc * r + d;
