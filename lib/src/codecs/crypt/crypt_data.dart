@@ -85,11 +85,12 @@ class CryptData {
   }
 
   /// Validate this PHC string.
-  /// Throws [ArgumentError] when any field is invalid.
+  /// Throws [ArgumentError] when any field is invalid. Its message names the
+  /// field but does not quote its value, which may be a password hash.
   void validate() {
     final error = cryptDataError(this);
     if (error != null) {
-      throw ArgumentError.value(error.value, error.name, error.message);
+      throw ArgumentError(error.message, error.name);
     }
   }
 

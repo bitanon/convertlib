@@ -111,11 +111,13 @@ final class CryptDecoder extends Converter<String, CryptData> {
         params = {};
         for (final kv in parts.first.split(',')) {
           pair = kv.split('=');
+          // The messages name the field, not its text: a malformed segment
+          // can be a password hash, such as one with `=` padding.
           if (pair.length != 2) {
-            throw FormatException('Invalid parameter: "$kv"');
+            throw FormatException('Invalid params: each must be name=value');
           }
           if (params.containsKey(pair[0])) {
-            throw FormatException('Duplicate parameter key: "${pair[0]}"');
+            throw FormatException('Invalid params.key: used more than once');
           }
           params[pair[0]] = pair[1];
         }

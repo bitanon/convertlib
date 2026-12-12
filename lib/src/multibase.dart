@@ -9,13 +9,10 @@ import 'codecs/multibase.dart';
 /// [base]: its prefix character, then the encoded bytes.
 ///
 /// Parameters:
-/// - [input] is a sequence of 8-bit integers.
+/// - [input] is a sequence of 8-bit integers. Only the low 8 bits of each
+///   element are used.
 /// - [base] is the encoding, like [Multibase.base58Btc] (prefix `z`) or
 ///   [Multibase.base64] (prefix `m`).
-///
-/// Throws:
-/// - [FormatException] if the [base] cannot encode the [input], as when
-///   [input] has a value outside `0..255` for a radix encoding.
 ///
 /// [spec]: https://github.com/multiformats/multibase
 String toMultibase(List<int> input, Multibase base) => base.encode(input);
@@ -31,6 +28,11 @@ String toMultibase(List<int> input, Multibase base) => base.encode(input);
 ///   [Multibase.base58Btc] and [Multibase.base58Flickr]) take time that
 ///   grows with the square of the length: for untrusted input, accept only
 ///   the encodings you expect.
+///
+/// Decoding is lenient, as [Multibase] describes, so several texts can
+/// decode to the same bytes. To compare or look up multibase text, such as
+/// a CID, compare the decoded bytes, or the text [toMultibase] writes for
+/// them, not the text as given.
 ///
 /// Throws:
 /// - [FormatException] if [input] is empty, starts with a character that is

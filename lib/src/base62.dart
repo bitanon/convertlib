@@ -63,7 +63,7 @@ Uint8List toBase62Bytes(
 /// `[0, 0, 255]` with the [Base62Codec.standard] alphabet. Decoding is
 /// case-sensitive, and there is no padding. The decoding takes time quadratic
 /// in the [input] length. Limit the length of untrusted input: a megabyte
-/// takes seconds.
+/// can take minutes.
 Uint8List fromBase62(
   String input, {
   Base62Codec? codec,

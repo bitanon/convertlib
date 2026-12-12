@@ -81,7 +81,7 @@ const _base58DecodingRipple = <int>[
 /// Base-58 treats the whole input as one big number, so encoding and decoding
 /// take time quadratic in the input length; it suits short values like keys,
 /// hashes, and identifiers. Limit the length of untrusted input: a megabyte
-/// takes seconds. There is no padding: each leading zero byte is
+/// can take minutes. There is no padding: each leading zero byte is
 /// written as the first character of the alphabet.
 ///
 /// See [standard], [flickr], and [ripple] for the codec instances.

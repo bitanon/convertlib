@@ -72,7 +72,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (id): must be [a-z0-9-] and under 32 characters: "Argon2id!"'));
+              'Invalid argument(s) (id): must be [a-z0-9-] and under 32 characters'));
     });
 
     test('validate fails for invalid version', () {
@@ -80,7 +80,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (version): must be decimal digits without leading zeros: "v19"'));
+              'Invalid argument(s) (version): must be decimal digits without leading zeros'));
     });
 
     test('validate fails for invalid param key', () {
@@ -88,7 +88,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (params.key): must be [a-z0-9-] and under 32 chars: "bad_key!"'));
+              'Invalid argument(s) (params.key): must be [a-z0-9-] and under 32 chars'));
     });
 
     test('validate fails for reserved param key "v"', () {
@@ -96,7 +96,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (params.key): reserved; use version field instead: "v"'));
+              'Invalid argument(s) (params.key): reserved; use version field instead'));
     });
 
     test('validate allows empty param value (PHC spec permits it)', () {
@@ -111,7 +111,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (params[x]): value has invalid characters: "bad*value"'));
+              'Invalid argument(s) (params[x]): value has invalid characters'));
     });
 
     test('validate fails for invalid salt', () {
@@ -119,7 +119,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (salt): must be characters in [a-zA-Z0-9/+.-]: "bad*salt"'));
+              'Invalid argument(s) (salt): must be characters in [a-zA-Z0-9/+.-]'));
     });
 
     test('validate fails for invalid hash', () {
@@ -127,7 +127,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (hash): must be characters in [a-zA-Z0-9/+.-]: "bad*hash"'));
+              'Invalid argument(s) (hash): must be characters in [a-zA-Z0-9/+.-]'));
     });
 
     test('validate fails for version with leading zeros', () {
@@ -137,7 +137,7 @@ void main() {
       expect(
           () => data.validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (version): must be decimal digits without leading zeros: "019"'));
+              'Invalid argument(s) (version): must be decimal digits without leading zeros'));
       expect(() => CryptData('id', version: '0').validate(), returnsNormally);
     });
 
@@ -155,7 +155,7 @@ void main() {
       expect(
           () => CryptData('id', hash: 'aGFzaA==').validate(),
           throwsWith<ArgumentError>(
-              'Invalid argument (hash): must be characters in [a-zA-Z0-9/+.-]: "aGFzaA=="'));
+              'Invalid argument(s) (hash): must be characters in [a-zA-Z0-9/+.-]'));
     });
 
     test('builder returns CryptDataBuilder', () {

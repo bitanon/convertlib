@@ -92,6 +92,14 @@ const _base10 = _Codec(
 /// Decoding accepts both cases for the encodings the table calls
 /// case-insensitive: base16, base32, and base36.
 ///
+/// Decoding is lenient in other ways too, as the codec of each encoding is,
+/// so several texts can decode to the same bytes: an encoding with padding
+/// also takes text with more, less or no `=` at the end; base64 and
+/// base64url each take the other's alphabet; and a base2, base8, base16,
+/// base32 or base64 text may have a length that no encoder writes, such as
+/// an odd number of hex digits, or one base32 character too many. Compare
+/// decoded bytes, not text.
+///
 /// [spec]: https://github.com/multiformats/multibase
 enum Multibase {
   /// `0`: Base-2, each byte as 8 binary digits ([Base2Codec]).

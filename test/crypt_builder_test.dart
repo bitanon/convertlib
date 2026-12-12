@@ -62,14 +62,14 @@ void main() {
       expect(
           () => CryptDataBuilder('INVALID_ID!').build(),
           throwsWith<ArgumentError>(
-              'Invalid argument (id): must be [a-z0-9-] and under 32 characters: "INVALID_ID!"'));
+              'Invalid argument(s) (id): must be [a-z0-9-] and under 32 characters'));
     });
 
     test('should throw ArgumentError for invalid version', () {
       expect(
           () => CryptDataBuilder('algo').version('v1').build(),
           throwsWith<ArgumentError>(
-              'Invalid argument (version): must be decimal digits without leading zeros: "v1"'));
+              'Invalid argument(s) (version): must be decimal digits without leading zeros'));
     });
 
     test('should throw ArgumentError when param value is null', () {
@@ -85,7 +85,7 @@ void main() {
       expect(
           () => builder.build(),
           throwsWith<ArgumentError>(
-              'Invalid argument (params.key): must be [a-z0-9-] and under 32 chars: "invalid*name"'));
+              'Invalid argument(s) (params.key): must be [a-z0-9-] and under 32 chars'));
     });
 
     test('should throw ArgumentError for invalid param value', () {
@@ -93,7 +93,7 @@ void main() {
       expect(
           () => builder.build(),
           throwsWith<ArgumentError>(
-              'Invalid argument (params[valid]): value has invalid characters: "bad value!"'));
+              'Invalid argument(s) (params[valid]): value has invalid characters'));
     });
 
     test('should allow chaining', () {

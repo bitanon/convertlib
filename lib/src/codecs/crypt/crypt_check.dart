@@ -2,7 +2,8 @@
 // All rights reserved. Check LICENSE file for details.
 
 // Not exported: `CryptData.validate` throws the problem found here as an
-// `ArgumentError`, and `CryptDecoder` throws it as a `FormatException`.
+// `ArgumentError`, and `CryptDecoder` throws it as a `FormatException`. It
+// leaves out the field's value, which may be a password hash.
 
 import 'crypt_data.dart';
 
@@ -51,7 +52,7 @@ bool _isValue(String s, bool allowEmpty) {
 }
 
 /// The first invalid field of [data], or null when every field is valid.
-({String name, String value, String message})? cryptDataError(
+({String name, String message})? cryptDataError(
   CryptData data,
 ) {
   // Character sets follow the PHC string format specification, but the salt
@@ -68,7 +69,6 @@ bool _isValue(String s, bool allowEmpty) {
   if (!_isSymbol(id)) {
     return (
       name: 'id',
-      value: id,
       message: 'must be [a-z0-9-] and under 32 characters',
     );
   }
@@ -77,7 +77,6 @@ bool _isValue(String s, bool allowEmpty) {
   if (version != null && !_isVersion(version)) {
     return (
       name: 'version',
-      value: version,
       message: 'must be decimal digits without leading zeros',
     );
   }
@@ -90,21 +89,18 @@ bool _isValue(String s, bool allowEmpty) {
       if (!_isSymbol(k)) {
         return (
           name: 'params.key',
-          value: k,
           message: 'must be [a-z0-9-] and under 32 chars',
         );
       }
       if (k == 'v') {
         return (
           name: 'params.key',
-          value: k,
           message: 'reserved; use version field instead',
         );
       }
       if (!_isValue(v, true)) {
         return (
           name: 'params[$k]',
-          value: v,
           message: 'value has invalid characters',
         );
       }
@@ -115,7 +111,6 @@ bool _isValue(String s, bool allowEmpty) {
   if (salt != null && !_isValue(salt, false)) {
     return (
       name: 'salt',
-      value: salt,
       message: 'must be characters in [a-zA-Z0-9/+.-]',
     );
   }
@@ -124,7 +119,6 @@ bool _isValue(String s, bool allowEmpty) {
   if (hash != null && !_isValue(hash, false)) {
     return (
       name: 'hash',
-      value: hash,
       message: 'must be characters in [a-zA-Z0-9/+.-]',
     );
   }

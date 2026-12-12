@@ -341,6 +341,30 @@ void main() {
     });
   });
 
+  group('chunked: a long wrapped Base-64 line, one byte per chunk', () {
+    // A wrapped encoder converts whole lines. Each chunk used to copy the
+    // part of the line held so far, so a line sent one byte at a time took
+    // time quadratic in its length: a line of 2^17 characters took about a
+    // minute. The output must equal the conversion of the whole.
+    test('two and a bit lines of 2^17 characters', () {
+      final codec = Base64Codec.wrapped(1 << 17, lineSeparator: '\n');
+      final input = randomBytes(2 * 98304 + 1000);
+      const limit = Duration(seconds: 20);
+      final out = _Collect();
+      final sink = codec.encoder.startChunkedConversion(out);
+      final watch = Stopwatch()..start();
+      for (int i = 0; i < input.length; i++) {
+        sink.add([input[i]]);
+        if (i % 4096 == 0 && watch.elapsed > limit) {
+          fail('$i bytes took more than $limit');
+        }
+      }
+      sink.close();
+      expect(out.out, codec.encoder.convert(input));
+      expect(out.closed, isTrue);
+    });
+  });
+
   group('chunked: long whitespace runs, one element per chunk', () {
     // A decoder holds a run of whitespace until it sees what follows. Each
     // chunk used to copy and rescan the run held so far, so a run sent one

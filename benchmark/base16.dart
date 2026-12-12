@@ -166,14 +166,14 @@ void main(List<String> args) => runMain(args, () async {
           {
             'encode': (size) => [
                   ConvertlibHexEncode(size),
-                  BaseCodecsHexEncode(size),
                   ConvertHexEncode(size),
+                  BaseCodecsHexEncode(size),
                   HexPackageHexEncode(size),
                 ],
             'decode': (size) => [
                   ConvertlibHexDecode(size),
-                  BaseCodecsHexDecode(size),
                   ConvertHexDecode(size),
+                  BaseCodecsHexDecode(size),
                   HexPackageHexDecode(size),
                 ],
           },

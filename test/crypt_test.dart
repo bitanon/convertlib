@@ -79,11 +79,12 @@ void main() {
     });
 
     group('Encoder failure cases', () {
+      // The message names the field, not its value, which may be a hash.
       test('an invalid field throws ArgumentError', () {
         expect(
           () => toCrypt(CryptData('2', salt: 'salt', hash: 'er*er')),
-          throwsWith<ArgumentError>('Invalid argument (hash): '
-              'must be characters in [a-zA-Z0-9/+.-]: "er*er"'),
+          throwsWith<ArgumentError>('Invalid argument(s) (hash): '
+              'must be characters in [a-zA-Z0-9/+.-]'),
         );
       });
     });
@@ -174,20 +175,37 @@ void main() {
         expect(
           () => fromCrypt(r"$argon2id$k,f=3$salt$hash"),
           throwsWith<FormatException>(
-              'FormatException: Invalid parameter: "k"'),
+              'FormatException: Invalid params: each must be name=value'),
         );
       });
       test('duplicate parameter keys', () {
         expect(
           () => fromCrypt(r"$argon2id$k=1,k=2$salt$hash"),
           throwsWith<FormatException>(
-              'FormatException: Duplicate parameter key: "k"'),
+              'FormatException: Invalid params.key: used more than once'),
+        );
+      });
+      // A hash with `=` padding and no parameters lands in the parameters
+      // position. The message names the field, not its text (4.1.1).
+      test('a padded hash in the parameters position is not quoted', () {
+        expect(
+          () => fromCrypt(r'$scrypt$c2VjcmV0aGFzaA=='),
+          throwsWith<FormatException>(
+              'FormatException: Invalid params: each must be name=value'),
+        );
+      });
+      test('a duplicate key with a line break is not quoted', () {
+        expect(
+          () => fromCrypt('\$x\$a\nforged=1,a\nforged=2'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid params.key: used more than once'),
         );
       });
       test('empty parameters fields', () {
         expect(
           () => fromCrypt(r"$argon2id$,$salt"),
-          throwsWith<FormatException>('FormatException: Invalid parameter: ""'),
+          throwsWith<FormatException>(
+              'FormatException: Invalid params: each must be name=value'),
         );
       });
       test('invalid character in salt value', () {

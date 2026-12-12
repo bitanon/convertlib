@@ -310,6 +310,12 @@ abstract class ByteCollector {
   /// - Any [ByteBuffer] or [TypedData] that will be converted to [Uint8List]
   /// - A [String], which will be treated as a hexadecimal encoded byte array
   ///
+  /// A [String] is decoded as `fromHex` does: both cases match, and an odd
+  /// number of digits reads as if a `0` came first, so `abcde`, `0abcde` and
+  /// `0ABCDE` all equal the bytes `[0x0a, 0xbc, 0xde]`. Where the text of a
+  /// MAC or digest is also kept, as in a cache of messages already seen, keep
+  /// the bytes or the [hex] of the digest, not the text as given.
+  ///
   /// This function will return True if all bytes in the [other] matches with
   /// the [bytes] of this object. If the length does not match, the type of
   /// [other] is not supported, or a [String] is not valid hexadecimal, it

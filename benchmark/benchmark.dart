@@ -39,8 +39,8 @@ final encoders = <String, List<Benchmark> Function(int size)>{
   'Base-8': (size) => [base8.ConvertlibOctalEncode(size)],
   'Base-16': (size) => [
         base16.ConvertlibHexEncode(size),
-        base16.BaseCodecsHexEncode(size),
         base16.ConvertHexEncode(size),
+        base16.BaseCodecsHexEncode(size),
         base16.HexPackageHexEncode(size),
       ],
   'Base-32': (size) => [
@@ -107,8 +107,8 @@ final decoders = <String, List<Benchmark> Function(int size)>{
   'Base-8': (size) => [base8.ConvertlibOctalDecode(size)],
   'Base-16': (size) => [
         base16.ConvertlibHexDecode(size),
-        base16.BaseCodecsHexDecode(size),
         base16.ConvertHexDecode(size),
+        base16.BaseCodecsHexDecode(size),
         base16.HexPackageHexDecode(size),
       ],
   'Base-32': (size) => [

@@ -64,7 +64,7 @@ const _base62DecodingLowerFirst = <int>[
 /// Base-62 treats the whole input as one big number written in
 /// [radix 62][wiki], so encoding and decoding take time quadratic in the
 /// input length; it suits short values like URL slugs, database IDs, and
-/// tokens. Limit the length of untrusted input: a megabyte takes seconds.
+/// tokens. Limit the length of untrusted input: a megabyte can take minutes.
 /// There is no padding: each leading zero byte is written as `0`, so the
 /// bytes roundtrip exactly. Decoding is case-sensitive.
 ///
