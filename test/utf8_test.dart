@@ -1009,9 +1009,17 @@ void main() {
   group('UTF-8 allowMalformed', () {
     const lenient = UTF8Codec.lenient;
 
-    // The reference: clip like `Uint8List.fromList`, then `dart:convert`.
-    String reference(List<int> input) =>
-        utf8.decode(Uint8List.fromList(input), allowMalformed: true);
+    // The reference: clip like `Uint8List.fromList`, then `dart:convert`,
+    // which strips a leading BOM that this codec keeps as U+FEFF.
+    String reference(List<int> input) {
+      final bytes = Uint8List.fromList(input);
+      final text = utf8.decode(bytes, allowMalformed: true);
+      final bom = bytes.length >= 3 &&
+          bytes[0] == 0xEF &&
+          bytes[1] == 0xBB &&
+          bytes[2] == 0xBF;
+      return bom ? '﻿$text' : text;
+    }
 
     group('parameter overrides', () {
       test('allowMalformed selects the lenient codec', () {
@@ -1165,6 +1173,8 @@ void main() {
           }
         }
       }
+      // A leading BOM, which `dart:convert` strips and this codec keeps.
+      check([0xEF, 0xBB, 0xBF, 0x81, 0x67, 0xD1, 0x6E]);
       // Random bytes, biased towards high bytes so that sequences start often.
       for (int i = 0; i < 2000; i++) {
         final input = randomNumbers(i % 40, start: 0x60, stop: 0xFF);
