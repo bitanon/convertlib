@@ -151,4 +151,12 @@ Future<void> baseN() async {
   check('leading zeros kept', fromBase58(toBase58([0, 0, 1])).join(), '001');
   check('base64 mime wraps lines',
       toBase64(data, codec: Base64Codec.mime).contains('\r\n'), true);
+
+  // the Base-16 converter types, and a hex String decoded without code units
+  final Base16Encoder hexEncoder = Base16Codec.upper.encoder;
+  final Base16Decoder hexDecoder = Base16Codec.lower.decoder;
+  check('Base16Encoder.convert', String.fromCharCodes(hexEncoder.convert(data)),
+      toHex(data, upper: true));
+  check('Base16Decoder.decode', toHex(hexDecoder.decode(toHex(data))),
+      toHex(data));
 }

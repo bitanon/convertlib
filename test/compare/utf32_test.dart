@@ -39,7 +39,10 @@ void main() {
     });
   });
 
-  // A byte list and a plain list take different decoding loops.
+  // A byte list and a plain list take different decoding loops. charset
+  // decodes U+10FFFF as U+FFFD (it checks `codepoint < 0x10FFFF`), so valid
+  // input must decode back to the string that was encoded, and charset is
+  // the reference for encoding and for malformed input.
   group('UTF-32 vs charset, random inputs (seed=$seed)', () {
     final rng = seeded();
     const encoder = cs.Utf32Encoder();
@@ -52,17 +55,14 @@ void main() {
         final le = encoder.encodeUtf32Le(s);
         expect(toUtf32(s), be, reason: 'round=$i');
         expect(toUtf32(s, littleEndian: true), le, reason: 'round=$i');
-        final fromBe = decoder.decodeUtf32Be(be, 0, null, false);
-        final fromLe = decoder.decodeUtf32Le(le, 0, null, false);
         for (final List<int> input in [be, be.toList()]) {
-          expect(fromUtf32(input), fromBe, reason: 'round=$i');
-          expect(UTF32Codec.bigEndian.decoder.convert(input), fromBe.runes,
+          expect(fromUtf32(input), s, reason: 'round=$i');
+          expect(UTF32Codec.bigEndian.decoder.convert(input), s.runes,
               reason: 'round=$i');
         }
         for (final List<int> input in [Uint8List.fromList(le), le]) {
-          expect(fromUtf32(input, littleEndian: true), fromLe,
-              reason: 'round=$i');
-          expect(UTF32Codec.littleEndian.decoder.convert(input), fromLe.runes,
+          expect(fromUtf32(input, littleEndian: true), s, reason: 'round=$i');
+          expect(UTF32Codec.littleEndian.decoder.convert(input), s.runes,
               reason: 'round=$i');
         }
       }
@@ -74,8 +74,7 @@ void main() {
         final be = encoder.encodeUtf32Be(s, true);
         expect(toUtf32(s, bom: true), be, reason: 'round=$i');
         for (final List<int> input in [be, be.toList()]) {
-          expect(fromUtf32(input, bom: true), cs.utf32.decode(input),
-              reason: 'round=$i');
+          expect(fromUtf32(input, bom: true), s, reason: 'round=$i');
         }
       }
     });

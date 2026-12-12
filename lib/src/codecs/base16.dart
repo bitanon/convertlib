@@ -28,7 +28,7 @@ const List<int> _lower = [
 /// used.
 ///
 /// Get an instance from [Base16Codec.upper] or [Base16Codec.lower].
-class Base16Encoder extends ByteEncoder {
+final class Base16Encoder extends ByteEncoder {
   /// The character codes of the 16 digits, for the 4-bit values 0 to 15.
   final List<int> alphabet;
 
@@ -82,7 +82,7 @@ const _base16Decoding = <int>[
 ///
 /// Get an instance from [Base16Codec.upper] or [Base16Codec.lower]; both
 /// decode the same way.
-class Base16Decoder extends ByteDecoder {
+final class Base16Decoder extends ByteDecoder {
   const Base16Decoder._() : super(bits: 4);
 
   // An odd number of digits puts the half byte first, which a stream cannot
