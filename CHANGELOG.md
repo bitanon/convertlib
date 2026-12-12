@@ -1,4 +1,4 @@
-# _next_
+# 4.2.0
 
 `fromCrypt` no longer quotes a password hash in its errors, more fixes for
 untrusted input, public Base-16 encoder and decoder classes, and faster
@@ -7,14 +7,13 @@ encoding and decoding on the VM for most codecs.
 - ✨ **New**
   - `Base16Encoder` and `Base16Decoder` are public, as the types of
     `Base16Codec.encoder` and `Base16Codec.decoder`.
-    `Base16Decoder.decode` decodes a hex `String` directly, without a list
-    of its code units, and `fromHex` now uses it.
+    `Base16Decoder.decode` decodes a hex `String` without a list of its
+    code units; `fromHex` uses it.
 - ⚡ **Performance**
   - `fromUtf16`, `fromUtf32` and the UTF-16 and UTF-32 decoders read a
-    `Uint8List` in a loop of its own, without a range check per byte. On
-    the VM, UTF-16 decoding is about 2.1x faster at 1 MB, 2.6x at 1 KB and
-    1.7x at 32 B, and UTF-32 decoding 2.2x, 2.3x and 1.9x. Other lists
-    decode as before.
+    `Uint8List` without a range check per byte. On the VM, UTF-16 decoding
+    is about 2.1x faster at 1 MB, 2.6x at 1 KB and 1.7x at 32 B, and UTF-32
+    decoding 2.2x, 2.3x and 1.9x. Other lists decode as before.
   - Line-wrapped Base-64 encoding (`Base64Codec.mime`, `Base64Codec.pem`,
     `Base64Codec.wrapped`) of a `Uint8List` is about 1.7-1.8x faster on the
     VM from 32 B to 1 MB, and about 1.9x in 1 KB chunks from 1 KB.
@@ -37,47 +36,43 @@ encoding and decoding on the VM for most codecs.
     message. `toCrypt`, `CryptData.validate` and `CryptDataBuilder.build`
     still throw an `ArgumentError`, but its message no longer ends with the
     value, and its `invalidValue` is `null`.
+  - The `encode` and `decode` of every codec take any `Iterable`, as their
+    type says: a `Set` or a lazy `Iterable`, such as the result of `where`,
+    threw a `TypeError`.
+  - `dart compile exe` no longer crashes on a program in which
+    `asUint8List` returns a view of an `Int8List` that the program then
+    writes to: the Dart 3.14 AOT compiler crashed when it inlined that
+    view. Returning such a view takes about 3.5 ns more on the VM.
   - On the web (dart2js), the strict UTF-16 and UTF-32 decoders
     (`fromUtf16`, `fromUtf32` and their codecs, one-shot and chunked) and
     the Base-16 decoder (`fromHex`, `Base16Codec`) reject an input value
     2^32 or more away from a byte, as the VM does. They read only its low
     32 bits, so `fromUtf16([0x100000000, 0x100000041])` returned `"A"`,
     and such values could be read as a byte order mark.
-  - A line-wrapped Base-64 encoding (`Base64Codec.wrapped`) sent in small
-    chunks takes time linear in the line length. Each chunk copied the part
-    of the line held so far, so a line of 2^18 characters sent one byte at
-    a time could take minutes. The output is unchanged.
-  - `Base64Codec.wrapped` with a `lineLength` of 2^32 or more encodes on
-    the web too: it threw a `RangeError`.
-  - The `encode` and `decode` of every codec take any `Iterable`, as their
-    type says: a `Set` or a lazy `Iterable`, such as the result of `where`,
-    threw a `TypeError`.
-  - `BitEncoder.convert` and `BitDecoder.convert` throw an `ArgumentError`
-    for widths they would get wrong, a `target` above 8 or a
-    `source + target - 1` above 64 (32 on the web), instead of returning
-    wrong output. No codec of this package uses such widths. Their
-    message gives the range that applies: a `target` of 2 to 8, and a
-    `source` of 2 to `65 - target` (`33 - target` on the web).
+  - `Base64Codec.wrapped` sent in small chunks takes time linear in the
+    line length, with unchanged output. Each chunk copied the part of the
+    line held so far, so a line of 2^18 characters sent one byte at a time
+    could take minutes. A `lineLength` of 2^32 or more now encodes on the
+    web too: it threw a `RangeError`.
+  - `BitEncoder.convert` and `BitDecoder.convert` throw an `ArgumentError`,
+    instead of returning wrong output, for a `target` above 8 or a `source`
+    above `65 - target` (`33 - target` on the web). The message gives the
+    valid ranges. No codec of this package uses such widths.
   - `RadixEncoder` and `RadixDecoder` throw an `ArgumentError` for a radix
     outside 2 to 256: the length of the encoder's `alphabet`, and the
     decoder's `radix`. Below 2, or with a `radix` that is a multiple of
-    2^32, they never returned. The decoder returned wrong bytes for a
-    `radix` above 2^32 on the VM, or 2^29 on the web, and an encoder
+    2^32, they never returned; the decoder returned wrong bytes for a
+    `radix` above 2^32 on the VM, or 2^29 on the web; and an encoder
     `alphabet` of more than 256 characters can only repeat bytes. Their
-    docs gave the range as 2 to 255.
-  - `dart compile exe` no longer crashes on a program in which
-    `asUint8List` returns a view of an `Int8List` that the program then
-    writes to. Inlined there, the view crashed the AOT compiler of Dart
-    3.14. Returning such a view takes about 3.5 ns more on the VM.
+    docs gave the range as 2 to 255. `RadixDecoder` also throws a
+    `FormatException` for a character whose value in its `alphabet` is not
+    below the `radix`, which it decoded as a digit of that value. No codec
+    of this package uses such a radix or alphabet.
   - `AlphabetEncoder`, `Base64Encoder` and `Base32Encoder` throw an
-    `ArgumentError` for an `alphabet` with fewer than 2^`bits`, 64 or 32
+    `ArgumentError` for an `alphabet` with fewer than 2^`bits` (64 or 32)
     characters, whatever the input. They threw a `RangeError` only for a
     word past its end, and encoded other inputs. No codec of this package
     uses such an alphabet.
-  - `RadixDecoder` throws a `FormatException` for a character whose value
-    in its `alphabet` is not below the `radix`. It decoded the character as
-    a digit of that value and returned wrong bytes. No codec of this
-    package has such a value.
 - 📝 **Documentation**
   - `fromMultibase` and `Multibase` say how decoding is lenient (padding,
     the two Base-64 alphabets, and lengths no encoder writes), so several
