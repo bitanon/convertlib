@@ -60,3 +60,11 @@ empty. The file's own `main` passes smaller sizes instead
 - **Proof:** `dart test test/<codec>_test.dart test/compare/<codec>_test.dart`.
 - **Report:** if the change is part of a release, the AGENTS.md
   "Performance change" rule applies too.
+
+## Regenerating BENCHMARK.md
+
+`sh scripts/benchmark.sh` (`scripts\benchmark.bat` on Windows) writes it
+from `benchmark/benchmark.dart` and saves the run to `build/benchmark.jsonl`;
+then `dart run tool/sync_benchmark_readme.dart` re-embeds it in README
+between `<!-- file: BENCHMARK.md -->` and `<!-- end BENCHMARK.md -->`.
+Other embeds (`<!-- file: example/... -->`) are separate.

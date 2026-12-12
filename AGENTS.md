@@ -40,10 +40,10 @@ dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
 No build step. `main` is the only branch. Every `scripts/*.sh` has a `.bat`
 twin for Windows development. Keep both, and change them together.
 
-**Benchmark numbers come from a reference machine only:** the owner's
-machines that `sh scripts/benchmark.sh` and `scripts\benchmark.bat` name in the
-footer they write. Each script regenerates BENCHMARK.md wholesale and
-re-embeds it in README. Never commit numbers from any other machine, and
+**Benchmark numbers come from a reference machine only:** one of the owner's
+machines. The last line of BENCHMARK.md, `> Measured on ...`, names the one
+that made it. `sh scripts/benchmark.sh` and `scripts\benchmark.bat` each
+regenerate BENCHMARK.md wholesale and re-embed it in README. Never commit numbers from any other machine, and
 never mix runs in one file, or pick the best of several runs per row: that
 favors whichever side got lucky. More runs are pooled, never cherry-picked.
 
