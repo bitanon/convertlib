@@ -27,6 +27,13 @@ IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt,
 UTF-8, UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, and the PHC / Modular
 Crypt Format — with a rich set of alphabet variants, optional padding, and zero dependencies.
 
+- Hex, Base32, Base58, Base64, Base85 and the rest of the Base-N family
+- Bech32, Punycode, percent (URL) and quoted-printable encoding
+- UTF-8, UTF-16, UTF-32, Latin-1 and ASCII
+- Multibase and PHC / modular crypt strings
+- Crockford, z-base-32, URL-safe, bcrypt and other alphabets
+- Pure Dart for the VM, Flutter and the web, with zero dependencies
+
 `convertlib` is the foundation layer of a three-package family:
 
 <p align="center">
