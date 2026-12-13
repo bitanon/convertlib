@@ -43,17 +43,17 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                         | What you get                                                                                                                                                  |
-| :-: | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔡  | **Broad coverage**              | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.     |
-| ⚡  | **Fast**                        | Fastest in 140 of the 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others; only UTF-8 decoding of 32-byte input trails `dart:convert`. |
-| 🧪  | **Tested against references**   | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.         |
-| 🌍  | **Runs on every platform**      | Pure Dart with zero dependencies and no FFI — runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).             |
-| 🍃  | **No runtime memory footprint** | Every lookup table is a compile-time constant, and nothing is cached or kept between calls: a call allocates only its own output and scratch space.           |
-| 🎛️  | **Many alphabet variants**      | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding.    |
-| 🗂️  | **Pick a codec at run time**    | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.     |
-| 🛡️  | **Lenient**                     | Decoders accept case and alphabet variations where the encoding allows, and raise typed errors that name the position of bad input, never its content.        |
-| 🧩  | **Convenient output**           | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.      |
+|     | Feature                       | What you get                                                                                                                                                  |
+| :-: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔡  | **Broad coverage**            | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.     |
+| ⚡  | **Fast**                      | Fastest in 140 of the 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others; only UTF-8 decoding of 32-byte input trails `dart:convert`. |
+| 🧪  | **Tested against references** | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.         |
+| 🌍  | **Runs on every platform**    | Pure Dart with zero dependencies and no FFI — runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).             |
+| 🍃  | **Tiny memory footprint**     | Importing costs nothing: your app holds only the codecs it calls, and a call keeps nothing but its output. See [memory](#-memory-footprint).                  |
+| 🎛️  | **Many alphabet variants**    | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding.    |
+| 🗂️  | **Pick a codec at run time**  | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.     |
+| 🛡️  | **Lenient**                   | Decoders accept case and alphabet variations where the encoding allows, and raise typed errors that name the position of bad input, never its content.        |
+| 🧩  | **Convenient output**         | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.      |
 
 ## 📦 Install
 
@@ -376,6 +376,47 @@ of a hash or encoding function and re-encoding it on demand:
 | `utf16()` / `utf32()`               | Decodes bytes as UTF-16 / UTF-32 (endian, BOM)           |
 | `to(encoding)`                      | Decodes bytes with a given `dart:convert` `Encoding`     |
 | `isEqual(other)`                    | Constant-time compare against bytes, buffer, or hex text |
+
+## 🍃 Memory footprint
+
+**convertlib** costs only what your app calls. The figures below come from native
+AOT builds (`dart compile exe`, 64-bit), each compared with the same program
+without the call, and measured before the first call. They shift by a few KiB
+between runs, platforms and Dart versions.
+
+**Importing costs nothing.** The compiler keeps only the code your app can
+call and the constants that code reads. Importing convertlib without calling
+it adds no bytes to the executable or to memory.
+
+**Each codec you call adds its code and constant tables.** Its alphabets and
+lookup tables are small, and they load when your app starts:
+
+| Your app calls                                              | Executable size | Memory at startup |
+| ----------------------------------------------------------- | --------------: | ----------------: |
+| `toHex`, `toBase32`, `toBase64`, `toBase85`, `toPercent`    |   +0.5 to 1 KiB |       +0 to 8 KiB |
+| `toBase58`, `toLatin1`, `toAscii`, `toImapUtf7`, `toBech32` |   +1 to 2.5 KiB |       +0 to 8 KiB |
+| `toUtf8`, `toUtf16`, `toUtf32`, `toBigInt`                  | +2.5 to 4.5 KiB |       +4 to 8 KiB |
+| `toPunycode`                                                |         +19 KiB |           +20 KiB |
+| `toCrypt`                                                   |         +38 KiB |           +28 KiB |
+| `toMultibase`, `fromMultibase`                              |         +38 KiB |          +104 KiB |
+| `Codecs.getByName`, or any `Codecs` value                   |         +55 KiB |          +132 KiB |
+| every codec in convertlib                                   |        +214 KiB |          +324 KiB |
+
+Each row includes the matching `from` function, such as `fromHex`. `Multibase`
+and `Codecs` reach every codec they name, so they cost more than one codec.
+
+**A call keeps nothing but its output.** convertlib has no caches and no
+state outside the objects you create. Besides its output, a call allocates
+scratch space of at most 4 bytes per input element, freed when it returns:
+UTF-8, for one, writes into a buffer of the worst-case size and returns a
+trimmed copy. Base-36, Base-58, Base-62 and `BigInt` also hold an array about
+the size of the input while they run.
+
+**A stream holds only an incomplete group.** A chunked conversion
+([Streaming](#streaming)) keeps the end of a chunk that does not make a whole
+group until the next chunk arrives. Base-8 keeps the whole input until
+`close`, and Base-36, Base-58, Base-62 and the IPv6 form of Base-85 do not
+stream.
 
 ## 🍳 Recipes
 
