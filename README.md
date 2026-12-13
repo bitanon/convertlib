@@ -51,6 +51,7 @@ text. It carries no runtime dependencies of its own.
 | 🌍  | **Runs on every platform**      | Pure Dart with zero dependencies and no FFI — runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).             |
 | 🍃  | **No runtime memory footprint** | Every lookup table is a compile-time constant, and nothing is cached or kept between calls: a call allocates only its own output and scratch space.           |
 | 🎛️  | **Many alphabet variants**      | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding.    |
+| 🗂️  | **Pick a codec at run time**    | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.     |
 | 🛡️  | **Lenient**                     | Decoders accept case and alphabet variations where the encoding allows, and raise typed errors that name the position of bad input, never its content.        |
 | 🧩  | **Convenient output**           | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.      |
 
