@@ -268,9 +268,21 @@ class _Base85Decoder extends ByteDecoder {
   Uint8List convert(List<int> encoded) =>
       _decode(encoded, 0, encoded.length, ascii85, ascii85);
 
+  @override
+  Uint8List decode(String input) =>
+      _decode(input.codeUnits, 0, input.length, ascii85, ascii85, input);
+
   // Decodes [encoded] from [s] to [e]. With Ascii85, [start] and [end] strip
-  // a leading `<~` and a trailing `~>`.
-  Uint8List _decode(List<int> encoded, int s, int e, bool start, bool end) {
+  // a leading `<~` and a trailing `~>`. If [text] is given, [encoded] is its
+  // code units, and whole groups are read from [text] directly.
+  Uint8List _decode(
+    List<int> encoded,
+    int s,
+    int e,
+    bool start,
+    bool end, [
+    String? text,
+  ]) {
     final table = alphabet;
     final int tlen = table.length;
     int i, k, x, d, v, g = 0, c, p = 0, size;
@@ -309,7 +321,9 @@ class _Base85Decoder extends ByteDecoder {
     for (i = s; i < e;) {
       // Fast path: whole groups of 5 digits.
       if (c == 0 && i + 5 <= e) {
-        k = decodeGroups(encoded, i, e, out, p, table);
+        k = text == null
+            ? decodeGroups(encoded, i, e, out, p, table)
+            : decodeTextGroups(text, i, e, out, p, table);
         if (k != i) {
           p += (k - i) ~/ 5 * 4;
           i = k;

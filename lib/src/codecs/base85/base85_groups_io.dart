@@ -110,3 +110,43 @@ int decodeGroups(
   }
   return i;
 }
+
+/// The same as [decodeGroups], reading the code units of the text
+/// [encoded].
+// In range: as in [decodeGroups]; a code unit is never negative.
+@pragma('vm:unsafe:no-bounds-checks')
+int decodeTextGroups(
+  String encoded,
+  int i,
+  int e,
+  Uint8List out,
+  int p,
+  List<int> table,
+) {
+  int x, x1, x2, x3, x4, d, d1, d2, d3, d4, v;
+  final int full = out.length - 4;
+  for (; i + 5 <= e && p <= full; i += 5) {
+    x = encoded.codeUnitAt(i);
+    x1 = encoded.codeUnitAt(i + 1);
+    x2 = encoded.codeUnitAt(i + 2);
+    x3 = encoded.codeUnitAt(i + 3);
+    x4 = encoded.codeUnitAt(i + 4);
+    if ((x | x1 | x2 | x3 | x4) > 0x7F) break;
+    d = table[x];
+    d1 = table[x1];
+    d2 = table[x2];
+    d3 = table[x3];
+    d4 = table[x4];
+    if ((d | d1 | d2 | d3 | d4) < 0) break;
+    v = (((d * 85 + d1) * 85 + d2) * 85 + d3) * 85 + d4;
+    if (v > 0xFFFFFFFF) {
+      throw FormatException('Invalid group at $i');
+    }
+    out[p] = v >>> 24;
+    out[p + 1] = v >>> 16;
+    out[p + 2] = v >>> 8;
+    out[p + 3] = v;
+    p += 4;
+  }
+  return i;
+}

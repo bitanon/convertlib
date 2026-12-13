@@ -64,7 +64,7 @@ Uint8List fromBase36(
   String input, {
   Base36Codec codec = Base36Codec.standard,
 }) =>
-    codec.decoder.convert(input.codeUnits);
+    codec.decoder.decode(input);
 
 /// Converts a Base-36 string to an 8-bit integer sequence, returning `null`
 /// instead of throwing when the [input] is not valid.

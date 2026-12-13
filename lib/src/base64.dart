@@ -103,7 +103,7 @@ Uint8List fromBase64(
   bool padding = true,
 }) {
   codec ??= _codecFromParameters(padding: padding);
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-64 string to an 8-bit integer sequence, returning `null`

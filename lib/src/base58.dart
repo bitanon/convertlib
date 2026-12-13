@@ -59,7 +59,7 @@ Uint8List fromBase58(
   String input, {
   Base58Codec codec = Base58Codec.standard,
 }) =>
-    codec.decoder.convert(input.codeUnits);
+    codec.decoder.decode(input);
 
 /// Converts a Base-58 string to an 8-bit integer sequence, returning `null`
 /// instead of throwing when the [input] is not valid.

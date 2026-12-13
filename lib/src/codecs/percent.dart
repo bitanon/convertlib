@@ -161,6 +161,47 @@ class _PercentDecoder extends ByteDecoder {
     }
     return out;
   }
+
+  /// [convert], reading the code units of the [String] directly.
+  @override
+  Uint8List decode(String input) {
+    const hex = _percentHexDecoding;
+    final int n = input.length, hlen = hex.length;
+    int i, x, x1, x2, p = 0, m = n;
+    // The first pass validates the input and counts the output bytes, so the
+    // second can write them without checks.
+    for (i = 0; i < n; i++) {
+      x = input.codeUnitAt(i);
+      if (x == _percent) {
+        if (i + 2 >= n) {
+          throw FormatException('Truncated escape at $i');
+        }
+        x1 = input.codeUnitAt(i + 1);
+        x2 = input.codeUnitAt(i + 2);
+        if (x1 >= hlen || x2 >= hlen || hex[x1] < 0 || hex[x2] < 0) {
+          throw FormatException('Invalid escape at $i');
+        }
+        i += 2;
+        m -= 2;
+      } else if (x > 0x7F) {
+        throw FormatException('Invalid character $x at $i');
+      }
+    }
+    final out = Uint8List(m);
+    for (i = 0; i < n; i++, p++) {
+      x = input.codeUnitAt(i);
+      if (x == _percent) {
+        out[p] =
+            (hex[input.codeUnitAt(i + 1)] << 4) | hex[input.codeUnitAt(i + 2)];
+        i += 2;
+      } else if (x == _plus && plus) {
+        out[p] = _space;
+      } else {
+        out[p] = x;
+      }
+    }
+    return out;
+  }
 }
 
 /// The sink of a chunked percent-decoding, which holds back an escape that

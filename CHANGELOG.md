@@ -13,6 +13,28 @@ finds one by its name or IANA charset name.
     `Codecs.utf8` a `Codecs<String, List<int>>`.
   - `Codecs.getByName` finds a value by its name, or a character encoding
     by any of its IANA charset names (`UTF-16LE`, `latin1`), ignoring case.
+  - `ByteDecoder.decode` decodes a `String`, as `Base16Decoder.decode`
+    does. The decoders of the Base-N codecs, percent and quoted-printable
+    read the text directly, without a list of its code units, and the
+    `from<Name>` functions, `Codecs.decode` and `Multibase.decode` use it.
+    Other decoders decode `input.codeUnits`.
+- ⚡ **Performance**
+  - Decoding a `String` is faster on the VM: Base-2 about 6x at 1 MB, 1.8x
+    at 1 KB and 1.45x at 32 B; Base-8, Base-32, Base-45 and Base-64
+    1.2-1.3x from 32 B to 1 MB; Base-85 and Z85 1.1-1.4x at 1 KB and 1 MB;
+    percent about 1.05-1.08x. `Multibase.decode` no longer copies the text:
+    base64urlpad is 1.2-1.55x faster, base8 up to 1.2x.
+  - ISO-8859-1 and ASCII encoding of a `String` (`toLatin1`, `toAscii`)
+    is about 1.15-1.4x faster on the VM from 16 B to 5 MB: it copies 8
+    characters a step, which also keeps its speed from swinging with where
+    the compiler places its code.
+  - UTF-8 decoding of input shorter than 128 bytes hands it to
+    `dart:convert` without scanning it for ASCII first: about 1.05-1.1x
+    faster at 32 characters of ASCII, Latin-1, CJK or mixed text, and
+    1.02x of Cyrillic.
+  - Base-36, Base-58 and Base-62 strings decode in their own loop, apart
+    from lists. In an application that decodes both, the shared loop made
+    32 B Base-58 strings about 2x slower.
 
 # 4.2.0
 

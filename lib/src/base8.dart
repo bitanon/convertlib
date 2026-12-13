@@ -62,7 +62,7 @@ Uint8List fromOctal(
   String input, {
   Base8Codec codec = Base8Codec.standard,
 }) {
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-8 string to an 8-bit integer sequence, returning `null`

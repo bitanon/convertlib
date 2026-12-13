@@ -70,7 +70,7 @@ Uint8List fromBase62(
   bool lowerFirst = false,
 }) {
   codec ??= _codecFromParameters(lowerFirst: lowerFirst);
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-62 string to an 8-bit integer sequence, returning `null`

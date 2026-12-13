@@ -290,24 +290,26 @@ final class UTF8Decoder extends BitDecoder {
     final bytes = asUint8List(encoded, clip: allowMalformed);
     final len = bytes.length;
 
-    // ASCII bytes are already UTF-16 code units: all-ASCII input becomes the
-    // string directly.
-    p = asciiPrefix(bytes, len);
-    if (p == len) {
-      return String.fromCharCodes(bytes);
-    }
-
     // A string from a [Uint16List] costs a fixed ~100 ns and a scan of every
     // unit, which `dart:convert` avoids: below [_short] bytes it is faster.
-    // Its output is the same, except that it strips a leading byte order
-    // mark (EF BB BF), which this decoder keeps as U+FEFF: such input skips
-    // it. On an error, the code below gives the message.
-    if (len < _short && !(p == 0 && _startsWithBom(bytes, len))) {
+    // All-ASCII input too, before the scan below: the scan and a string from
+    // the bytes took 27 ns at 32 bytes, `dart:convert` 21 ns. Its output is
+    // the same, except that it strips a leading byte order mark (EF BB BF),
+    // which this decoder keeps as U+FEFF: such input skips it. On an error,
+    // the code below gives the message.
+    if (len < _short && !_startsWithBom(bytes, len)) {
       try {
         return cvt.utf8.decode(bytes, allowMalformed: allowMalformed);
       } on FormatException {
         // Rejected: decode again below to throw the exact error.
       }
+    }
+
+    // ASCII bytes are already UTF-16 code units: all-ASCII input becomes the
+    // string directly.
+    p = asciiPrefix(bytes, len);
+    if (p == len) {
+      return String.fromCharCodes(bytes);
     }
 
     // Latin-1 text (code points up to U+00FF: ASCII and the leads 0xC2 and
@@ -343,9 +345,9 @@ final class UTF8Decoder extends BitDecoder {
     return String.fromCharCodes(out, 0, n);
   }
 
-  // Inputs shorter than this many bytes, unless all ASCII, are decoded to a
-  // string by `dart:convert`: measured faster up to about 128 bytes of CJK
-  // and 250 bytes of Cyrillic or mixed text.
+  // Inputs shorter than this many bytes are decoded to a string by
+  // `dart:convert`: measured faster up to about 128 bytes of CJK, 250 bytes
+  // of Cyrillic or mixed text, and beyond that for ASCII.
   static const int _short = 128;
 
   // Whether [b], of length [len], starts with the byte order mark EF BB BF.

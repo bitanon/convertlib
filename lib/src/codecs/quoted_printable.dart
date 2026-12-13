@@ -369,6 +369,87 @@ class _QPDecoder extends ByteDecoder {
     state.spaces = spaces;
     return p;
   }
+
+  /// [convert], reading the code units of the [String] directly.
+  @override
+  Uint8List decode(String input) {
+    final out = Uint8List(input.length);
+    final p = _decodeUnits(input, out);
+    return p == out.length ? out : out.sublist(0, p);
+  }
+
+  // [_decode] of all of [encoded], reading its code units directly.
+  //
+  // In range: as in [_decode]: reads stay below the length, and [out] is
+  // as long as [encoded].
+  @pragma('vm:unsafe:no-bounds-checks')
+  int _decodeUnits(String encoded, Uint8List out) {
+    final int n = encoded.length;
+    int i = 0, k, p = 0, x, d1, d2;
+    while (i < n) {
+      x = encoded.codeUnitAt(i);
+      if (x > 0xFF) {
+        throw FormatException('Invalid character $x at $i');
+      }
+      if (x == _equals) {
+        if (i + 2 < n &&
+            (d1 = _hex(encoded.codeUnitAt(i + 1))) >= 0 &&
+            (d2 = _hex(encoded.codeUnitAt(i + 2))) >= 0) {
+          out[p++] = (d1 << 4) | d2;
+          i += 3;
+          continue;
+        }
+        if (!header) {
+          // a soft line break, with any spaces a transport added
+          for (k = i + 1; k < n && _isSpace(encoded.codeUnitAt(k)); k++) {}
+          if (k == n) {
+            i = n;
+            continue;
+          }
+          if (encoded.codeUnitAt(k) == _lf) {
+            i = k + 1;
+            continue;
+          }
+          if (encoded.codeUnitAt(k) == _cr &&
+              k + 1 < n &&
+              encoded.codeUnitAt(k + 1) == _lf) {
+            i = k + 2;
+            continue;
+          }
+        }
+        // RFC 2045, section 6.7, note (2): keep the `=` and the character
+        // after it as they are.
+        out[p++] = x;
+        i++;
+        if (i < n) {
+          x = encoded.codeUnitAt(i);
+          if (x <= 0xFF && x != _cr && x != _lf) {
+            out[p++] = x;
+            i++;
+          }
+        }
+      } else if (header) {
+        out[p++] = x == _underscore ? _space : x;
+        i++;
+      } else if (_isSpace(x)) {
+        // spaces that end a line are dropped
+        for (k = i + 1; k < n && _isSpace(encoded.codeUnitAt(k)); k++) {}
+        if (k == n ||
+            encoded.codeUnitAt(k) == _cr ||
+            encoded.codeUnitAt(k) == _lf) {
+          i = k;
+          continue;
+        }
+        for (; i < k; i++) {
+          out[p++] = encoded.codeUnitAt(i);
+        }
+      } else {
+        out[p++] = x;
+        i++;
+      }
+    }
+    return p;
+  }
 }
 
 /// The sink of a chunked quoted-printable decoding. It holds back the

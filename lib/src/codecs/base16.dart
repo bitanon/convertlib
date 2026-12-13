@@ -137,6 +137,7 @@ final class Base16Decoder extends ByteDecoder {
   /// Throws:
   /// - [FormatException] if [input] contains a character that is not a
   ///   hexadecimal digit.
+  @override
   @pragma('vm:unsafe:no-bounds-checks')
   Uint8List decode(String input) {
     // In range: as in [convert].

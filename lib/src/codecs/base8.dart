@@ -30,6 +30,18 @@ extension on List<int> {
   }
 }
 
+extension on String {
+  @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
+  int dec(int p) {
+    final x = codeUnitAt(p) - _zero;
+    if (x < 0 || x > 7) {
+      throw FormatException('Invalid character ${codeUnitAt(p)} at $p');
+    }
+    return x;
+  }
+}
+
 // ========================================================
 // Base-8 Encoder & Decoder
 // ========================================================
@@ -128,6 +140,54 @@ class _Base8Decoder extends ByteDecoder {
           (encoded.dec(n - 6) << 15) ^
           (encoded.dec(n - 7) << 18) ^
           (encoded.dec(n - 8) << 21);
+      out[p - 1] = x;
+      out[p - 2] = x >>> 8;
+      out[p - 3] = x >>> 16;
+    }
+
+    if (z > 0) {
+      out[p - 1] = z;
+      if (z > 0xFF) {
+        out[p - 2] = z >>> 8;
+        if (z > 0xFFFF) {
+          out[p - 3] = z >>> 16;
+        }
+      }
+    }
+
+    return out;
+  }
+
+  /// [convert], reading the code units of the [String] directly.
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List decode(String input) {
+    // In range: as in [convert], with [input] in place of [encoded].
+    int i, p, x, n, z;
+
+    n = input.length;
+    p = 3 * (n >>> 3);
+    x = n & 7;
+    z = 0;
+    if (x > 0) {
+      for (i = 0; i < x; i++) {
+        z = (z << 3) ^ input.dec(i);
+      }
+      p++;
+      if (x > 3 || z > 0xFF) p++;
+      if (z > 0xFFFF) p++;
+    }
+    var out = Uint8List(p);
+
+    for (; n >= 8; n -= 8, p -= 3) {
+      x = input.dec(n - 1) ^
+          (input.dec(n - 2) << 3) ^
+          (input.dec(n - 3) << 6) ^
+          (input.dec(n - 4) << 9) ^
+          (input.dec(n - 5) << 12) ^
+          (input.dec(n - 6) << 15) ^
+          (input.dec(n - 7) << 18) ^
+          (input.dec(n - 8) << 21);
       out[p - 1] = x;
       out[p - 2] = x >>> 8;
       out[p - 3] = x >>> 16;

@@ -51,7 +51,7 @@ Uint8List fromBase45(
   String input, {
   Base45Codec codec = Base45Codec.standard,
 }) =>
-    codec.decoder.convert(input.codeUnits);
+    codec.decoder.decode(input);
 
 /// Converts a Base-45 string to an 8-bit integer sequence, returning `null`
 /// instead of throwing when the [input] is not valid.

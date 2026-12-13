@@ -57,4 +57,15 @@ abstract class ByteDecoder extends BitDecoder {
 
   @override
   Uint8List convert(covariant List<int> encoded);
+
+  /// Decodes the text [input] to bytes: the same as [convert] of its code
+  /// units.
+  ///
+  /// The decoders of this library override it with a loop that reads the
+  /// [String] directly, which is faster than reading a list of its code
+  /// units. The output and the errors are the same as those of [convert].
+  ///
+  /// Throws:
+  /// - [FormatException] if [input] is not valid in this encoding.
+  Uint8List decode(String input) => convert(input.codeUnits);
 }

@@ -22,6 +22,19 @@ extension on List<int> {
   }
 }
 
+extension on String {
+  // In range: every caller passes an index below the length.
+  @pragma('vm:prefer-inline')
+  @pragma('vm:unsafe:no-bounds-checks')
+  int dec(int p) {
+    final x = codeUnitAt(p) - _zero;
+    if (x != 0 && x != 1) {
+      throw FormatException('Invalid character ${codeUnitAt(p)} at $p');
+    }
+    return x;
+  }
+}
+
 // ========================================================
 // Base-2 Encoder & Decoder
 // ========================================================
@@ -108,6 +121,63 @@ class _Base2Decoder extends ByteDecoder {
     }
 
     return out;
+  }
+
+  /// [convert], reading the code units of the [String] directly.
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List decode(String input) {
+    // In range: as in [convert], with [input] in place of [encoded].
+    int i, p, n, x, x1, x2, x3, x4, x5, x6, x7;
+
+    n = input.length;
+    p = (n + ((8 - (n & 7)) & 7)) >>> 3;
+    var out = Uint8List(p);
+
+    // Each digit is 0 or 1 if no other bit is set; a code unit below `0`
+    // goes negative, which sets them all. One test checks all 8 digits.
+    for (p--; n >= 8; n -= 8, p--) {
+      x = input.codeUnitAt(n - 1) - _zero;
+      x1 = input.codeUnitAt(n - 2) - _zero;
+      x2 = input.codeUnitAt(n - 3) - _zero;
+      x3 = input.codeUnitAt(n - 4) - _zero;
+      x4 = input.codeUnitAt(n - 5) - _zero;
+      x5 = input.codeUnitAt(n - 6) - _zero;
+      x6 = input.codeUnitAt(n - 7) - _zero;
+      x7 = input.codeUnitAt(n - 8) - _zero;
+      if (((x | x1 | x2 | x3 | x4 | x5 | x6 | x7) & ~1) != 0) {
+        _invalid(input, n);
+      }
+      out[p] = x ^
+          (x1 << 1) ^
+          (x2 << 2) ^
+          (x3 << 3) ^
+          (x4 << 4) ^
+          (x5 << 5) ^
+          (x6 << 6) ^
+          (x7 << 7);
+    }
+
+    if (n > 0) {
+      x = 0;
+      for (i = n; i > 0; i--) {
+        x = (x << 1) ^ input.dec(n - i);
+      }
+      out[p] = x;
+    }
+
+    return out;
+  }
+
+  // Throws for the first invalid character of the 8 before [n], in the
+  // order [convert] reads them: from the last.
+  @pragma('vm:never-inline')
+  static Never _invalid(String input, int n) {
+    int i = n - 1;
+    while (((input.codeUnitAt(i) - _zero) & ~1) == 0) {
+      i--;
+    }
+    throw FormatException('Invalid character ${input.codeUnitAt(i)} at $i');
   }
 }
 

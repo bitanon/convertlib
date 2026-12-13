@@ -110,6 +110,15 @@ Future<void> extending() async {
   check('custom padding',
       String.fromCharCodes(DigitsLastCodec().encode([1])).endsWith('*'), true);
   await codecApi('RadixEncoder/Decoder', Base7Codec(), data.sublist(1, 50));
+  // decode(String): the default reads the code units (AlphabetDecoder),
+  // RadixDecoder reads the text directly; both agree with convert.
+  final base32 = String.fromCharCodes(DigitsLastCodec().encoder.convert(data));
+  check('ByteDecoder.decode',
+      DigitsLastCodec().decoder.decode(base32).join(','), data.join(','));
+  final base7 =
+      String.fromCharCodes(Base7Codec().encoder.convert(data.sublist(1, 50)));
+  check('RadixDecoder.decode', Base7Codec().decoder.decode(base7).join(','),
+      data.sublist(1, 50).join(','));
   await codecApi('BitEncoder/BitDecoder', const InvertCodec(), data);
   final six = SixBitEncoder().convert(data).toList();
   check('ByteEncoder/ByteDecoder',

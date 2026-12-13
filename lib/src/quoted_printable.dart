@@ -95,7 +95,7 @@ Uint8List fromQuotedPrintable(
   QuotedPrintableCodec? codec,
 }) {
   codec ??= _codecFromParameters(header: header);
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a quoted-printable string to 8-bit integer sequence, returning

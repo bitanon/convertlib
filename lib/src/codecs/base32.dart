@@ -375,6 +375,110 @@ final class Base32Decoder extends AlphabetDecoder {
 
     return out;
   }
+
+  /// Decodes the Base-32 text [input] to bytes.
+  ///
+  /// This is the same as [convert], but reads the code units of the [String]
+  /// directly instead of a list of character codes.
+  ///
+  /// Throws:
+  /// - [FormatException] if [input] has a character outside the alphabet,
+  ///   or is not a valid length.
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List decode(String input) {
+    // In range: as in [convert], with [input] in place of [encoded]; a code
+    // unit is never negative.
+    final table = alphabet;
+    final pad = padding;
+    final tlen = table.length;
+    int len = input.length;
+
+    // Padding is only valid as a trailing suffix, strip it here. A padding
+    // character anywhere else is rejected as an invalid character.
+    if (pad != null) {
+      while (len > 0 && input.codeUnitAt(len - 1) == pad) {
+        len--;
+      }
+    }
+
+    int i = 0, l = 0;
+    int y0, y1, y2, y3, y4, y5, y6, y7;
+    int c0, c1, c2, c3, c4, c5, c6, c7;
+
+    var out = Uint8List((len * 5) >>> 3);
+
+    // Fast path: complete 8-character groups into 5 bytes.
+    int fastEnd = len - (len & 7);
+    while (i < fastEnd) {
+      y0 = input.codeUnitAt(i);
+      y1 = input.codeUnitAt(i + 1);
+      y2 = input.codeUnitAt(i + 2);
+      y3 = input.codeUnitAt(i + 3);
+      y4 = input.codeUnitAt(i + 4);
+      y5 = input.codeUnitAt(i + 5);
+      y6 = input.codeUnitAt(i + 6);
+      y7 = input.codeUnitAt(i + 7);
+      if (y0 >= tlen ||
+          y1 >= tlen ||
+          y2 >= tlen ||
+          y3 >= tlen ||
+          y4 >= tlen ||
+          y5 >= tlen ||
+          y6 >= tlen ||
+          y7 >= tlen) {
+        break; // invalid character
+      }
+      c0 = table[y0];
+      c1 = table[y1];
+      c2 = table[y2];
+      c3 = table[y3];
+      c4 = table[y4];
+      c5 = table[y5];
+      c6 = table[y6];
+      c7 = table[y7];
+      if (c0 < 0 ||
+          c1 < 0 ||
+          c2 < 0 ||
+          c3 < 0 ||
+          c4 < 0 ||
+          c5 < 0 ||
+          c6 < 0 ||
+          c7 < 0) {
+        break; // invalid character
+      }
+      out[l++] = (c0 << 3) | (c1 >>> 2);
+      out[l++] = ((c1 & 0x3) << 6) | (c2 << 1) | (c3 >>> 4);
+      out[l++] = ((c3 & 0xF) << 4) | (c4 >>> 1);
+      out[l++] = ((c4 & 0x1) << 7) | (c5 << 2) | (c6 >>> 3);
+      out[l++] = ((c6 & 0x7) << 5) | c7;
+      i += 8;
+    }
+
+    // Tail: the final partial group (and any group the fast path rejected).
+    // No padding remains, so this only regroups bits and validates characters.
+    int p = 0, n = 0, x, y;
+    for (; i < len; ++i) {
+      y = input.codeUnitAt(i);
+      if (y >= tlen || (x = table[y]) < 0) {
+        throw FormatException('Invalid character $y at $i');
+      }
+      p = (p << 5) ^ x;
+      n += 5;
+      while (n >= 8) {
+        n -= 8;
+        out[l++] = p >>> n;
+        p &= (1 << n) - 1;
+      }
+    }
+
+    // A non-zero partial word means the input was not a valid length.
+    if (p > 0) {
+      throw FormatException('Invalid length or non-zero trailing bits');
+    }
+
+    return out;
+  }
 }
 
 // ========================================================

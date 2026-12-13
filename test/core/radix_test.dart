@@ -46,6 +46,7 @@ void main() {
           final digits = encoder.convert(b);
           expect(digits, referenceDigits(b, radix), reason: '$b');
           expect(decoder.convert(digits), b, reason: '$b');
+          expect(decoder.decode(String.fromCharCodes(digits)), b, reason: '$b');
         }
       });
 
@@ -56,12 +57,18 @@ void main() {
           expect(decoder.convert(encoder.convert(ff)), ff);
           expect(encoder.convert(Uint8List(n)), List.filled(n, 0));
           expect(decoder.convert(List.filled(n, 0)), Uint8List(n));
+          expect(decoder.decode('\x00' * n), Uint8List(n));
+          expect(decoder.decode(String.fromCharCodes(encoder.convert(ff))), ff);
         }
       });
 
       test('digit radix is out of range', () {
         expect(
             () => decoder.convert([radix]),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at 0'));
+        expect(
+            () => decoder.decode(String.fromCharCode(radix)),
             throwsWith<FormatException>(
                 'FormatException: Invalid character $radix at 0'));
       });
@@ -73,6 +80,11 @@ void main() {
           final digits = List<int>.filled(100, 1)..[p] = radix;
           expect(
             () => decoder.convert(digits),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at $p'),
+          );
+          expect(
+            () => decoder.decode(String.fromCharCodes(digits)),
             throwsWith<FormatException>(
                 'FormatException: Invalid character $radix at $p'),
           );
@@ -88,6 +100,11 @@ void main() {
           final digits = List<int>.filled(100, 1)..[p] = radix;
           expect(
             () => wide.convert(digits),
+            throwsWith<FormatException>(
+                'FormatException: Invalid character $radix at $p'),
+          );
+          expect(
+            () => wide.decode(String.fromCharCodes(digits)),
             throwsWith<FormatException>(
                 'FormatException: Invalid character $radix at $p'),
           );
@@ -116,14 +133,24 @@ void main() {
           throwsWith<ArgumentError>(
               'Invalid argument (radix): should be between 2 to 256: $radix'),
           reason: '$radix');
+      expect(
+          () => RadixDecoder(bits: 1, alphabet: [0], radix: radix).decode('0'),
+          throwsWith<ArgumentError>(
+              'Invalid argument (radix): should be between 2 to 256: $radix'),
+          reason: '$radix');
     }
   });
 
   test('a table entry of -1 is not a digit', () {
     final decoder = RadixDecoder(bits: 2, alphabet: [0, -1, 1], radix: 2);
     expect(decoder.convert([2, 0, 2]), [5]); // binary 101
+    expect(decoder.decode('\x02\x00\x02'), [5]);
     expect(
         () => decoder.convert([2, 1]),
+        throwsWith<FormatException>(
+            'FormatException: Invalid character 1 at 1'));
+    expect(
+        () => decoder.decode('\x02\x01'),
         throwsWith<FormatException>(
             'FormatException: Invalid character 1 at 1'));
   });
@@ -145,6 +172,8 @@ void main() {
       final digits = encoder.convert(b);
       expect(digits, referenceDigits(b, radix), reason: 'radix $radix');
       expect(decoder.convert(digits), b, reason: 'radix $radix');
+      expect(decoder.decode(String.fromCharCodes(digits)), b,
+          reason: 'radix $radix');
     });
   });
 }

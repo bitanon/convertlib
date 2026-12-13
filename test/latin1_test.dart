@@ -174,6 +174,22 @@ void main() {
               'FormatException: Invalid character 256 at 0'));
     });
 
+    // Text is checked after it is copied, 8 characters a step; the first
+    // invalid character is reported wherever it is.
+    test('the first character above U+00FF is reported', () {
+      for (int n = 1; n <= 20; n++) {
+        for (int p = 0; p < n; p++) {
+          final codes = List<int>.filled(n, 0x41)..[p] = 0x100;
+          if (p + 1 < n) codes[n - 1] = 0x101;
+          expect(
+              () => toLatin1(String.fromCharCodes(codes)),
+              throwsWith<FormatException>(
+                  'FormatException: Invalid character 256 at $p'),
+              reason: 'length $n');
+        }
+      }
+    });
+
     test('a byte outside `0..0xFF` does not decode', () {
       for (final bad in [0x100, 0x100, -1]) {
         expect(

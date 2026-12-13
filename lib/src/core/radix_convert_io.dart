@@ -330,3 +330,127 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
   }
   return out;
 }
+
+/// The same as [radixDecode], reading the code units of the text [encoded].
+///
+/// Throws:
+/// - [ArgumentError] if the [radix] is below 2 or above 256.
+/// - [FormatException] if a character is outside the alphabet, or its value
+///   in [table] is not a digit below [radix].
+// In range: as in [radixDecode]; a code unit is never negative.
+@pragma('vm:unsafe:no-bounds-checks')
+Uint8List radixDecodeText(String encoded, List<int> table, int radix) {
+  if (radix < 2 || radix > 256) {
+    throw ArgumentError.value(radix, 'radix', 'should be between 2 to 256');
+  }
+  final int tlen = table.length, r = radix;
+  int i, j, d, x, ma, mb, mc, ca, cb, cc, top, p;
+  int n = encoded.length, z = 0, nl = 0, k = 1;
+
+  // k digits a group, with radix^k at most 2^32. The radix, at most 256,
+  // keeps x * r below 2^40, so it cannot wrap.
+  for (x = r * r; x <= _decodeLimit; x *= r) {
+    k++;
+  }
+
+  // Leading zero digits. An invalid character ends the run here and is
+  // reported below.
+  while (z < n) {
+    x = encoded.codeUnitAt(z);
+    if (x >= tlen || table[x] != 0) break;
+    z++;
+  }
+
+  // n digits need at most n * log2(radix) / 8 + 1 bytes, so at most
+  // n * ceil(log2(radix)) / 32 + 2 limbs of 4 bytes.
+  final limbs = Uint32List(((n - z) * (_log2Floor(r - 1) + 1)) ~/ 32 + 2);
+  for (i = z; i < n;) {
+    // Three groups of up to k digits; past the end, a group is empty and
+    // its step multiplies by 1.
+    ca = 0;
+    ma = 1;
+    for (j = i + k < n ? i + k : n; i < j; i++) {
+      x = encoded.codeUnitAt(i);
+      d = x >= tlen ? -1 : table[x];
+      if (d < 0 || d >= r) {
+        throw FormatException('Invalid character $x at $i');
+      }
+      ca = ca * r + d;
+      ma *= r;
+    }
+    cb = 0;
+    mb = 1;
+    for (j = i + k < n ? i + k : n; i < j; i++) {
+      x = encoded.codeUnitAt(i);
+      d = x >= tlen ? -1 : table[x];
+      if (d < 0 || d >= r) {
+        throw FormatException('Invalid character $x at $i');
+      }
+      cb = cb * r + d;
+      mb *= r;
+    }
+    cc = 0;
+    mc = 1;
+    for (j = i + k < n ? i + k : n; i < j; i++) {
+      x = encoded.codeUnitAt(i);
+      d = x >= tlen ? -1 : table[x];
+      if (d < 0 || d >= r) {
+        throw FormatException('Invalid character $x at $i');
+      }
+      cc = cc * r + d;
+      mc *= r;
+    }
+
+    // The store keeps the low 32 bits.
+    for (j = 0; j < nl; j++) {
+      x = limbs[j] * ma + ca;
+      ca = x >>> 32;
+      x = (x & 0xFFFFFFFF) * mb + cb;
+      cb = x >>> 32;
+      x = (x & 0xFFFFFFFF) * mc + cc;
+      limbs[j] = x;
+      cc = x >>> 32;
+    }
+    // Each step's carry, below 2^32, is a new limb that the later steps
+    // still have to multiply.
+    if (ca > 0) {
+      x = ca * mb + cb;
+      cb = x >>> 32;
+      x = (x & 0xFFFFFFFF) * mc + cc;
+      limbs[nl++] = x;
+      cc = x >>> 32;
+    }
+    if (cb > 0) {
+      x = cb * mc + cc;
+      limbs[nl++] = x;
+      cc = x >>> 32;
+    }
+    if (cc > 0) {
+      limbs[nl++] = cc;
+    }
+  }
+
+  // Every limb but the top one is exactly 4 bytes.
+  top = 0;
+  if (nl > 0) {
+    for (x = limbs[nl - 1]; x > 0; x >>>= 8) {
+      top++;
+    }
+    top += (nl - 1) << 2;
+  }
+  final out = Uint8List(z + top);
+  p = out.length;
+  for (j = 0; j < nl - 1; j++) {
+    x = limbs[j];
+    out[--p] = x;
+    out[--p] = x >>> 8;
+    out[--p] = x >>> 16;
+    out[--p] = x >>> 24;
+  }
+  if (nl > 0) {
+    for (x = limbs[nl - 1]; x > 0; x >>>= 8) {
+      out[--p] = x;
+    }
+  }
+  return out;
+}

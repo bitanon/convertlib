@@ -80,4 +80,11 @@ class RadixDecoder extends ByteDecoder {
   ///   the alphabet, or one whose value is not below the [radix].
   @override
   Uint8List convert(List<int> encoded) => radixDecode(encoded, alphabet, radix);
+
+  /// Throws:
+  /// - [ArgumentError] if the [radix] is below 2 or above 256.
+  /// - [FormatException] if the [input] contains a character outside the
+  ///   alphabet, or one whose value is not below the [radix].
+  @override
+  Uint8List decode(String input) => radixDecodeText(input, alphabet, radix);
 }

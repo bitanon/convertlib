@@ -84,7 +84,7 @@ Uint8List fromPercent(
   PercentCodec? codec,
 }) {
   codec ??= _codecFromParameters(form: form);
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a percent-encoded string to 8-bit integer sequence, returning

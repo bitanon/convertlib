@@ -105,7 +105,7 @@ Uint8List fromBase32(
   bool padding = true,
 }) {
   codec ??= _codecFromParameters(padding: padding);
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-32 string to an 8-bit integer sequence, returning `null`

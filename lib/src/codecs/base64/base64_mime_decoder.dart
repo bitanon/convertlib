@@ -29,6 +29,31 @@ List<int> _stripMime(List<int> encoded) {
   return out;
 }
 
+/// [_stripMime] of the code units of [input], or `null` if it has no
+/// character to drop.
+Uint8List? _stripMimeUnits(String input) {
+  const table = _base64DecodingMime;
+  final int n = input.length, tlen = table.length;
+  int i, x, m = 0;
+  for (i = 0; i < n; i++) {
+    x = input.codeUnitAt(i);
+    if (x == _padding || (x < tlen && table[x] >= 0)) {
+      m++;
+    }
+  }
+  if (m == n) {
+    return null;
+  }
+  final out = Uint8List(m);
+  for (i = m = 0; i < n; i++) {
+    x = input.codeUnitAt(i);
+    if (x == _padding || (x < tlen && table[x] >= 0)) {
+      out[m++] = x;
+    }
+  }
+  return out;
+}
+
 /// Decodes Base-64 with the RFC 4648 alphabet, ignoring every other
 /// character, as MIME does.
 final class _MimeDecoder extends Base64Decoder {
@@ -43,6 +68,14 @@ final class _MimeDecoder extends Base64Decoder {
   @override
   @pragma('vm:prefer-inline')
   Uint8List convert(List<int> encoded) => super.convert(_stripMime(encoded));
+
+  // The kept characters go back into a String, a native copy from a
+  // Uint8List, so the decoding runs the loop over a String.
+  @override
+  Uint8List decode(String input) {
+    final kept = _stripMimeUnits(input);
+    return super.decode(kept == null ? input : String.fromCharCodes(kept));
+  }
 }
 
 /// The sink of a chunked MIME decoding, which drops the ignored characters

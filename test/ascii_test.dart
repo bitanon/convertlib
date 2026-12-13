@@ -172,6 +172,22 @@ void main() {
               'FormatException: Invalid character 128 at 0'));
     });
 
+    // Text is checked after it is copied, 8 characters a step; the first
+    // invalid character is reported wherever it is.
+    test('the first character above U+007F is reported', () {
+      for (int n = 1; n <= 20; n++) {
+        for (int p = 0; p < n; p++) {
+          final codes = List<int>.filled(n, 0x41)..[p] = 0x80;
+          if (p + 1 < n) codes[n - 1] = 0xFF;
+          expect(
+              () => toAscii(String.fromCharCodes(codes)),
+              throwsWith<FormatException>(
+                  'FormatException: Invalid character 128 at $p'),
+              reason: 'length $n');
+        }
+      }
+    });
+
     test('a byte outside `0..0x7F` does not decode', () {
       for (final bad in [0x80, 0x100, -1]) {
         expect(

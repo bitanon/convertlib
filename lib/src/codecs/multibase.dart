@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../core/alphabet.dart';
 import '../core/bit.dart';
+import '../core/byte.dart';
 import '../core/codec.dart';
 import '../core/radix.dart';
 import 'base16.dart';
@@ -237,18 +238,10 @@ enum Multibase {
     if (input.isEmpty || !input.startsWith(prefix)) {
       throw FormatException('Not $code: the prefix is not $prefix');
     }
-    // A typed copy of the text after the prefix: the decoders read a typed
-    // list much faster than a `codeUnits` sublist.
-    final int n = input.length - 1;
-    final body = Uint16List(n);
-    int i, c;
-    for (i = 0; i < n; i++) {
-      c = input.codeUnitAt(i + 1);
-      if (c == _padding && _unpadded) {
-        throw FormatException('Padding in $code, which has none');
-      }
-      body[i] = c;
+    if (_unpadded && input.indexOf('=', 1) >= 0) {
+      throw FormatException('Padding in $code, which has none');
     }
-    return codec.decoder.convert(body) as Uint8List;
+    // Every codec here has a ByteDecoder, which reads the text directly.
+    return (codec.decoder as ByteDecoder).decode(input.substring(1));
   }
 }

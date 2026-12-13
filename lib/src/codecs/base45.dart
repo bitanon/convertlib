@@ -141,6 +141,57 @@ class _Base45Decoder extends ByteDecoder {
     return out;
   }
 
+  /// [convert], reading the code units of the [String] directly.
+  @override
+  @pragma('vm:unsafe:no-bounds-checks')
+  Uint8List decode(String input) {
+    // In range: as in [convert], with [input] in place of [encoded]; a code
+    // unit is never negative.
+    const table = _base45Decoding;
+    int i, x, x1, x2, c, d, e, v, p = 0;
+    final int tlen = table.length;
+    final int n = input.length, rest = n % 3, end = n - rest;
+    final out = Uint8List(((n ~/ 3) << 1) + (rest >>> 1));
+    if (rest == 1) {
+      throw FormatException('Invalid length');
+    }
+
+    for (i = 0; i < end; i += 3, p += 2) {
+      x = input.codeUnitAt(i);
+      x1 = input.codeUnitAt(i + 1);
+      x2 = input.codeUnitAt(i + 2);
+      if (x >= tlen || x1 >= tlen || x2 >= tlen) {
+        throw _error(input.codeUnits, i, 3);
+      }
+      c = table[x];
+      d = table[x1];
+      e = table[x2];
+      v = c + d * 45 + e * 2025;
+      if (((c | d | e | (0xFFFF - v)) & 0x80000000) != 0) {
+        throw _error(input.codeUnits, i, 3);
+      }
+      out[p] = v >>> 8;
+      out[p + 1] = v;
+    }
+
+    if (rest == 2) {
+      x = input.codeUnitAt(end);
+      x1 = input.codeUnitAt(end + 1);
+      if (x >= tlen || x1 >= tlen) {
+        throw _error(input.codeUnits, end, 2);
+      }
+      c = table[x];
+      d = table[x1];
+      v = c + d * 45;
+      if (((c | d | (0xFF - v)) & 0x80000000) != 0) {
+        throw _error(input.codeUnits, end, 2);
+      }
+      out[p] = v;
+    }
+
+    return out;
+  }
+
   static FormatException _error(List<int> encoded, int b, int k) {
     const table = _base45Decoding;
     for (int x, i = b, e = b + k; i < e; i++) {

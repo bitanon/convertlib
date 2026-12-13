@@ -60,7 +60,7 @@ Uint8List fromBinary(
   String input, {
   Base2Codec codec = Base2Codec.standard,
 }) {
-  return codec.decoder.convert(input.codeUnits);
+  return codec.decoder.decode(input);
 }
 
 /// Converts a Base-2 string to an 8-bit integer sequence, returning `null`

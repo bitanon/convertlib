@@ -12,19 +12,41 @@ import 'dart:typed_data';
 @pragma('vm:unsafe:no-bounds-checks')
 Uint8List encodeString(String input, int max) {
   // In range: [out] has a byte per code unit, written at [i] below the
-  // length, and the second loop reads below the length too.
-  final out = Uint8List(input.length);
-  // One check after the loop: the OR of all code units is above [max]
-  // (2^k - 1) only if one of them is.
-  int i = 0, all = 0;
-  while (i < input.length) {
-    final x = input.codeUnitAt(i);
+  // length: the 8-wide loop runs while 8 remain ([m] is [n] rounded down to
+  // a multiple of 8), and the other loops read below [n] too.
+  final int n = input.length, m = n & ~7;
+  final out = Uint8List(n);
+  // One check after the loops: the OR of all code units is above [max]
+  // (2^k - 1) only if one of them is. 8 units a step: the loop of one unit
+  // ran 8-24% slower, by how its code was placed in the program.
+  int i = 0, all = 0, x, x1, x2, x3, x4, x5, x6, x7;
+  for (; i < m; i += 8) {
+    x = input.codeUnitAt(i);
+    x1 = input.codeUnitAt(i + 1);
+    x2 = input.codeUnitAt(i + 2);
+    x3 = input.codeUnitAt(i + 3);
+    x4 = input.codeUnitAt(i + 4);
+    x5 = input.codeUnitAt(i + 5);
+    x6 = input.codeUnitAt(i + 6);
+    x7 = input.codeUnitAt(i + 7);
+    all |= x | x1 | x2 | x3 | x4 | x5 | x6 | x7;
+    out[i] = x;
+    out[i + 1] = x1;
+    out[i + 2] = x2;
+    out[i + 3] = x3;
+    out[i + 4] = x4;
+    out[i + 5] = x5;
+    out[i + 6] = x6;
+    out[i + 7] = x7;
+  }
+  for (; i < n; i++) {
+    x = input.codeUnitAt(i);
     all |= x;
-    out[i++] = x;
+    out[i] = x;
   }
   if (all > max) {
-    for (i = 0; i < input.length; ++i) {
-      final x = input.codeUnitAt(i);
+    for (i = 0; i < n; ++i) {
+      x = input.codeUnitAt(i);
       if (x > max) {
         throw FormatException('Invalid character $x at $i');
       }
