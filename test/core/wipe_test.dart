@@ -34,6 +34,23 @@ void main() {
       expect(data, everyElement(0));
     });
 
+    // around the 8-word steps of the word paths, and their limits of 256
+    // and 512 words, past which lists are zeroed as bytes
+    for (final n in [0, 1, 7, 8, 9, 64, 256, 257, 1000]) {
+      test('a Uint32List of $n words', () {
+        final data = Uint32List(n)..fillRange(0, n, 0xFFFFFFFF);
+        wipe(data);
+        expect(data, everyElement(0));
+      });
+    }
+    for (final n in [0, 1, 7, 8, 9, 80, 512, 513, 1000]) {
+      test('a Uint64List of $n words', () {
+        final data = Uint64List(n)..fillRange(0, n, -1);
+        wipe(data);
+        expect(data, everyElement(0));
+      }, tags: ['vm-only']);
+    }
+
     test('a Uint16List, every half-word', () {
       final data = Uint16List(3000)..fillRange(0, 3000, 0xFFFF);
       wipe(data);
@@ -61,5 +78,13 @@ void main() {
       expect(whole.sublist(12, 40), everyElement(0));
       expect(whole.sublist(40), everyElement(0xAA));
     });
+
+    test('a Uint64List view of words 1 to 9', () {
+      final whole = _filled(96);
+      wipe(Uint64List.view(whole.buffer, 8, 9));
+      expect(whole.sublist(0, 8), everyElement(0xAA));
+      expect(whole.sublist(8, 80), everyElement(0));
+      expect(whole.sublist(80), everyElement(0xAA));
+    }, tags: ['vm-only']);
   });
 }
