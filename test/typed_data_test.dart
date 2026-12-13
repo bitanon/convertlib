@@ -111,12 +111,12 @@ void main() {
 
     test('with clip: false, an element outside 0..255 throws', () {
       final cases = <Iterable<int>, String>{
-        [1, 2, 0x100]: 'Invalid byte 256 at 2',
-        [-1]: 'Invalid byte -1 at 0',
-        Int8List.fromList([3, -128]): 'Invalid byte -128 at 1',
-        Uint16List.fromList([0x1FF]): 'Invalid byte 511 at 0',
-        'AĀ'.codeUnits: 'Invalid byte 256 at 1',
-        Iterable.generate(2, (i) => 255 + i): 'Invalid byte 256 at 1',
+        [1, 2, 0x100]: 'Invalid byte at 2',
+        [-1]: 'Invalid byte at 0',
+        Int8List.fromList([3, -128]): 'Invalid byte at 1',
+        Uint16List.fromList([0x1FF]): 'Invalid byte at 0',
+        'AĀ'.codeUnits: 'Invalid byte at 1',
+        Iterable.generate(2, (i) => 255 + i): 'Invalid byte at 1',
       };
       cases.forEach((input, message) {
         expect(
@@ -483,27 +483,27 @@ void main() {
       expect(
           () => fromNumber(256, 1),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 1 bytes: 256'));
+              'Invalid argument(s) (value): does not fit in 1 bytes'));
       expect(
           () => fromNumber(0x10000, 2),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 2 bytes: 65536'));
+              'Invalid argument(s) (value): does not fit in 2 bytes'));
       expect(
           () => fromNumber(0x100000000, 4),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 4 bytes: 4294967296'));
+              'Invalid argument(s) (value): does not fit in 4 bytes'));
       expect(
           () => fromNumber(0x10000000000, 5),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 5 bytes: 1099511627776'));
+              'Invalid argument(s) (value): does not fit in 5 bytes'));
       expect(
           () => fromNumber(-1, 1),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 1 bytes: -1'));
+              'Invalid argument(s) (value): does not fit in 1 bytes'));
       expect(
           () => fromNumber(-1, 7),
           throwsWith<ArgumentError>(
-              'Invalid argument (value): does not fit in 7 bytes: -1'));
+              'Invalid argument(s) (value): does not fit in 7 bytes'));
     });
 
     test('truncate keeps the low bytes', () {

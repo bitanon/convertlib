@@ -24,7 +24,7 @@ extension on List<int> {
   int dec(int p) {
     int x = this[p] - _zero;
     if (x < 0 || x > 7) {
-      throw FormatException('Invalid character ${this[p]} at $p');
+      throw FormatException('Invalid character at $p');
     }
     return x;
   }
@@ -36,7 +36,7 @@ extension on String {
   int dec(int p) {
     final x = codeUnitAt(p) - _zero;
     if (x < 0 || x > 7) {
-      throw FormatException('Invalid character ${codeUnitAt(p)} at $p');
+      throw FormatException('Invalid character at $p');
     }
     return x;
   }

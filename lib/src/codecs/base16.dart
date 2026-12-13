@@ -99,7 +99,7 @@ final class Base16Decoder extends ByteDecoder {
   static int _validate(int x, int p) {
     const table = _base16Decoding;
     if (x < 0 || x >= table.length || table[x] == __) {
-      throw FormatException('Invalid character $x at $p');
+      throw FormatException('Invalid character at $p');
     }
     return table[x];
   }

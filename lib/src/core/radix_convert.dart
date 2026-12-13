@@ -174,7 +174,7 @@ Uint8List _decode(List<int> encoded, List<int> table, int radix) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       carry = carry * r + d;
       m *= r;
@@ -240,7 +240,7 @@ Uint8List _decodeText(String encoded, List<int> table, int radix) {
       x = encoded.codeUnitAt(i);
       d = x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       carry = carry * r + d;
       m *= r;

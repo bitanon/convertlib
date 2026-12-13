@@ -197,7 +197,7 @@ class _Base45Decoder extends ByteDecoder {
     for (int x, i = b, e = b + k; i < e; i++) {
       x = encoded[i];
       if (x < 0 || x >= table.length || table[x] < 0) {
-        return FormatException('Invalid character $x at $i');
+        return FormatException('Invalid character at $i');
       }
     }
     return FormatException('Invalid group at $b');

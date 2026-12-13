@@ -108,8 +108,7 @@ void main() {
       );
       expect(
         () => dec.convert([40]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 40 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid character at 0'),
       );
     });
 
@@ -119,8 +118,7 @@ void main() {
       final dec = AlphabetDecoder(bits: 5, alphabet: badAlphabet);
       expect(
         () => dec.convert([10]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 10 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid character at 0'),
       );
     });
 
@@ -132,13 +130,11 @@ void main() {
       );
       expect(
         () => dec.convert([20, 40, 39]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 39 at 2'),
+        throwsWith<FormatException>('FormatException: Invalid character at 2'),
       );
       expect(
         () => dec.convert([20, 40, 40, 24]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 24 at 3'),
+        throwsWith<FormatException>('FormatException: Invalid character at 3'),
       );
     });
 
@@ -224,8 +220,7 @@ void main() {
       );
       expect(
         () => dec.convert('?'.codeUnits),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 63 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid character at 0'),
       );
     });
   });

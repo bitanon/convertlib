@@ -586,11 +586,11 @@ void main() {
       expect(
           () => feed(Base64Codec.standard.decoder, ['Zg==', 'AAAA']),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 65 after padding'));
+              'FormatException: Invalid character after padding'));
       expect(
           () => feed(Base64Codec.standard.decoder, ['Zg==A']),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 65 after padding'));
+              'FormatException: Invalid character after padding'));
     });
 
     test('Z85 rejects a partial group at the end', () {
@@ -639,7 +639,7 @@ void main() {
       await expectLater(
           stream.toList(),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 33 after padding'));
+              'FormatException: Invalid character after padding'));
     });
 
     test('fuse decodes what it encodes', () async {

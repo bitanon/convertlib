@@ -312,19 +312,19 @@ void main() {
     }
 
     test('a non-ASCII character before the last delimiter', () {
-      fails('ü-tda', 'Invalid character 252 at 0');
-      fails('abü-', 'Invalid character 252 at 2');
+      fails('ü-tda', 'Invalid character at 0');
+      fails('abü-', 'Invalid character at 2');
     });
     test('a character that is not a digit', () {
-      fails('a-!', 'Invalid character 33 at 2');
-      fails('a-ü', 'Invalid character 252 at 2');
-      fails('ab-c d', 'Invalid character 32 at 4');
+      fails('a-!', 'Invalid character at 2');
+      fails('a-ü', 'Invalid character at 2');
+      fails('ab-c d', 'Invalid character at 4');
     });
     // RFC 3492 section 6.2: the delimiter is consumed only after at least
     // one basic code point, so a leading one is read as a digit.
     test('a delimiter with nothing before it', () {
-      fails('-', 'Invalid character 45 at 0');
-      fails('-tda', 'Invalid character 45 at 0');
+      fails('-', 'Invalid character at 0');
+      fails('-tda', 'Invalid character at 0');
     });
     test('a number that does not end', () {
       fails('a-b', 'Incomplete input: missing digit at 3');
@@ -346,16 +346,16 @@ void main() {
     });
     test('a surrogate code point', () {
       expect(_refEncode([0xD800]), 'ib9b');
-      fails('ib9b', 'Invalid code point 55296 at 4: a surrogate');
+      fails('ib9b', 'Invalid code point at 4: a surrogate');
       expect(_refDecode('9b9b9b9b9b9b'), contains(0xD81B));
-      fails('9b9b9b9b9b9b', 'Invalid code point 55323 at 4: a surrogate');
+      fails('9b9b9b9b9b9b', 'Invalid code point at 4: a surrogate');
     });
     test('domain: a non-ASCII input', () {
-      fails('münchen.de', 'Invalid character 252 at 1', domain: true);
-      fails('xn--tda.ü', 'Invalid character 252 at 8', domain: true);
+      fails('münchen.de', 'Invalid character at 1', domain: true);
+      fails('xn--tda.ü', 'Invalid character at 8', domain: true);
     });
     test('domain: an invalid label', () {
-      fails('de.xn--a-!', 'Invalid character 33 at 9', domain: true);
+      fails('de.xn--a-!', 'Invalid character at 9', domain: true);
       fails('xn--zz.de', 'Incomplete input: missing digit at 6', domain: true);
     });
     // RFC 3490 section 4.1: ToASCII adds the prefix only to labels that
@@ -390,21 +390,21 @@ void main() {
     // and 'a｡b' b'ab-213n'.
     test('domain: a label that decodes to a dot', () {
       expect(fromPunycode('ab-r13a'), 'a。b');
-      fails('xn--ab-r13a', 'Invalid label at 0: decodes to a dot 12290',
+      fails('xn--ab-r13a', 'Invalid label at 0: decodes to a dot',
           domain: true);
-      fails('de.xn--ab-yu3n', 'Invalid label at 3: decodes to a dot 65294',
+      fails('de.xn--ab-yu3n', 'Invalid label at 3: decodes to a dot',
           domain: true);
-      fails('xn--ab-213n.de', 'Invalid label at 0: decodes to a dot 65377',
+      fails('xn--ab-213n.de', 'Invalid label at 0: decodes to a dot',
           domain: true);
     });
 
     test('encoding: an unpaired surrogate', () {
       for (final e in {
-        '\uD800': 'Unpaired surrogate 55296 at 0',
-        'a\uDC00': 'Unpaired surrogate 56320 at 1',
-        'a\uD800b': 'Unpaired surrogate 55296 at 1',
-        'a\uDBFF': 'Unpaired surrogate 56319 at 1',
-        '\uDC00\uD800': 'Unpaired surrogate 56320 at 0',
+        '\uD800': 'Unpaired surrogate at 0',
+        'a\uDC00': 'Unpaired surrogate at 1',
+        'a\uD800b': 'Unpaired surrogate at 1',
+        'a\uDBFF': 'Unpaired surrogate at 1',
+        '\uDC00\uD800': 'Unpaired surrogate at 0',
       }.entries) {
         expect(() => toPunycode(e.key),
             throwsWith<FormatException>('FormatException: ${e.value}'));
@@ -412,7 +412,7 @@ void main() {
       expect(
           () => toPunycode('de.mü\uD800', domain: true),
           throwsWith<FormatException>(
-              'FormatException: Unpaired surrogate 55296 at 5'));
+              'FormatException: Unpaired surrogate at 5'));
     });
     // RFC 3492 section 6.4, with the 32-bit maxint of appendix C.
     test('encoding: a delta above 32 bits', () {

@@ -261,10 +261,10 @@ void main() {
 
   group('Base-64 rejection', () {
     for (final (input, message) in const [
-      ('Hashlib!', 'Invalid character 33 at 7'),
-      ('a.10', 'Invalid character 46 at 1'),
-      ('s*methings', 'Invalid character 42 at 1'),
-      ('Zg==Zg==', 'Invalid character 61 at 2'),
+      ('Hashlib!', 'Invalid character at 7'),
+      ('a.10', 'Invalid character at 1'),
+      ('s*methings', 'Invalid character at 1'),
+      ('Zg==Zg==', 'Invalid character at 2'),
     ]) {
       test('"$input" throws "$message"', () {
         expect(() => fromBase64(input),
@@ -283,7 +283,7 @@ void main() {
         for (var n = 1; n <= 12; n++) {
           for (var at = 0; at < n; at++) {
             final input = List.filled(n, 0x41)..[at] = y;
-            final message = 'FormatException: Invalid character $y at $at';
+            final message = 'FormatException: Invalid character at $at';
             expect(() => decoder.convert(input),
                 throwsWith<FormatException>(message),
                 reason: 'n=$n');
@@ -310,14 +310,14 @@ void main() {
       expect(
           () => fromBase64('U/BTFw', codec: Base64Codec.imap),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 47 at 1'));
+              'FormatException: Invalid character at 1'));
     });
 
     test('imap rejects = padding', () {
       expect(
           () => fromBase64('Zg==', codec: Base64Codec.imap),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 61 at 2'));
+              'FormatException: Invalid character at 2'));
     });
 
     test('imap rejects an invalid length', () {

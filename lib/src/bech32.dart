@@ -123,7 +123,7 @@ SegwitAddress fromSegwitAddress(
 }) {
   final result = codec.decoder.convert(address);
   if (hrp != null && result.hrp != hrp.toLowerCase()) {
-    throw FormatException('Invalid human-readable part: ${result.hrp}');
+    throw FormatException('Invalid human-readable part');
   }
   return result;
 }

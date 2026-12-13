@@ -18,6 +18,15 @@ finds one by its name or IANA charset name.
     read the text directly, without a list of its code units, and the
     `from<Name>` functions, `Codecs.decode` and `Multibase.decode` use it.
     Other decoders decode `input.codeUnits`.
+- 🔧 **Improvements**
+  - Error messages name where the input is invalid, never what it holds:
+    `Invalid character at 5` where it was `Invalid character 33 at 5`, and
+    likewise for bytes, code units, surrogates and code points in every
+    codec. An application that logs the errors of decoding a secret no
+    longer writes part of it to its log. `fromSegwitAddress` no longer
+    names the address's prefix in `Invalid human-readable part`, and the
+    `ArgumentError`s for a Bech32 word above 5 bits and for an integer too
+    large for its bytes no longer print the value.
 - ⚡ **Performance**
   - Decoding a `String` is faster on the VM: Base-2 about 6x at 1 MB, 1.8x
     at 1 KB and 1.45x at 32 B; Base-8, Base-32, Base-45 and Base-64

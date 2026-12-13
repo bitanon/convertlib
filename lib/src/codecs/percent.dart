@@ -144,7 +144,7 @@ class _PercentDecoder extends ByteDecoder {
         i += 2;
         m -= 2;
       } else if (x < 0 || x > 0x7F) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
     }
     final out = Uint8List(m);
@@ -184,7 +184,7 @@ class _PercentDecoder extends ByteDecoder {
         i += 2;
         m -= 2;
       } else if (x > 0x7F) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
     }
     final out = Uint8List(m);

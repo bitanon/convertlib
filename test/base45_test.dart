@@ -146,29 +146,27 @@ void main() {
 
     test('characters outside the alphabet', () {
       // Lowercase is not in the alphabet: RFC 9285 has only uppercase.
-      rejects('bb8'.codeUnits, 'Invalid character 98 at 0');
+      rejects('bb8'.codeUnits, 'Invalid character at 0');
       rejects('BB8b'.codeUnits, 'Invalid length');
-      rejects('BB8bB8'.codeUnits, 'Invalid character 98 at 3');
-      rejects('B_8'.codeUnits, 'Invalid character 95 at 1');
-      rejects('B#8'.codeUnits, 'Invalid character 35 at 1');
+      rejects('BB8bB8'.codeUnits, 'Invalid character at 3');
+      rejects('B_8'.codeUnits, 'Invalid character at 1');
+      rejects('B#8'.codeUnits, 'Invalid character at 1');
       // -1 + 1 * 45 = 44 is a valid value: only the digit test catches the
       // `#`, and on the web `|` is unsigned, so it must test the bit.
-      rejects('#10'.codeUnits, 'Invalid character 35 at 0');
-      rejects('#1'.codeUnits, 'Invalid character 35 at 0');
-      rejects('BB8BB#'.codeUnits, 'Invalid character 35 at 5');
-      rejects([0x30, 0xFF, 0x30], 'Invalid character 255 at 1');
-      rejects(
-          [0x30, 0x30, 0x30, 0x30, 0x30, 0x80], 'Invalid character 128 at 5');
-      rejects('BB~'.codeUnits, 'Invalid character 126 at 2');
-      rejects('BB8#2'.codeUnits, 'Invalid character 35 at 3');
-      rejects('BB8C='.codeUnits, 'Invalid character 61 at 4');
-      rejects('BB8ĀC2'.codeUnits, 'Invalid character 256 at 3');
+      rejects('#10'.codeUnits, 'Invalid character at 0');
+      rejects('#1'.codeUnits, 'Invalid character at 0');
+      rejects('BB8BB#'.codeUnits, 'Invalid character at 5');
+      rejects([0x30, 0xFF, 0x30], 'Invalid character at 1');
+      rejects([0x30, 0x30, 0x30, 0x30, 0x30, 0x80], 'Invalid character at 5');
+      rejects('BB~'.codeUnits, 'Invalid character at 2');
+      rejects('BB8#2'.codeUnits, 'Invalid character at 3');
+      rejects('BB8C='.codeUnits, 'Invalid character at 4');
+      rejects('BB8ĀC2'.codeUnits, 'Invalid character at 3');
     });
     test('codes outside 0 to 127', () {
-      rejects([-1, 0x30, 0x30], 'Invalid character -1 at 0');
-      rejects(
-          [0x30, 0x30, 0x30, 0x30, 0x10030], 'Invalid character 65584 at 4');
-      rejects([0x30, 0x100000030, 0x30], 'Invalid character 4294967344 at 1');
+      rejects([-1, 0x30, 0x30], 'Invalid character at 0');
+      rejects([0x30, 0x30, 0x30, 0x30, 0x10030], 'Invalid character at 4');
+      rejects([0x30, 0x100000030, 0x30], 'Invalid character at 1');
     });
     test('a group of 3 characters above 65535', () {
       // RFC 9285, section 6: GGW is 65536.

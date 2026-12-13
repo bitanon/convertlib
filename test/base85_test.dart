@@ -219,11 +219,11 @@ void main() {
 
     test('characters outside the alphabet', () {
       // Whitespace is skipped, so the bad `v` is at index 3.
-      rejects('Ao v', Base85Codec.standard, 'Invalid character 118 at 3');
-      rejects('W^ Zo', Base85Codec.git, 'Invalid character 32 at 2');
-      rejects('W"Zo', Base85Codec.git, 'Invalid character 34 at 1');
-      rejects('Hello"orld', Base85Codec.z85, 'Invalid character 34 at 5');
-      rejects('AoĀ', Base85Codec.standard, 'Invalid character 256 at 2');
+      rejects('Ao v', Base85Codec.standard, 'Invalid character at 3');
+      rejects('W^ Zo', Base85Codec.git, 'Invalid character at 2');
+      rejects('W"Zo', Base85Codec.git, 'Invalid character at 1');
+      rejects('Hello"orld', Base85Codec.z85, 'Invalid character at 5');
+      rejects('AoĀ', Base85Codec.standard, 'Invalid character at 2');
     });
     test('codes beyond 32 bits in a whole group', () {
       // On the web `|` sees only the low 32 bits, 0x30 ('0') for both.
@@ -231,12 +231,12 @@ void main() {
         expect(
           () => Base85Codec.z85.decoder.convert([x, 0x30, 0x30, 0x30, 0x30]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character $x at 0'),
+              'FormatException: Invalid character at 0'),
         );
       }
     });
     test('z inside a group', () {
-      rejects('Azooo', Base85Codec.standard, 'Invalid character 122 at 1');
+      rejects('Azooo', Base85Codec.standard, 'Invalid character at 1');
     });
     test('a final group of one character', () {
       rejects('AoDTsA', Base85Codec.standard, 'Invalid length');
@@ -264,7 +264,7 @@ void main() {
               'FormatException: Invalid length 3: not 16 bytes'));
       rejects('0' * 19, Base85Codec.ipv6, 'Invalid length 19: not 20');
       rejects('~' * 20, Base85Codec.ipv6, 'Invalid value: above 128 bits');
-      rejects('${'0' * 19}"', Base85Codec.ipv6, 'Invalid character 34 at 19');
+      rejects('${'0' * 19}"', Base85Codec.ipv6, 'Invalid character at 19');
     });
     test('valid input is not null', () {
       expect(tryFromBase85(r'AoDTs@<)'), 'foobar'.codeUnits);

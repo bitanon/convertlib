@@ -234,14 +234,14 @@ void main() {
       });
     });
     test('a character above 126 in the data part', () {
-      rejects(() => fromBech32('a1Āuel5l'), 'Invalid character 256 at 2');
+      rejects(() => fromBech32('a1Āuel5l'), 'Invalid character at 2');
     });
     test('the wrong network prefix', () {
       rejects(
           () => fromSegwitAddress(
               'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqzk5jj0',
               hrp: 'tb'),
-          'Invalid human-readable part: bc');
+          'Invalid human-readable part');
     });
     test('Bech32Data.bytes padding and values', () {
       // 3 words = 15 bits: 1 byte, and 7 bits of padding.
@@ -249,10 +249,10 @@ void main() {
           () => Bech32Data('a', [0, 0, 0]).bytes, 'Invalid padding: 7 bits');
       rejects(
           () => Bech32Data('a', [31, 30]).bytes, 'Invalid padding: not zero');
-      rejects(() => Bech32Data('a', [32]).bytes,
-          'Invalid value 32 at 0: not 5 bits');
-      rejects(() => Bech32Data('a', [-1]).bytes,
-          'Invalid value -1 at 0: not 5 bits');
+      rejects(
+          () => Bech32Data('a', [32]).bytes, 'Invalid value at 0: not 5 bits');
+      rejects(
+          () => Bech32Data('a', [-1]).bytes, 'Invalid value at 0: not 5 bits');
       expect(Bech32Data('a', [31, 28]).bytes, [0xFF]);
     });
     test('encoding rejects bad arguments', () {
@@ -272,11 +272,11 @@ void main() {
       expect(
           () => c.encoder.convert(Bech32Data('a', [32])),
           throwsWith<ArgumentError>(
-              'Invalid argument (words[0]): not a 5-bit value: 32'));
+              'Invalid argument(s) (words[0]): not a 5-bit value'));
       expect(
           () => c.encoder.convert(Bech32Data('a', [-1])),
           throwsWith<ArgumentError>(
-              'Invalid argument (words[0]): not a 5-bit value: -1'));
+              'Invalid argument(s) (words[0]): not a 5-bit value'));
       // 1 + 1 + 82 + 6 = 90 characters fit; one more word does not.
       expect(c.encoder.convert(Bech32Data('a', List.filled(82, 0))).length, 90);
       expect(

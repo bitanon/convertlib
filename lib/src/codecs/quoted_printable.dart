@@ -298,7 +298,7 @@ class _QPDecoder extends ByteDecoder {
     while (i < n) {
       x = encoded[i];
       if (x < 0 || x > 0xFF) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       if (x == _equals) {
         if (i + 2 >= n && !last) break;
@@ -389,7 +389,7 @@ class _QPDecoder extends ByteDecoder {
     while (i < n) {
       x = encoded.codeUnitAt(i);
       if (x > 0xFF) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       if (x == _equals) {
         if (i + 2 < n &&

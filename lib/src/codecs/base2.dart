@@ -16,7 +16,7 @@ extension on List<int> {
     // In range: every caller passes an index below the length.
     int x = this[p] - _zero;
     if (x != 0 && x != 1) {
-      throw FormatException('Invalid character ${this[p]} at $p');
+      throw FormatException('Invalid character at $p');
     }
     return x;
   }
@@ -29,7 +29,7 @@ extension on String {
   int dec(int p) {
     final x = codeUnitAt(p) - _zero;
     if (x != 0 && x != 1) {
-      throw FormatException('Invalid character ${codeUnitAt(p)} at $p');
+      throw FormatException('Invalid character at $p');
     }
     return x;
   }
@@ -177,7 +177,7 @@ class _Base2Decoder extends ByteDecoder {
     while (((input.codeUnitAt(i) - _zero) & ~1) == 0) {
       i--;
     }
-    throw FormatException('Invalid character ${input.codeUnitAt(i)} at $i');
+    throw FormatException('Invalid character at $i');
   }
 }
 

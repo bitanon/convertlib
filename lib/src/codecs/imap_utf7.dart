@@ -65,7 +65,7 @@ class _ImapUtf7Encoder extends Converter<String, String> {
             i + 1 >= n ||
             (d = input.codeUnitAt(i + 1)) < 0xDC00 ||
             d > 0xDFFF) {
-          throw FormatException('Unpaired surrogate $c at $i');
+          throw FormatException('Unpaired surrogate at $i');
         }
         i++;
       }
@@ -130,7 +130,7 @@ class _ImapUtf7Decoder extends Converter<String, String> {
       c = input.codeUnitAt(i);
       if (c != _amp) {
         if (!lenient && !_isPrintable(c)) {
-          throw FormatException('Invalid character $c at $i');
+          throw FormatException('Invalid character at $i');
         }
         out[p++] = c;
         afterRun = false;
@@ -170,7 +170,7 @@ class _ImapUtf7Decoder extends Converter<String, String> {
         acc &= (1 << bits) - 1;
         if (high >= 0) {
           if (u < 0xDC00 || u > 0xDFFF) {
-            throw FormatException('Unpaired surrogate $high in the run at $i');
+            throw FormatException('Unpaired surrogate in the run at $i');
           }
           out[p++] = high;
           out[p++] = u;
@@ -178,15 +178,15 @@ class _ImapUtf7Decoder extends Converter<String, String> {
         } else if (u >= 0xD800 && u <= 0xDBFF) {
           high = u;
         } else if (u >= 0xDC00 && u <= 0xDFFF) {
-          throw FormatException('Unpaired surrogate $u in the run at $i');
+          throw FormatException('Unpaired surrogate in the run at $i');
         } else if (!lenient && _isPrintable(u)) {
-          throw FormatException('Printable ASCII $u encoded at $i');
+          throw FormatException('Printable ASCII encoded at $i');
         } else {
           out[p++] = u;
         }
       }
       if (high >= 0) {
-        throw FormatException('Unpaired surrogate $high in the run at $i');
+        throw FormatException('Unpaired surrogate in the run at $i');
       }
       // 6 or more leftover bits are a partial character, even if zero, as in
       // the UTF-7 of RFC 2152; with 8 or more, also a partial code unit.

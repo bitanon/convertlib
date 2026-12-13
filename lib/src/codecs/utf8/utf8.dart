@@ -64,12 +64,12 @@ final class UTF8Encoder extends BitEncoder {
 
       // Case: negative code
       if (x < 0) {
-        throw FormatException('Negative code $x at $p');
+        throw FormatException('Negative code at $p');
       }
 
       // Case: Exceeds range
       else if (x > 0x0010FFFF) {
-        throw FormatException('Invalid code $x at $p');
+        throw FormatException('Invalid code at $p');
       }
 
       // Case: 1-byte ASCII run
@@ -101,15 +101,15 @@ final class UTF8Encoder extends BitEncoder {
       if (x <= 0xDBFF) {
         p++;
         if (p >= len) {
-          throw FormatException('Unpaired high surrogate $x at ${p - 1}');
+          throw FormatException('Unpaired high surrogate at ${p - 1}');
         }
         y = input[p];
         if (y < 0xDC00 || y > 0xDFFF) {
-          throw FormatException('Invalid surrogate pair ($x, $y) at $p');
+          throw FormatException('Invalid surrogate pair at $p');
         }
         x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
       } else if (x <= 0xDFFF) {
-        throw FormatException('Unpaired low surrogate $x at $p');
+        throw FormatException('Unpaired low surrogate at $p');
       }
       out[l++] = 0xF0 | (x >>> 18);
       out[l++] = 0x80 | ((x >>> 12) & 0x3F);
@@ -177,14 +177,14 @@ final class UTF8Encoder extends BitEncoder {
 
       // A high surrogate followed by a low one is one 4-octet sequence.
       if (x > 0xDBFF) {
-        throw FormatException('Unpaired low surrogate $x at $p');
+        throw FormatException('Unpaired low surrogate at $p');
       }
       if (p + 1 >= len) {
-        throw FormatException('Unpaired high surrogate $x at $p');
+        throw FormatException('Unpaired high surrogate at $p');
       }
       y = input.codeUnitAt(p + 1);
       if (y < 0xDC00 || y > 0xDFFF) {
-        throw FormatException('Invalid surrogate pair ($x, $y) at ${p + 1}');
+        throw FormatException('Invalid surrogate pair at ${p + 1}');
       }
       x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
       out[l++] = 0xF0 | (x >>> 18);
@@ -508,13 +508,13 @@ final class UTF8Decoder extends BitDecoder {
   static Never _fail(Uint8List b, int p) {
     int x = b[p], i, k, z;
     if (x < 0xC0) {
-      throw FormatException('Unexpected continuation byte $x at $p');
+      throw FormatException('Unexpected continuation byte at $p');
     } else if (x < 0xC2) {
       throw FormatException('Overlong 2-byte sequence at $p');
     } else if (x > 0xF7) {
-      throw FormatException('Invalid lead byte $x at $p');
+      throw FormatException('Invalid lead byte at $p');
     } else if (x > 0xF4) {
-      throw FormatException('Invalid 4-byte lead $x at $p');
+      throw FormatException('Invalid 4-byte lead at $p');
     }
     k = x < 0xE0 ? 2 : (x < 0xF0 ? 3 : 4); // sequence length
     for (i = 1; i < k; i++) {
@@ -523,7 +523,7 @@ final class UTF8Decoder extends BitDecoder {
       }
       z = b[p + i];
       if ((z & 0xC0) != 0x80) {
-        throw FormatException('Invalid continuation byte $z at ${p + i}');
+        throw FormatException('Invalid continuation byte at ${p + i}');
       } else if (i == 1 && (x == 0xE0 && z < 0xA0 || x == 0xF0 && z < 0x90)) {
         // The second byte alone shows the value fits in fewer bytes.
         throw FormatException('Overlong $k-byte sequence at $p');
@@ -534,7 +534,7 @@ final class UTF8Decoder extends BitDecoder {
     // (A complete 2-byte sequence is always valid, so it never gets here.)
     if (k == 3) {
       z = ((x & 0xF) << 12) | ((b[p + 1] & 0x3F) << 6) | (b[p + 2] & 0x3F);
-      throw FormatException('Invalid surrogate $z at $p');
+      throw FormatException('Invalid surrogate at $p');
     }
     throw FormatException('Above U+10FFFF at ${p + 3}');
   }

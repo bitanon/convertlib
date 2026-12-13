@@ -174,7 +174,7 @@ class AlphabetDecoder extends ByteDecoder {
       y = encoded[i];
       if (y == pad) break;
       if (y < 0 || y >= tlen || (x = table[y]) < 0) {
-        throw FormatException('Invalid character $y at $i');
+        throw FormatException('Invalid character at $i');
       }
       p = (p << sb) ^ x;
       n += sb;
@@ -188,7 +188,7 @@ class AlphabetDecoder extends ByteDecoder {
     for (; i < len; ++i) {
       y = encoded[i];
       if (y != pad) {
-        throw FormatException('Invalid character $y at $i');
+        throw FormatException('Invalid character at $i');
       }
     }
     if (p > 0) {

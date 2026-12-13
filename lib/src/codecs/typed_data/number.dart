@@ -52,8 +52,7 @@ Uint8List fromNumber(
             ? rawHi >= 0 && rawHi < (1 << ((length - 4) << 3))
             : rawHi == 0 && (length == 4 || lo < (1 << (length << 3)));
     if (!fits) {
-      throw ArgumentError.value(
-          value, 'value', 'does not fit in $length bytes');
+      throw ArgumentError('does not fit in $length bytes', 'value');
     }
   }
   final hi = rawHi % _p32;

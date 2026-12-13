@@ -98,18 +98,18 @@ final class UTF16Encoder extends BitEncoder {
     for (i = 0; i < len; i++) {
       x = input[i];
       if (x < 0 || x > 0x10FFFF) {
-        throw FormatException('Invalid code $x at $i');
+        throw FormatException('Invalid code at $i');
       }
       if (x >= 0xD800 && x <= 0xDFFF) {
         if (x > 0xDBFF) {
-          throw FormatException('Unpaired low surrogate $x at $i');
+          throw FormatException('Unpaired low surrogate at $i');
         }
         if (i + 1 >= len) {
-          throw FormatException('Unpaired high surrogate $x at $i');
+          throw FormatException('Unpaired high surrogate at $i');
         }
         lo = input[++i];
         if (lo < 0xDC00 || lo > 0xDFFF) {
-          throw FormatException('Invalid surrogate pair ($x, $lo) at $i');
+          throw FormatException('Invalid surrogate pair at $i');
         }
         hi = x;
       } else if (x > 0xFFFF) {
@@ -341,7 +341,7 @@ final class UTF16Decoder extends BitDecoder {
       if (!bytes && _notBytes(b0, b1)) {
         if (!lenient) {
           final at = _notBytes(b0, 0) ? i : i + 1;
-          throw FormatException('Invalid byte ${encoded[at]} at $at');
+          throw FormatException('Invalid byte at $at');
         }
         b0 &= 0xFF;
         b1 &= 0xFF;
@@ -359,7 +359,7 @@ final class UTF16Decoder extends BitDecoder {
         if ((y & 0xFC00) == 0xDC00) {
           if (!bytes && !lenient && _notBytes(encoded[i + 2], encoded[i + 3])) {
             final at = _notBytes(encoded[i + 2], 0) ? i + 2 : i + 3;
-            throw FormatException('Invalid byte ${encoded[at]} at $at');
+            throw FormatException('Invalid byte at $at');
           }
           if (utf16) {
             out[p++] = x;
@@ -373,8 +373,8 @@ final class UTF16Decoder extends BitDecoder {
       }
       if (!lenient) {
         throw FormatException(x <= 0xDBFF
-            ? 'Unpaired high surrogate $x at $i'
-            : 'Unpaired low surrogate $x at $i');
+            ? 'Unpaired high surrogate at $i'
+            : 'Unpaired low surrogate at $i');
       }
       out[p++] = 0xFFFD;
       if (x <= 0xDBFF && i + 3 == end) {

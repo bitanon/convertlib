@@ -86,7 +86,7 @@ void main() {
     // Each maps to the lenient output and the strict error.
     final lenientOnly = {
       // printable ASCII encoded
-      '&AGE-': ('a', 'Printable ASCII 97 encoded at 0'),
+      '&AGE-': ('a', 'Printable ASCII encoded at 0'),
       // two runs in a row
       '&AOk-&AOk-': (
         '$eAcute$eAcute',
@@ -100,9 +100,9 @@ void main() {
       'a& b': ('a& b', 'Invalid & at 1'),
       'a&': ('a&', 'Invalid & at 1'),
       // raw non-ASCII
-      'caf$eAcute': ('caf$eAcute', 'Invalid character 233 at 3'),
+      'caf$eAcute': ('caf$eAcute', 'Invalid character at 3'),
       // a control character
-      'a\tb': ('a\tb', 'Invalid character 9 at 1'),
+      'a\tb': ('a\tb', 'Invalid character at 1'),
     };
     lenientOnly.forEach((input, expected) {
       final (output, message) = expected;
@@ -181,22 +181,22 @@ void main() {
       ),
       '&2D0-': (
         'an unpaired high surrogate',
-        'Unpaired surrogate 55357 in the run at 0',
+        'Unpaired surrogate in the run at 0',
         null
       ),
       '&3gA-': (
         'an unpaired low surrogate',
-        'Unpaired surrogate 56832 in the run at 0',
+        'Unpaired surrogate in the run at 0',
         null
       ),
       '&2D3YPQ-': (
         'a high surrogate not followed by a low one',
-        'Unpaired surrogate 55357 in the run at 0',
+        'Unpaired surrogate in the run at 0',
         null
       ),
       '&2D0-&3gA-': (
         'a pair split between two runs',
-        'Unpaired surrogate 55357 in the run at 0',
+        'Unpaired surrogate in the run at 0',
         null
       ),
       'a&b': (
@@ -220,10 +220,10 @@ void main() {
 
     test('the encoder rejects an unpaired surrogate', () {
       for (final (units, message) in [
-        ([0xD83D], 'Unpaired surrogate 55357 at 0'),
-        ([0xDE00], 'Unpaired surrogate 56832 at 0'),
-        ([0xD83D, 0x41], 'Unpaired surrogate 55357 at 0'),
-        ([0x41, 0xD83D], 'Unpaired surrogate 55357 at 1'),
+        ([0xD83D], 'Unpaired surrogate at 0'),
+        ([0xDE00], 'Unpaired surrogate at 0'),
+        ([0xD83D, 0x41], 'Unpaired surrogate at 0'),
+        ([0x41, 0xD83D], 'Unpaired surrogate at 1'),
       ]) {
         expect(() => toImapUtf7(String.fromCharCodes(units)),
             throwsWith<FormatException>('FormatException: $message'),

@@ -124,11 +124,11 @@ void main() {
       expect(
           () => fromBase32('U0', codec: Base32Codec.crockford),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 85 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(
           () => fromBase32('u0', codec: Base32Codec.crockford),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 117 at 0'));
+              'FormatException: Invalid character at 0'));
     });
   });
 

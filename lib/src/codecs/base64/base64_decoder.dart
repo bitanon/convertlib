@@ -178,5 +178,5 @@ final class Base64Decoder extends AlphabetDecoder {
   // message.
   @pragma('vm:never-inline')
   static Never _invalid(int x, int i) =>
-      throw FormatException('Invalid character $x at $i');
+      throw FormatException('Invalid character at $i');
 }

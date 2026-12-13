@@ -249,7 +249,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       ca = ca * r + d;
       ma *= r;
@@ -260,7 +260,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       cb = cb * r + d;
       mb *= r;
@@ -271,7 +271,7 @@ Uint8List radixDecode(List<int> encoded, List<int> table, int radix) {
       x = encoded[i];
       d = x < 0 || x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       cc = cc * r + d;
       mc *= r;
@@ -373,7 +373,7 @@ Uint8List radixDecodeText(String encoded, List<int> table, int radix) {
       x = encoded.codeUnitAt(i);
       d = x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       ca = ca * r + d;
       ma *= r;
@@ -384,7 +384,7 @@ Uint8List radixDecodeText(String encoded, List<int> table, int radix) {
       x = encoded.codeUnitAt(i);
       d = x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       cb = cb * r + d;
       mb *= r;
@@ -395,7 +395,7 @@ Uint8List radixDecodeText(String encoded, List<int> table, int radix) {
       x = encoded.codeUnitAt(i);
       d = x >= tlen ? -1 : table[x];
       if (d < 0 || d >= r) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       cc = cc * r + d;
       mc *= r;

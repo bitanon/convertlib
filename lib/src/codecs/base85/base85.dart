@@ -370,7 +370,7 @@ class _Base85Decoder extends ByteDecoder {
       }
       d = x < 0 || x >= tlen ? -1 : table[x];
       if (d < 0) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       if (c == 0) g = i;
       v = v * 85 + d;
@@ -460,7 +460,7 @@ class _Ipv6Decoder extends ByteDecoder {
       x = encoded[i];
       d = x < 0 || x >= table.length ? -1 : table[x];
       if (d < 0) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
       carry = d;
       for (j = 7; j >= 0; j--) {

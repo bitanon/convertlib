@@ -276,7 +276,7 @@ void main() {
       expect(
           () => TestCollector(bad).utf8(),
           throwsWith<FormatException>(
-              'FormatException: Invalid continuation byte 40 at 2'));
+              'FormatException: Invalid continuation byte at 2'));
       expect(TestCollector(bad).utf8(allowMalformed: true),
           cvt.utf8.decode(bad, allowMalformed: true));
     });
@@ -295,7 +295,7 @@ void main() {
       expect(
           () => c([0xD8, 0x00]).utf16(),
           throwsWith<FormatException>(
-              'FormatException: Unpaired high surrogate 55296 at 0'));
+              'FormatException: Unpaired high surrogate at 0'));
       expect(c([0xD8, 0x00]).utf16(allowMalformed: true), '�');
     });
 
@@ -313,7 +313,7 @@ void main() {
       expect(
           () => c([0, 0, 0xD8, 0]).utf32(),
           throwsWith<FormatException>(
-              'FormatException: Invalid surrogate 55296 at 0'));
+              'FormatException: Invalid surrogate at 0'));
       expect(c([0, 0, 0xD8, 0]).utf32(allowMalformed: true), '�');
     });
 

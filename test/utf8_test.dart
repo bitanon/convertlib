@@ -173,7 +173,7 @@ void main() {
     test('Negative code unit throws FormatException', () {
       expect(
         () => encoder.convert([-1]),
-        throwsWith<FormatException>('FormatException: Negative code -1 at 0'),
+        throwsWith<FormatException>('FormatException: Negative code at 0'),
       );
     });
 
@@ -181,7 +181,7 @@ void main() {
       expect(
         () => encoder.convert([0xDC00]),
         throwsWith<FormatException>(
-            'FormatException: Unpaired low surrogate 56320 at 0'),
+            'FormatException: Unpaired low surrogate at 0'),
       );
     });
 
@@ -189,7 +189,7 @@ void main() {
       expect(
         () => encoder.convert([0xD801]),
         throwsWith<FormatException>(
-            'FormatException: Unpaired high surrogate 55297 at 0'),
+            'FormatException: Unpaired high surrogate at 0'),
       );
     });
 
@@ -197,7 +197,7 @@ void main() {
       expect(
         () => encoder.convert([0xD805, 0xDB00]),
         throwsWith<FormatException>(
-            'FormatException: Invalid surrogate pair (55301, 56064) at 1'),
+            'FormatException: Invalid surrogate pair at 1'),
       );
     });
 
@@ -205,15 +205,14 @@ void main() {
       expect(
         () => encoder.convert([0xD805, 0xEFFF]),
         throwsWith<FormatException>(
-            'FormatException: Invalid surrogate pair (55301, 61439) at 1'),
+            'FormatException: Invalid surrogate pair at 1'),
       );
     });
 
     test('with value exceeding range', () {
       expect(
         () => encoder.convert([0x110000]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid code 1114112 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid code at 0'),
       );
     });
 
@@ -326,11 +325,11 @@ void main() {
     // dart:convert rejects every one of these inputs.
     group('rejects elements outside 0..255', () {
       for (final (input, message) in [
-        ([0x141], 'FormatException: Invalid byte 321 at 0'),
-        ([0x100], 'FormatException: Invalid byte 256 at 0'),
-        ([-1], 'FormatException: Invalid byte -1 at 0'),
+        ([0x141], 'FormatException: Invalid byte at 0'),
+        ([0x100], 'FormatException: Invalid byte at 0'),
+        ([-1], 'FormatException: Invalid byte at 0'),
         // 0x1C3 clips to 0xC3, a valid lead byte
-        ([0x41, 0x1C3, 0xA9], 'FormatException: Invalid byte 451 at 1'),
+        ([0x41, 0x1C3, 0xA9], 'FormatException: Invalid byte at 1'),
       ]) {
         test('$input', () {
           expect(() => utf8.decode(input), throwsFormatException);
@@ -355,16 +354,16 @@ void main() {
     // index. The cases reach it after each kind of run in `convert`.
     void rejectsLast(String message, List<List<int>> inputs) {
       for (final input in inputs) {
-        final x = input.last, p = input.length - 1;
+        final p = input.length - 1;
         test('$input', () {
           expect(() => utf8.decode(input), throwsFormatException);
           expect(
             () => decoder.convert(input),
-            throwsWith<FormatException>('FormatException: $message $x at $p'),
+            throwsWith<FormatException>('FormatException: $message at $p'),
           );
           expect(
             () => decoder.decode(input),
-            throwsWith<FormatException>('FormatException: $message $x at $p'),
+            throwsWith<FormatException>('FormatException: $message at $p'),
           );
           expect(tryFromUtf8(input), isNull);
         });
@@ -498,7 +497,7 @@ void main() {
       expect(
         () => decoder.convert([0xC2, 0xC2]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 194 at 1'),
+            'FormatException: Invalid continuation byte at 1'),
       );
     });
 
@@ -513,7 +512,7 @@ void main() {
       expect(
         () => decoder.convert([0xE1, 0x41, 0x80]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 1'),
+            'FormatException: Invalid continuation byte at 1'),
       );
     });
 
@@ -521,7 +520,7 @@ void main() {
       expect(
         () => decoder.convert([0xE1, 0x80, 0x41]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 2'),
+            'FormatException: Invalid continuation byte at 2'),
       );
     });
 
@@ -536,8 +535,7 @@ void main() {
     test('with invalid surrogate for 3-byte', () {
       expect(
         () => decoder.convert([0xED, 0xA1, 0x80]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid surrogate 55360 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid surrogate at 0'),
       );
     });
 
@@ -552,7 +550,7 @@ void main() {
       expect(
         () => decoder.convert([0xF5, 0x80, 0x80, 0x80]),
         throwsWith<FormatException>(
-            'FormatException: Invalid 4-byte lead 245 at 0'),
+            'FormatException: Invalid 4-byte lead at 0'),
       );
     });
 
@@ -568,7 +566,7 @@ void main() {
       expect(
         () => decoder.convert([0xF0, 0x41, 0x80, 0x80]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 1'),
+            'FormatException: Invalid continuation byte at 1'),
       );
     });
 
@@ -576,7 +574,7 @@ void main() {
       expect(
         () => decoder.convert([0xF0, 0x90, 0x41, 0x80]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 2'),
+            'FormatException: Invalid continuation byte at 2'),
       );
     });
 
@@ -584,7 +582,7 @@ void main() {
       expect(
         () => decoder.convert([0xF0, 0x90, 0x80, 0x41]),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 3'),
+            'FormatException: Invalid continuation byte at 3'),
       );
     });
 
@@ -601,7 +599,7 @@ void main() {
       expect(
         () => decoder.convert(invalid),
         throwsWith<FormatException>(
-            'FormatException: Invalid continuation byte 65 at 1'),
+            'FormatException: Invalid continuation byte at 1'),
       );
     });
 
@@ -627,8 +625,7 @@ void main() {
     test('with 5 or more bytes', () {
       expect(
         () => decoder.convert([0xF8]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid lead byte 248 at 0'),
+        throwsWith<FormatException>('FormatException: Invalid lead byte at 0'),
       );
     });
   });
@@ -755,11 +752,11 @@ void main() {
       ),
       'UTF-16 surrogate U+D800 (0xED 0xA0 0x80)': (
         [0xED, 0xA0, 0x80],
-        'Invalid surrogate 55296 at 0'
+        'Invalid surrogate at 0'
       ),
       'UTF-16 surrogate U+DFFF (0xED 0xBF 0xBF)': (
         [0xED, 0xBF, 0xBF],
-        'Invalid surrogate 57343 at 0'
+        'Invalid surrogate at 0'
       ),
     };
     malformed.forEach((name, input) {
@@ -814,13 +811,13 @@ void main() {
     final badSequences = {
       'truncated 2-byte sequence': _BadSeq(
         [0xC2],
-        'Invalid continuation byte 65 at 9',
+        'Invalid continuation byte at 9',
         'Insufficient input',
       ),
       'invalid continuation byte for 2-byte sequence': _BadSeq(
         [0xC2, 0xC2],
-        'Invalid continuation byte 194 at 9',
-        'Invalid continuation byte 194 at 9',
+        'Invalid continuation byte at 9',
+        'Invalid continuation byte at 9',
       ),
       'overlong 2-byte sequence': _BadSeq(
         [0xC1, 0x81],
@@ -829,23 +826,23 @@ void main() {
       ),
       'lone continuation byte': _BadSeq(
         [0x80],
-        'Unexpected continuation byte 128 at 8',
-        'Unexpected continuation byte 128 at 8',
+        'Unexpected continuation byte at 8',
+        'Unexpected continuation byte at 8',
       ),
       'truncated 3-byte sequence': _BadSeq(
         [0xE1, 0x80],
-        'Invalid continuation byte 65 at 10',
+        'Invalid continuation byte at 10',
         'Insufficient input',
       ),
       'invalid continuation byte at 1 for 3-byte sequence': _BadSeq(
         [0xE1, 0x41, 0x80],
-        'Invalid continuation byte 65 at 9',
-        'Invalid continuation byte 65 at 9',
+        'Invalid continuation byte at 9',
+        'Invalid continuation byte at 9',
       ),
       'invalid continuation byte at 2 for 3-byte sequence': _BadSeq(
         [0xE1, 0x80, 0x41],
-        'Invalid continuation byte 65 at 10',
-        'Invalid continuation byte 65 at 10',
+        'Invalid continuation byte at 10',
+        'Invalid continuation byte at 10',
       ),
       'overlong 3-byte sequence': _BadSeq(
         [0xE0, 0x80, 0xAF],
@@ -854,18 +851,18 @@ void main() {
       ),
       'surrogate in 3-byte sequence': _BadSeq(
         [0xED, 0xA1, 0x80],
-        'Invalid surrogate 55360 at 8',
-        'Invalid surrogate 55360 at 8',
+        'Invalid surrogate at 8',
+        'Invalid surrogate at 8',
       ),
       'truncated 4-byte sequence': _BadSeq(
         [0xF0, 0x90, 0x80],
-        'Invalid continuation byte 65 at 11',
+        'Invalid continuation byte at 11',
         'Insufficient input',
       ),
       'invalid 4-byte lead': _BadSeq(
         [0xF5, 0x80, 0x80, 0x80],
-        'Invalid 4-byte lead 245 at 8',
-        'Invalid 4-byte lead 245 at 8',
+        'Invalid 4-byte lead at 8',
+        'Invalid 4-byte lead at 8',
       ),
       'overlong 4-byte sequence': _BadSeq(
         [0xF0, 0x8F, 0x80, 0x80],
@@ -874,18 +871,18 @@ void main() {
       ),
       'invalid continuation byte at 1 for 4-byte sequence': _BadSeq(
         [0xF0, 0x41, 0x80, 0x80],
-        'Invalid continuation byte 65 at 9',
-        'Invalid continuation byte 65 at 9',
+        'Invalid continuation byte at 9',
+        'Invalid continuation byte at 9',
       ),
       'invalid continuation byte at 2 for 4-byte sequence': _BadSeq(
         [0xF0, 0x90, 0x41, 0x80],
-        'Invalid continuation byte 65 at 10',
-        'Invalid continuation byte 65 at 10',
+        'Invalid continuation byte at 10',
+        'Invalid continuation byte at 10',
       ),
       'invalid continuation byte at 3 for 4-byte sequence': _BadSeq(
         [0xF0, 0x90, 0x80, 0x41],
-        'Invalid continuation byte 65 at 11',
-        'Invalid continuation byte 65 at 11',
+        'Invalid continuation byte at 11',
+        'Invalid continuation byte at 11',
       ),
       'above U+10FFFF': _BadSeq(
         [0xF4, 0x90, 0x80, 0x80],
@@ -894,8 +891,8 @@ void main() {
       ),
       '5 or more byte lead': _BadSeq(
         [0xF8],
-        'Invalid lead byte 248 at 8',
-        'Invalid lead byte 248 at 8',
+        'Invalid lead byte at 8',
+        'Invalid lead byte at 8',
       ),
     };
     badSequences.forEach((name, bad) {
@@ -952,7 +949,7 @@ void main() {
       expect(
         () => toUtf8(text),
         throwsWith<FormatException>(
-            'FormatException: Unpaired low surrogate 56320 at 1'),
+            'FormatException: Unpaired low surrogate at 1'),
       );
     });
 
@@ -961,7 +958,7 @@ void main() {
       expect(
         () => toUtf8(text),
         throwsWith<FormatException>(
-            'FormatException: Invalid surrogate pair (55297, 66) at 2'),
+            'FormatException: Invalid surrogate pair at 2'),
       );
     });
 
@@ -970,7 +967,7 @@ void main() {
       expect(
         () => toUtf8(text),
         throwsWith<FormatException>(
-            'FormatException: Unpaired high surrogate 55297 at 1'),
+            'FormatException: Unpaired high surrogate at 1'),
       );
     });
 
@@ -979,7 +976,7 @@ void main() {
       expect(
         () => toUtf8(text),
         throwsWith<FormatException>(
-            'FormatException: Invalid surrogate pair (55301, 56064) at 1'),
+            'FormatException: Invalid surrogate pair at 1'),
       );
     });
 
@@ -988,7 +985,7 @@ void main() {
       expect(
         () => toUtf8(text),
         throwsWith<FormatException>(
-            'FormatException: Invalid surrogate pair (55301, 61439) at 1'),
+            'FormatException: Invalid surrogate pair at 1'),
       );
     });
 
@@ -1028,7 +1025,7 @@ void main() {
         expect(
             () => fromUtf8([0x80]),
             throwsWith<FormatException>(
-                'FormatException: Unexpected continuation byte 128 at 0'));
+                'FormatException: Unexpected continuation byte at 0'));
         expect(tryFromUtf8([0x80]), isNull);
       });
       test('codec beats allowMalformed', () {
@@ -1036,7 +1033,7 @@ void main() {
           () =>
               fromUtf8([0x80], allowMalformed: true, codec: UTF8Codec.standard),
           throwsWith<FormatException>(
-              'FormatException: Unexpected continuation byte 128 at 0'),
+              'FormatException: Unexpected continuation byte at 0'),
         );
         expect(fromUtf8([0x80], codec: lenient), '�');
       });

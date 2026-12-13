@@ -216,14 +216,10 @@ void main() {
     test('a value outside 0..255', () {
       for (final x in [-1, 0x100]) {
         final input = reference('AB')..[1] = x;
-        expect(
-            () => fromUtf32(input),
-            throwsWith<FormatException>(
-                'FormatException: Invalid byte $x at 1'));
-        expect(
-            () => be.decoder.convert([...input, ...reference('C')]),
-            throwsWith<FormatException>(
-                'FormatException: Invalid byte $x at 1'));
+        expect(() => fromUtf32(input),
+            throwsWith<FormatException>('FormatException: Invalid byte at 1'));
+        expect(() => be.decoder.convert([...input, ...reference('C')]),
+            throwsWith<FormatException>('FormatException: Invalid byte at 1'));
       }
     });
 
@@ -232,22 +228,17 @@ void main() {
     test('a value 2^32 away from a byte', () {
       for (final x in [0x100000041, -0xFFFFFFBF]) {
         final input = [0, 0, 0, x];
-        expect(
-            () => fromUtf32(input),
-            throwsWith<FormatException>(
-                'FormatException: Invalid byte $x at 3'));
+        expect(() => fromUtf32(input),
+            throwsWith<FormatException>('FormatException: Invalid byte at 3'));
         expect(tryFromUtf32(input), isNull);
       }
       // The first element out of range is the one named.
-      expect(
-          () => fromUtf32([0, 0, 0x100000000, 0x100000041]),
-          throwsWith<FormatException>(
-              'FormatException: Invalid byte 4294967296 at 2'));
+      expect(() => fromUtf32([0, 0, 0x100000000, 0x100000041]),
+          throwsWith<FormatException>('FormatException: Invalid byte at 2'));
       // Not a byte order mark, so the bytes are read from the start.
       expect(
           () => fromUtf32([0, 0, 0x1000000FE, 0xFF, 0, 0, 0, 0x41], bom: true),
-          throwsWith<FormatException>(
-              'FormatException: Invalid byte 4294967550 at 2'));
+          throwsWith<FormatException>('FormatException: Invalid byte at 2'));
     });
 
     // A byte list and a plain list take different decoding loops.
@@ -259,17 +250,17 @@ void main() {
         expect(
             () => fromUtf32(of(high)),
             throwsWith<FormatException>(
-                'FormatException: Invalid surrogate 55296 at 0'),
+                'FormatException: Invalid surrogate at 0'),
             reason: 'bytes=$bytes');
         expect(
             () => fromUtf32(of(low)),
             throwsWith<FormatException>(
-                'FormatException: Invalid surrogate 56320 at 0'),
+                'FormatException: Invalid surrogate at 0'),
             reason: 'bytes=$bytes');
         expect(
             () => fromUtf32(of([...high, ...reference('A')])),
             throwsWith<FormatException>(
-                'FormatException: Invalid surrogate 55296 at 0'),
+                'FormatException: Invalid surrogate at 0'),
             reason: 'bytes=$bytes');
         expect(fromUtf32(of(high), allowMalformed: true), '\uFFFD',
             reason: 'bytes=$bytes');
@@ -278,11 +269,11 @@ void main() {
 
     test('the encoder rejects lone surrogates and values above U+10FFFF', () {
       for (final (bad, message) in [
-        ([0xD800], 'Unpaired high surrogate 55296 at 0'),
-        ([0xDC00], 'Unpaired low surrogate 56320 at 0'),
-        ([0xD800, 0x41], 'Invalid surrogate pair (55296, 65) at 1'),
-        ([0x110000], 'Invalid code 1114112 at 0'),
-        ([-1], 'Invalid code -1 at 0'),
+        ([0xD800], 'Unpaired high surrogate at 0'),
+        ([0xDC00], 'Unpaired low surrogate at 0'),
+        ([0xD800, 0x41], 'Invalid surrogate pair at 1'),
+        ([0x110000], 'Invalid code at 0'),
+        ([-1], 'Invalid code at 0'),
       ]) {
         expect(() => be.encoder.convert(bad),
             throwsWith<FormatException>('FormatException: $message'),
@@ -291,7 +282,7 @@ void main() {
       expect(
           () => toUtf32(String.fromCharCode(0xD800)),
           throwsWith<FormatException>(
-              'FormatException: Unpaired high surrogate 55296 at 0'));
+              'FormatException: Unpaired high surrogate at 0'));
     });
   });
 }

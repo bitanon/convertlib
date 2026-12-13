@@ -89,18 +89,18 @@ final class UTF32Encoder extends BitEncoder {
     for (i = 0; i < len; i++) {
       x = input[i];
       if (x < 0 || x > 0x10FFFF) {
-        throw FormatException('Invalid code $x at $i');
+        throw FormatException('Invalid code at $i');
       }
       if (x >= 0xD800 && x <= 0xDFFF) {
         if (x > 0xDBFF) {
-          throw FormatException('Unpaired low surrogate $x at $i');
+          throw FormatException('Unpaired low surrogate at $i');
         }
         if (i + 1 >= len) {
-          throw FormatException('Unpaired high surrogate $x at $i');
+          throw FormatException('Unpaired high surrogate at $i');
         }
         y = input[++i];
         if (y < 0xDC00 || y > 0xDFFF) {
-          throw FormatException('Invalid surrogate pair ($x, $y) at $i');
+          throw FormatException('Invalid surrogate pair at $i');
         }
         x = 0x10000 + (((x - 0xD800) << 10) | (y - 0xDC00));
       }
@@ -338,7 +338,7 @@ final class UTF32Decoder extends BitDecoder {
       if (!bytes && _notBytes4(b0, b1, b2, b3)) {
         if (!lenient) {
           for (k = i; !_notBytes(encoded[k], 0); k++) {}
-          throw FormatException('Invalid byte ${encoded[k]} at $k');
+          throw FormatException('Invalid byte at $k');
         }
         b0 &= 0xFF;
         b1 &= 0xFF;
@@ -353,7 +353,7 @@ final class UTF32Decoder extends BitDecoder {
       if (x <= 0xFFFF) {
         if ((x & 0xF800) == 0xD800) {
           if (!lenient) {
-            throw FormatException('Invalid surrogate $x at $i');
+            throw FormatException('Invalid surrogate at $i');
           }
           x = 0xFFFD;
         }
@@ -368,7 +368,7 @@ final class UTF32Decoder extends BitDecoder {
         }
       } else {
         if (!lenient) {
-          throw FormatException('Above U+10FFFF: $x at $i');
+          throw FormatException('Above U+10FFFF at $i');
         }
         out[p++] = 0xFFFD;
       }

@@ -48,7 +48,7 @@ Uint8List encodeString(String input, int max) {
     for (i = 0; i < n; ++i) {
       x = input.codeUnitAt(i);
       if (x > max) {
-        throw FormatException('Invalid character $x at $i');
+        throw FormatException('Invalid character at $i');
       }
     }
   }
@@ -66,7 +66,7 @@ Uint8List encodeCodes(List<int> input, int max) {
   for (int i = 0; i < n; ++i) {
     final x = input[i];
     if (x < 0 || x > max) {
-      throw FormatException('Invalid character $x at $i');
+      throw FormatException('Invalid character at $i');
     }
     out[i] = x;
   }
@@ -158,7 +158,7 @@ List<int> _replace(List<int> input, int max, bool lenient) {
     } else if (lenient) {
       out[i] = 0xFFFD;
     } else {
-      throw FormatException('Invalid byte $x at $i');
+      throw FormatException('Invalid byte at $i');
     }
   }
   return out;

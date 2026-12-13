@@ -26,7 +26,7 @@ Uint8List fromNumber(
     throw ArgumentError.value(length, 'length', 'must be 1 to 8');
   }
   if (!truncate && length < 8 && (value >>> (length << 3)) != 0) {
-    throw ArgumentError.value(value, 'value', 'does not fit in $length bytes');
+    throw ArgumentError('does not fit in $length bytes', 'value');
   }
   final out = Uint8List(length);
   if (msbFirst) {

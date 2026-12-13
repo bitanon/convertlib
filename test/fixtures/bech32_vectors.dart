@@ -5,34 +5,34 @@
 
 // Each with the reason this codec gives.
 const bech32InvalidBech32 = {
-  '\x201nwldj5': 'Invalid character 32 at 0',
-  '\x7f1axkwrx': 'Invalid character 127 at 0',
-  '\x801eym55h': 'Invalid character 128 at 0',
+  '\x201nwldj5': 'Invalid character at 0',
+  '\x7f1axkwrx': 'Invalid character at 0',
+  '\x801eym55h': 'Invalid character at 0',
   'an84characterslonghumanreadablepartthatcontainsthenumber1andtheexcludedcharactersbio1569pvx':
       'Invalid length 91: above 90',
   'pzry9x0s0muk': 'Missing separator 1',
   '1pzry9x0s0muk': 'Empty human-readable part',
-  'x1b4n0q5v': 'Invalid character 98 at 2',
+  'x1b4n0q5v': 'Invalid character at 2',
   'li1dgmt3': 'Invalid checksum: shorter than 6 characters',
-  'de1lg7wt\xff': 'Invalid character 255 at 8',
+  'de1lg7wt\xff': 'Invalid character at 8',
   'A1G7SGD8': 'Invalid checksum',
   '10a06t8': 'Empty human-readable part',
   '1qzzfhee': 'Empty human-readable part',
 };
 
 const bech32InvalidBech32m = {
-  '\x201xj0phk': 'Invalid character 32 at 0',
-  '\x7f1g6xzxy': 'Invalid character 127 at 0',
-  '\x801vctc34': 'Invalid character 128 at 0',
+  '\x201xj0phk': 'Invalid character at 0',
+  '\x7f1g6xzxy': 'Invalid character at 0',
+  '\x801vctc34': 'Invalid character at 0',
   'an84characterslonghumanreadablepartthatcontainsthetheexcludedcharactersbioandnumber11d6pts4':
       'Invalid length 91: above 90',
   'qyrz8wqd2c9m': 'Missing separator 1',
   '1qyrz8wqd2c9m': 'Empty human-readable part',
-  'y1b0jsk6g': 'Invalid character 98 at 2',
-  'lt1igcx5c0': 'Invalid character 105 at 3',
+  'y1b0jsk6g': 'Invalid character at 2',
+  'lt1igcx5c0': 'Invalid character at 3',
   'in1muywd': 'Invalid checksum: shorter than 6 characters',
-  'mm1crxm3i': 'Invalid character 105 at 8',
-  'au1s5cgom': 'Invalid character 111 at 7',
+  'mm1crxm3i': 'Invalid character at 8',
+  'au1s5cgom': 'Invalid character at 7',
   'M1VUXWEZ': 'Invalid checksum',
   '16plkw9': 'Empty human-readable part',
   '1p2gdwpf': 'Empty human-readable part',
@@ -62,7 +62,7 @@ const bech32ValidSegwit = {
 const bech32InvalidSegwit = {
   // Invalid human-readable part (checked with hrp: 'bc' or 'tb').
   'tc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vq5zuyut':
-      'Invalid human-readable part: tc',
+      'Invalid human-readable part',
   // Invalid checksum (Bech32 instead of Bech32m).
   'bc1p0xlxvlhemja6c4dqv22uapctqupfhlxm9h8z3k2e72q4k9hcz7vqh2y7hd':
       'Invalid checksum for version 1',
@@ -77,7 +77,7 @@ const bech32InvalidSegwit = {
       'Invalid checksum for version 0',
   // Invalid character in checksum.
   'bc1p38j9r5y49hruaue7wxjce0updqjuyyx0kh56v8s25huc6995vvpql3jow4':
-      'Invalid character 111 at 59',
+      'Invalid character at 59',
   // Invalid witness version.
   'BC130XLXVLHEMJA6C4DQV22UAPCTQUPFHLXM9H8Z3K2E72Q4K9HCZ7VQ7ZWS8R':
       'Invalid version: not between 0 and 16',

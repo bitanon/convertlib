@@ -182,8 +182,8 @@ void main() {
     test('padding in an encoding without it', () {
       for (final (s, message) in [
         ('vf5in683dc5n6i811=', 'Padding in base32hex, which has none'),
-        ('bpfsxgidnmfxgsibb=', 'Invalid character 61 at 16'),
-        ('me===', 'Invalid character 61 at 1'),
+        ('bpfsxgidnmfxgsibb=', 'Invalid character at 16'),
+        ('me===', 'Invalid character at 1'),
       ]) {
         expect(() => fromMultibase(s),
             throwsWith<FormatException>('FormatException: $message'),
@@ -195,17 +195,17 @@ void main() {
 
     test('a character outside the encoding', () {
       for (final (s, message) in [
-        ('02', 'Invalid character 50 at 0'),
-        ('78', 'Invalid character 56 at 0'),
-        ('9a', 'Invalid character 97 at 0'),
-        ('fzz', 'Invalid character 122 at 1'),
-        ('b1', 'Invalid character 49 at 0'),
-        ('k!', 'Invalid character 33 at 0'),
-        ('z0', 'Invalid character 48 at 0'),
-        ('m!', 'Invalid character 33 at 0'),
+        ('02', 'Invalid character at 0'),
+        ('78', 'Invalid character at 0'),
+        ('9a', 'Invalid character at 0'),
+        ('fzz', 'Invalid character at 1'),
+        ('b1', 'Invalid character at 0'),
+        ('k!', 'Invalid character at 0'),
+        ('z0', 'Invalid character at 0'),
+        ('m!', 'Invalid character at 0'),
         // two characters: one alone fails the length check first
-        ('R~~', 'Invalid character 126 at 0'),
-        ('h0', 'Invalid character 48 at 0'),
+        ('R~~', 'Invalid character at 0'),
+        ('h0', 'Invalid character at 0'),
       ]) {
         expect(() => fromMultibase(s),
             throwsWith<FormatException>('FormatException: $message'),

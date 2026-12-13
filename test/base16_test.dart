@@ -139,15 +139,15 @@ void main() {
     }
 
     for (final MapEntry(key: input, value: message) in {
-      'abcd:f': 'Invalid character 58 at 4',
-      'g0': 'Invalid character 103 at 0',
-      '0g': 'Invalid character 103 at 1',
-      '??': 'Invalid character 63 at 1',
-      'q1': 'Invalid character 113 at 0', // last table entry
-      'r1': 'Invalid character 114 at 0', // just past the table
-      'zz': 'Invalid character 122 at 1',
-      'xab': 'Invalid character 120 at 0', // odd leading digit
-      'ÿ0': 'Invalid character 255 at 0',
+      'abcd:f': 'Invalid character at 4',
+      'g0': 'Invalid character at 0',
+      '0g': 'Invalid character at 1',
+      '??': 'Invalid character at 1',
+      'q1': 'Invalid character at 0', // last table entry
+      'r1': 'Invalid character at 0', // just past the table
+      'zz': 'Invalid character at 1',
+      'xab': 'Invalid character at 0', // odd leading digit
+      'ÿ0': 'Invalid character at 0',
     }.entries) {
       test('decoder input types agree: "$input" throws "$message"', () {
         expect(() => fromHex(input),
@@ -162,10 +162,10 @@ void main() {
 
   group('Base-16 rejection', () {
     for (final (input, message) in const [
-      (':;<=>?', 'Invalid character 63 at 5'),
-      ('Error', 'Invalid character 114 at 4'),
-      ('-10', 'Invalid character 45 at 0'),
-      ('something', 'Invalid character 103 at 8'),
+      (':;<=>?', 'Invalid character at 5'),
+      ('Error', 'Invalid character at 4'),
+      ('-10', 'Invalid character at 0'),
+      ('something', 'Invalid character at 8'),
     ]) {
       test('"$input" throws "$message"', () {
         expect(() => fromHex(input),
@@ -180,11 +180,11 @@ void main() {
       expect(
           () => fromHex('İı'),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 305 at 1'));
+              'FormatException: Invalid character at 1'));
       expect(
           () => fromHex('0Ł'),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 321 at 1'));
+              'FormatException: Invalid character at 1'));
       expect(tryFromHex('İı'), isNull);
     });
 
@@ -199,7 +199,7 @@ void main() {
         expect(
             () => codec.decoder.convert([x, 0x30]),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $x at 0'),
+                'FormatException: Invalid character at 0'),
             reason: '$x');
       }
     });
@@ -208,18 +208,18 @@ void main() {
       expect(
           () => fromHex('İ0'),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 304 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(
           () => Base16Codec.lower.decoder.convert([0x30, 0x141]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 321 at 1'));
+              'FormatException: Invalid character at 1'));
     });
 
     test('negative values name their value', () {
       expect(
           () => Base16Codec.lower.decoder.convert([-1, 0x30]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character -1 at 0'));
+              'FormatException: Invalid character at 0'));
     });
   });
 }

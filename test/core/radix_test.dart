@@ -66,11 +66,11 @@ void main() {
         expect(
             () => decoder.convert([radix]),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at 0'));
+                'FormatException: Invalid character at 0'));
         expect(
             () => decoder.decode(String.fromCharCode(radix)),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at 0'));
+                'FormatException: Invalid character at 0'));
       });
 
       // The decoder reads several groups of digits a pass; a bad digit is
@@ -81,12 +81,12 @@ void main() {
           expect(
             () => decoder.convert(digits),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at $p'),
+                'FormatException: Invalid character at $p'),
           );
           expect(
             () => decoder.decode(String.fromCharCodes(digits)),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at $p'),
+                'FormatException: Invalid character at $p'),
           );
         }
       });
@@ -101,12 +101,12 @@ void main() {
           expect(
             () => wide.convert(digits),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at $p'),
+                'FormatException: Invalid character at $p'),
           );
           expect(
             () => wide.decode(String.fromCharCodes(digits)),
             throwsWith<FormatException>(
-                'FormatException: Invalid character $radix at $p'),
+                'FormatException: Invalid character at $p'),
           );
         }
       });
@@ -145,14 +145,10 @@ void main() {
     final decoder = RadixDecoder(bits: 2, alphabet: [0, -1, 1], radix: 2);
     expect(decoder.convert([2, 0, 2]), [5]); // binary 101
     expect(decoder.decode('\x02\x00\x02'), [5]);
-    expect(
-        () => decoder.convert([2, 1]),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 1 at 1'));
-    expect(
-        () => decoder.decode('\x02\x01'),
-        throwsWith<FormatException>(
-            'FormatException: Invalid character 1 at 1'));
+    expect(() => decoder.convert([2, 1]),
+        throwsWith<FormatException>('FormatException: Invalid character at 1'));
+    expect(() => decoder.decode('\x02\x01'),
+        throwsWith<FormatException>('FormatException: Invalid character at 1'));
   });
 
   // On the VM and wasm, the encoder estimates each limb's quotient by a

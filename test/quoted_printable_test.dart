@@ -293,16 +293,16 @@ void main() {
         expect(
             () => fromQuotedPrintable('aĀ', codec: codec),
             throwsWith<FormatException>(
-                'FormatException: Invalid character 256 at 1'));
+                'FormatException: Invalid character at 1'));
         expect(
             () => fromQuotedPrintable('=Ā', codec: codec),
             throwsWith<FormatException>(
-                'FormatException: Invalid character 256 at 1'));
+                'FormatException: Invalid character at 1'));
         expect(tryFromQuotedPrintable('€', codec: codec), isNull);
         expect(
             () => codec.decoder.convert([-1]),
             throwsWith<FormatException>(
-                'FormatException: Invalid character -1 at 0'));
+                'FormatException: Invalid character at 0'));
       });
     }
   });

@@ -357,7 +357,7 @@ final class Base32Decoder extends AlphabetDecoder {
     for (; i < len; ++i) {
       y = encoded[i];
       if (y < 0 || y >= tlen || (x = table[y]) < 0) {
-        throw FormatException('Invalid character $y at $i');
+        throw FormatException('Invalid character at $i');
       }
       p = (p << 5) ^ x;
       n += 5;
@@ -461,7 +461,7 @@ final class Base32Decoder extends AlphabetDecoder {
     for (; i < len; ++i) {
       y = input.codeUnitAt(i);
       if (y >= tlen || (x = table[y]) < 0) {
-        throw FormatException('Invalid character $y at $i');
+        throw FormatException('Invalid character at $i');
       }
       p = (p << 5) ^ x;
       n += 5;

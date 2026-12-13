@@ -464,21 +464,21 @@ void main() {
         expect(
           () => fromBase32("Error!"),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 33 at 5'),
+              'FormatException: Invalid character at 5'),
         );
       });
       test('"-10"', () {
         expect(
           () => fromBase32("-10"),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 45 at 0'),
+              'FormatException: Invalid character at 0'),
         );
       });
       test('"s*mething"', () {
         expect(
           () => fromBase32("s*mething"),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 42 at 1'),
+              'FormatException: Invalid character at 1'),
         );
       });
       // Digits 0, 1, 8 and 9 are not part of the RFC 4648 base32 alphabet.
@@ -486,14 +486,14 @@ void main() {
         expect(
           () => fromBase32("01"),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 48 at 0'),
+              'FormatException: Invalid character at 0'),
         );
       });
       test('"89" (digit 8 = code 56)', () {
         expect(
           () => fromBase32("89"),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 56 at 0'),
+              'FormatException: Invalid character at 0'),
         );
       });
     });

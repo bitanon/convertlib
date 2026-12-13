@@ -122,7 +122,7 @@ String _encode(String hrp, List<int> words, int constant, int limit) {
   for (i = 0; i < wn; i++) {
     w = words[i];
     if (w < 0 || w > 31) {
-      throw ArgumentError.value(w, 'words[$i]', 'not a 5-bit value');
+      throw ArgumentError('not a 5-bit value', 'words[$i]');
     }
     chk = _polymod(chk, w);
     out[hn + 1 + i] = _bech32Encoding[w];
@@ -161,7 +161,7 @@ _Parsed _parse(String input, int limit) {
   for (i = 0; i < n; i++) {
     c = input.codeUnitAt(i);
     if (c < 33 || c > 126) {
-      throw FormatException('Invalid character $c at $i');
+      throw FormatException('Invalid character at $i');
     }
     if (c >= 0x61 && c <= 0x7a) {
       lower = 1;
@@ -190,7 +190,7 @@ _Parsed _parse(String input, int limit) {
     c = input.codeUnitAt(i);
     w = c < _bech32Decoding.length ? _bech32Decoding[c] : -1;
     if (w < 0) {
-      throw FormatException('Invalid character $c at $i');
+      throw FormatException('Invalid character at $i');
     }
     chk = _polymod(chk, w);
     if (i < n - 6) {
@@ -239,7 +239,7 @@ Uint8List _toBytes(List<int> words, int offset) {
   for (i = offset; i < n; i++) {
     w = words[i];
     if (w < 0 || w > 31) {
-      throw FormatException('Invalid value $w at $i: not 5 bits');
+      throw FormatException('Invalid value at $i: not 5 bits');
     }
     acc = ((acc << 5) | w) & 0x1FFF;
     bits += 5;

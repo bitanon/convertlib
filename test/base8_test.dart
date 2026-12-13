@@ -76,9 +76,9 @@ void main() {
 
   group('Base-8 rejection', () {
     for (final (input, message) in const [
-      ('182', 'Invalid character 56 at 1'),
-      ('-10', 'Invalid character 45 at 0'),
-      ('01a1', 'Invalid character 97 at 2'),
+      ('182', 'Invalid character at 1'),
+      ('-10', 'Invalid character at 0'),
+      ('01a1', 'Invalid character at 2'),
     ]) {
       test('"$input" throws "$message"', () {
         expect(() => fromOctal(input),
@@ -92,11 +92,11 @@ void main() {
       expect(
           () => fromOctal('ķ'),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 311 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(
           () => fromOctal('0000000İ'),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 304 at 7'));
+              'FormatException: Invalid character at 7'));
       expect(tryFromOctal('ķ'), isNull);
     });
   });

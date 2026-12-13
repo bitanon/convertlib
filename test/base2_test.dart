@@ -89,9 +89,9 @@ void main() {
 
   group('Base-2 rejection', () {
     for (final (input, message) in const [
-      ('0158', 'Invalid character 53 at 2'),
-      ('-10', 'Invalid character 45 at 0'),
-      ('01a1', 'Invalid character 97 at 2'),
+      ('0158', 'Invalid character at 2'),
+      ('-10', 'Invalid character at 0'),
+      ('01a1', 'Invalid character at 2'),
     ]) {
       test('"$input" throws "$message"', () {
         expect(() => fromBinary(input),

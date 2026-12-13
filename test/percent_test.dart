@@ -210,10 +210,10 @@ void main() {
       ('%`0', 'FormatException: Invalid escape at 0'),
       ('%\u00800', 'FormatException: Invalid escape at 0'),
       ('%0\u0080', 'FormatException: Invalid escape at 0'),
-      ('é', 'FormatException: Invalid character 233 at 0'),
-      ('a\u0080', 'FormatException: Invalid character 128 at 1'),
-      ('€', 'FormatException: Invalid character 8364 at 0'),
-      ('😀', 'FormatException: Invalid character 55357 at 0'),
+      ('é', 'FormatException: Invalid character at 0'),
+      ('a\u0080', 'FormatException: Invalid character at 1'),
+      ('€', 'FormatException: Invalid character at 0'),
+      ('😀', 'FormatException: Invalid character at 0'),
     ]) {
       test('"$s"', () {
         expect(() => fromPercent(s), throwsWith<FormatException>(message));
@@ -227,15 +227,15 @@ void main() {
       expect(
           () => d.convert([-1]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character -1 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(
           () => d.convert([0x80]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 128 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(
           () => d.convert([0x141]),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 321 at 0'));
+              'FormatException: Invalid character at 0'));
       expect(() => d.convert([0x25, -1, 0x30]),
           throwsWith<FormatException>('FormatException: Invalid escape at 0'));
       expect(() => d.convert([0x25, 0x30, -1]),

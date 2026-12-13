@@ -47,7 +47,7 @@ Uint8List asUint8List(Iterable<int> data, {bool clip = true}) {
   for (int i = 0; i < n; ++i) {
     final x = data[i];
     if (x < 0 || x > 0xFF) {
-      throw FormatException('Invalid byte $x at $i');
+      throw FormatException('Invalid byte at $i');
     }
     out[i] = x;
   }

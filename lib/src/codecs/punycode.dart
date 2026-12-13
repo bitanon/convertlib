@@ -164,7 +164,7 @@ void _encode(String input, int start, int end, _Encoding s) {
         }
       }
       if (c < 0x10000) {
-        throw FormatException('Unpaired surrogate $c at $i');
+        throw FormatException('Unpaired surrogate at $i');
       }
     }
     cps[count++] = c;
@@ -249,7 +249,7 @@ int _decode(String input, int start, int end, _Decoding s) {
   for (p = start; p < b; p++) {
     c = input.codeUnitAt(p);
     if (c >= 0x80) {
-      throw FormatException('Invalid character $c at $p');
+      throw FormatException('Invalid character at $p');
     }
     cps[p - start] = c;
   }
@@ -266,7 +266,7 @@ int _decode(String input, int start, int end, _Decoding s) {
       c = input.codeUnitAt(p);
       digit = c < _punycodeDecoding.length ? _punycodeDecoding[c] : -1;
       if (digit < 0) {
-        throw FormatException('Invalid character $c at $p');
+        throw FormatException('Invalid character at $p');
       }
       if (digit > (_mask32 - i) ~/ w) {
         throw FormatException('Overflow at $p: integer above $_mask32');
@@ -291,7 +291,7 @@ int _decode(String input, int start, int end, _Decoding s) {
     n += t;
     i -= t * size;
     if (n >= 0xD800 && n <= 0xDFFF) {
-      throw FormatException('Invalid code point $n at $p: a surrogate');
+      throw FormatException('Invalid code point at $p: a surrogate');
     }
     for (j = len; j > i; j--) {
       cps[j] = cps[j - 1];
@@ -402,7 +402,7 @@ void _decodeDomain(String input, _Decoding s) {
     if (i < n) {
       c = input.codeUnitAt(i);
       if (c >= 0x80) {
-        throw FormatException('Invalid character $c at $i');
+        throw FormatException('Invalid character at $i');
       }
       if (c != 0x2e) continue;
     }
@@ -430,7 +430,7 @@ void _decodeDomain(String input, _Decoding s) {
       for (j = pos; j < s.pos; j++) {
         c = s.out[j];
         if (_isOtherDot(c)) {
-          throw FormatException('Invalid label at $start: decodes to a dot $c');
+          throw FormatException('Invalid label at $start: decodes to a dot');
         }
       }
     } else {

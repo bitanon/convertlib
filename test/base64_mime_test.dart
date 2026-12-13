@@ -186,7 +186,7 @@ void main() {
       expect(
           () => fromBase64('Zg==\r\nZm9v', codec: Base64Codec.mime),
           throwsWith<FormatException>(
-              'FormatException: Invalid character 61 at 2'));
+              'FormatException: Invalid character at 2'));
       expect(tryFromBase64('Zg==Zg==', codec: Base64Codec.pem), isNull);
     });
 

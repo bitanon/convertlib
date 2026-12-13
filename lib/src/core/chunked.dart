@@ -132,7 +132,7 @@ class ChunkedSink implements Sink<Iterable<int>> {
     final pad = padding;
     for (int i = start; i < data.length; i++) {
       if (data[i] != pad) {
-        throw FormatException('Invalid character ${data[i]} after padding');
+        throw FormatException('Invalid character after padding');
       }
     }
   }

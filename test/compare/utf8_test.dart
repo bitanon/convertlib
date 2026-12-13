@@ -32,7 +32,7 @@ void main() {
       final rejection = matches(RegExp(r'^FormatException: ('
           r'(Unexpected continuation byte|Invalid lead byte|'
           r'Invalid 4-byte lead|Invalid continuation byte|Invalid surrogate)'
-          r' \d+ at \d+|Overlong [234]-byte sequence at \d+|'
+          r' at \d+|Overlong [234]-byte sequence at \d+|'
           r'Above U\+10FFFF at \d+|Insufficient input)$'));
       for (int i = 0; i < rounds; ++i) {
         var b = rndBytes(rng, rng.nextInt(17));
