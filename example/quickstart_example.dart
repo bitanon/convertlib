@@ -16,4 +16,10 @@ void main() {
   // Every encoder has an exact inverse
   print('decoded: ${fromUtf8(fromHex(hex))}');
   print('match  : ${fromUtf8(fromBase64(b64)) == 'convertlib'}');
+
+  // The Codecs enum names every codec, to pick one at run time
+  final codec = Codecs.getByName('base58');
+  if (codec is Codecs<List<int>, String>) {
+    print('base58 : ${codec.encode(data)}');
+  }
 }

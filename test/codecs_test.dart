@@ -45,24 +45,41 @@ const Map<Codecs<Object?, Object?>, Object> _codecOf = {
   Codecs.base85Git: Base85Codec.git,
   Codecs.base85Ipv6: Base85Codec.ipv6,
   Codecs.z85: Base85Codec.z85,
+  Codecs.bech32: Bech32Codec.bech32,
+  Codecs.bech32m: Bech32Codec.bech32m,
+  Codecs.bech32Lightning: Bech32Codec.lightning,
+  Codecs.segwit: SegwitCodec.standard,
   Codecs.punycode: PunycodeCodec.standard,
   Codecs.punycodeDomain: PunycodeCodec.domain,
   Codecs.imapUtf7: ImapUtf7Codec.standard,
+  Codecs.imapUtf7Lenient: ImapUtf7Codec.lenient,
   Codecs.percent: PercentCodec.standard,
   Codecs.percentComponent: PercentCodec.component,
   Codecs.percentForm: PercentCodec.form,
   Codecs.quotedPrintable: QuotedPrintableCodec.standard,
   Codecs.quotedPrintableBinary: QuotedPrintableCodec.binary,
   Codecs.quotedPrintableHeader: QuotedPrintableCodec.header,
+  Codecs.bigInt: BigIntCodec.lsbFirst,
+  Codecs.bigIntMsbFirst: BigIntCodec.msbFirst,
   Codecs.utf8: UTF8Codec.standard,
+  Codecs.utf8Lenient: UTF8Codec.lenient,
   Codecs.utf16: UTF16Codec.standard,
+  Codecs.utf16Lenient: UTF16Codec(bom: true, allowMalformed: true),
   Codecs.utf16be: UTF16Codec.bigEndian,
+  Codecs.utf16beLenient: UTF16Codec(allowMalformed: true),
   Codecs.utf16le: UTF16Codec.littleEndian,
+  Codecs.utf16leLenient: UTF16Codec(littleEndian: true, allowMalformed: true),
   Codecs.utf32: UTF32Codec.standard,
+  Codecs.utf32Lenient: UTF32Codec(bom: true, allowMalformed: true),
   Codecs.utf32be: UTF32Codec.bigEndian,
+  Codecs.utf32beLenient: UTF32Codec(allowMalformed: true),
   Codecs.utf32le: UTF32Codec.littleEndian,
+  Codecs.utf32leLenient: UTF32Codec(littleEndian: true, allowMalformed: true),
   Codecs.latin1: ISO8859Codec.standard,
+  Codecs.latin1Lenient: ISO8859Codec.lenient,
   Codecs.ascii: ASCIICodec.standard,
+  Codecs.asciiLenient: ASCIICodec.lenient,
+  Codecs.crypt: CryptFormat(),
 };
 
 /// Every name in the IANA charset registry of the character encodings,
@@ -115,21 +132,66 @@ const _domains = [
   'a.b.ü.c',
 ];
 
-/// A random input for [value] of about [n] elements: bytes, or text in the
-/// range of its character encoding.
+/// Password hash strings for [Codecs.crypt].
+const _crypts = [
+  CryptData('sha256'),
+  CryptData('sha256', salt: 'abc'),
+  CryptData('md5', salt: 'saltsalt', hash: 'aGFzaA'),
+  CryptData(
+    'argon2id',
+    version: '19',
+    params: {'m': '65536', 't': '3', 'p': '4'},
+    salt: 'c2FsdHNhbHQ',
+    hash: 'aGFzaGhhc2g',
+  ),
+];
+
+/// A random input for [value] of about [n] elements: bytes, text in the
+/// range of its character encoding, or the data of a Bech32, SegWit or crypt
+/// string.
 Object _input(Codecs<Object?, Object?> value, int n) {
   if (value is Codecs<List<int>, String>) {
     if (value == Codecs.base85Ipv6) return randomBytes(16);
     if (value == Codecs.z85) return randomBytes(n - n % 4);
     return randomBytes(n);
   }
+  if (value is Codecs<List<int>, BigInt>) {
+    // At least one byte, and no zero byte on the most significant end,
+    // which the number drops.
+    final bytes = randomBytes(n < 1 ? 1 : n);
+    if (bytes.length > 1) {
+      bytes[value == Codecs.bigInt ? bytes.length - 1 : 0] |= 1;
+    }
+    return bytes;
+  }
+  if (value is Codecs<Bech32Data, String>) {
+    // Within the 90 characters of BIP-173, except for Lightning.
+    final count = value == Codecs.bech32Lightning ? 3 * n : n % 81;
+    return Bech32Data('bc', randomBytes(count).map((b) => b & 31).toList());
+  }
+  if (value == Codecs.segwit) {
+    final version = n % 17;
+    final length = version == 0 ? (n.isEven ? 20 : 32) : 2 + n % 39;
+    return SegwitAddress(n.isEven ? 'bc' : 'tb', version, randomBytes(length));
+  }
+  if (value == Codecs.crypt) return _crypts[n % _crypts.length];
   if (value == Codecs.punycodeDomain) return _domains[n % _domains.length];
-  if (value == Codecs.ascii) {
+  if (value == Codecs.ascii || value == Codecs.asciiLenient) {
     return String.fromCharCodes(randomBytes(n).map((b) => b & 0x7F));
   }
-  if (value == Codecs.latin1) return String.fromCharCodes(randomBytes(n));
+  if (value == Codecs.latin1 || value == Codecs.latin1Lenient) {
+    return String.fromCharCodes(randomBytes(n));
+  }
   return String.fromCharCodes(randomCodePoints(n));
 }
+
+/// [x] in a form `expect` compares by value: the fields of a [Bech32Data]
+/// or a [SegwitAddress], which have no `==` of their own.
+Object? _plain(Object? x) => switch (x) {
+      Bech32Data d => [d.hrp, d.words],
+      SegwitAddress a => [a.hrp, a.version, a.program],
+      _ => x,
+    };
 
 void main() {
   group('Codecs known answers', () {
@@ -177,11 +239,76 @@ void main() {
       expect(Codecs.imapUtf7.decode('Entw&APw-rfe'), 'Entwürfe');
     });
 
+    test('the lenient values decode malformed input as U+FFFD', () {
+      expect(Codecs.utf8Lenient.decode([0x68, 0xFF]), 'h\uFFFD');
+      expect(Codecs.utf16Lenient.decode([0xFF, 0xFE, 0x41, 0, 0, 0xD8]),
+          'A\uFFFD');
+      expect(Codecs.utf16beLenient.decode([0, 0x41, 0]), 'A\uFFFD');
+      expect(Codecs.utf16leLenient.decode([0, 0xD8]), '\uFFFD');
+      expect(
+        Codecs.utf32Lenient
+            .decode([0, 0, 0xFE, 0xFF, 0, 0, 0, 0x41, 0, 0, 0xD8, 0]),
+        'A\uFFFD',
+      );
+      expect(Codecs.utf32beLenient.decode([0, 0, 0, 0x41, 0, 0x11, 0, 0]),
+          'A\uFFFD');
+      expect(Codecs.utf32leLenient.decode([0x41, 0, 0, 0, 0, 0xD8, 0, 0]),
+          'A\uFFFD');
+      expect(Codecs.latin1Lenient.decode([0x41, 0x100]), 'A\uFFFD');
+      expect(Codecs.asciiLenient.decode([0x41, 0x80]), 'A\uFFFD');
+      expect(Codecs.imapUtf7Lenient.decode('&Jjo!'), '\u263A!');
+    });
+
+    test('the lenient values encode as the strict ones do', () {
+      expect(Codecs.utf8Lenient.encode('A€'), [0x41, 0xE2, 0x82, 0xAC]);
+      expect(Codecs.utf16Lenient.encode('A'), [0xFE, 0xFF, 0, 0x41]);
+      expect(Codecs.utf32leLenient.encode('A'), [0x41, 0, 0, 0]);
+      expect(Codecs.latin1Lenient.encode('é'), [0xE9]);
+      expect(Codecs.imapUtf7Lenient.encode('Entwürfe'), 'Entw&APw-rfe');
+      expect(() => Codecs.utf8Lenient.encode('a\uD800'), throwsFormatException);
+      expect(() => Codecs.latin1Lenient.encode('€'), throwsFormatException);
+      expect(() => Codecs.asciiLenient.encode('é'), throwsFormatException);
+    });
+
+    test('bytes to a number', () {
+      expect(Codecs.bigInt.encode([0x03, 0xF1]), BigInt.from(0xF103));
+      expect(Codecs.bigIntMsbFirst.encode([0x03, 0xF1]), BigInt.from(0x03F1));
+      expect(Codecs.bigInt.decode(BigInt.from(0xF103)), [0x03, 0xF1]);
+      expect(Codecs.bigIntMsbFirst.decode(BigInt.from(0x03F1)), [0x03, 0xF1]);
+      expect(Codecs.bigInt.decode(BigInt.zero), [0]);
+    });
+
+    test('Bech32, SegWit and crypt strings', () {
+      final words = Bech32Data.fromBytes('hi', [0x03, 0xF1]);
+      expect(Codecs.bech32.encode(words), 'hi1q0cse3x3ss');
+      expect(
+          Codecs.bech32m.encode(words), toBech32('hi', [0x03, 0xF1], m: true));
+      expect(_plain(Codecs.bech32.decode('hi1q0cse3x3ss')), _plain(words));
+      // BIP-173: a version 0 witness program of 20 bytes.
+      const address = 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4';
+      final program = fromHex('751e76e8199196d454941c45d1b3a323f1433bd6');
+      expect(Codecs.segwit.encode(SegwitAddress('bc', 0, program)), address);
+      expect(_plain(Codecs.segwit.decode(address.toUpperCase())),
+          ['bc', 0, program]);
+      const data = CryptData('sha256', salt: 'abc');
+      expect(Codecs.crypt.encode(data), r'$sha256$abc');
+      expect(Codecs.crypt.decode(r'$sha256$abc'), data);
+    });
+
     test('the type arguments are the direction of the codec', () {
       for (final value in Codecs.values) {
         final codec = value.codec;
         if (codec is PunycodeCodec || codec is ImapUtf7Codec) {
           expect(value, isA<Codecs<String, String>>(), reason: value.name);
+        } else if (codec is BigIntCodec) {
+          expect(value, isA<Codecs<List<int>, BigInt>>(), reason: value.name);
+        } else if (codec is Bech32Codec) {
+          expect(value, isA<Codecs<Bech32Data, String>>(), reason: value.name);
+        } else if (codec is SegwitCodec) {
+          expect(value, isA<Codecs<SegwitAddress, String>>(),
+              reason: value.name);
+        } else if (codec is CryptFormat) {
+          expect(value, isA<Codecs<CryptData, String>>(), reason: value.name);
         } else if (codec is UTF8Codec ||
             codec is UTF16Codec ||
             codec is UTF32Codec ||
@@ -192,6 +319,47 @@ void main() {
           expect(value, isA<Codecs<List<int>, String>>(), reason: value.name);
         }
       }
+    });
+
+    test('the aliases name the values of their type, and no other', () {
+      bool isCharset(Codecs<Object?, Object?> value) {
+        final codec = value.codec;
+        return codec is UTF8Codec ||
+            codec is UTF16Codec ||
+            codec is UTF32Codec ||
+            codec is ISO8859Codec ||
+            codec is ASCIICodec;
+      }
+
+      bool isTranscoder(Codecs<Object?, Object?> value) =>
+          value.codec is PunycodeCodec || value.codec is ImapUtf7Codec;
+
+      bool isByteEncoding(Codecs<Object?, Object?> value) {
+        final codec = value.codec;
+        return !isCharset(value) &&
+            !isTranscoder(value) &&
+            codec is! BigIntCodec &&
+            codec is! Bech32Codec &&
+            codec is! SegwitCodec &&
+            codec is! CryptFormat;
+      }
+
+      final charsets = Codecs.values.whereType<Charset>();
+      expect(charsets, Codecs.values.where(isCharset));
+      expect(charsets, hasLength(18));
+      final transcoders = Codecs.values.whereType<Transcoder>();
+      expect(transcoders, Codecs.values.where(isTranscoder));
+      expect(transcoders, hasLength(4));
+      final byteEncodings = Codecs.values.whereType<ByteEncoding>();
+      expect(byteEncodings, Codecs.values.where(isByteEncoding));
+      expect(byteEncodings, hasLength(40));
+
+      const Charset charset = Codecs.utf8;
+      expect(charset.encode('h\u00E9'), [0x68, 0xC3, 0xA9]);
+      const ByteEncoding encoding = Codecs.hex;
+      expect(encoding.encode([0xDE, 0xAD]), 'dead');
+      const Transcoder transcoder = Codecs.punycodeDomain;
+      expect(transcoder.encode('m\u00FCnchen.de'), 'xn--mnchen-3ya.de');
     });
   });
 
@@ -214,11 +382,16 @@ void main() {
             expect(bytes, c.encode(input.runes.toList()), reason: reason);
             expect(value.decode(bytes), String.fromCharCodes(c.decode(bytes)),
                 reason: reason);
+          } else if (encoded is! String || input is! List<int>) {
+            // BigInt, Bech32, SegWit and crypt: the codec's own converters.
+            expect(_plain(encoded), _plain(codec.encode(input)),
+                reason: reason);
+            expect(_plain(value.decode(encoded)), _plain(codec.decode(encoded)),
+                reason: reason);
           } else {
             final c = codec as IterableCodec;
-            final text = encoded as String;
-            expect(text, String.fromCharCodes(c.encode(input as List<int>)),
-                reason: reason);
+            final text = encoded;
+            expect(text, String.fromCharCodes(c.encode(input)), reason: reason);
             final decoded = value.decode(text);
             expect(decoded, isA<Uint8List>(), reason: reason);
             expect(decoded, c.decode(text.codeUnits), reason: reason);
@@ -242,8 +415,8 @@ void main() {
       for (final value in Codecs.values) {
         for (int n = 0; n < 100; n++) {
           final input = _input(value, n);
-          expect(value.decode(value.encode(input)), input,
-              reason: '${value.name} of $input');
+          expect(_plain(value.decode(value.encode(input))), _plain(input),
+              reason: '${value.name} of ${_plain(input)}');
         }
       }
     });
@@ -282,8 +455,7 @@ void main() {
 
     test('a charset name gives a codec that decodes bytes', () {
       for (final name in _iana.keys) {
-        expect(Codecs.getByName(name), isA<Codecs<String, List<int>>>(),
-            reason: name);
+        expect(Codecs.getByName(name), isA<Charset>(), reason: name);
       }
     });
 
@@ -310,6 +482,25 @@ void main() {
         () => Codecs.base85Ipv6.encode(Uint8List(15)),
         throwsWith<FormatException>(contains('not 16 bytes')),
       );
+      expect(
+          () => Codecs.bech32.decode('hi1q0cse3x3sx'), throwsFormatException);
+      expect(
+          () => Codecs.bech32m.decode('hi1q0cse3x3ss'), throwsFormatException);
+      expect(
+          () => Codecs.segwit.decode('hi1q0cse3x3ss'), throwsFormatException);
+      expect(() => Codecs.bigInt.encode(const []), throwsFormatException);
+      expect(
+          () => Codecs.bigInt.decode(BigInt.from(-1)), throwsFormatException);
+      expect(() => Codecs.crypt.decode('sha256'), throwsFormatException);
+    });
+
+    test('invalid data throws an ArgumentError', () {
+      expect(() => Codecs.bech32.encode(const Bech32Data('hi', [32])),
+          throwsArgumentError);
+      expect(() => Codecs.segwit.encode(const SegwitAddress('bc', 0, [1, 2])),
+          throwsArgumentError);
+      expect(() => Codecs.crypt.encode(const CryptData('No Caps')),
+          throwsArgumentError);
     });
 
     test('a code unit outside ASCII throws, or is skipped where documented',

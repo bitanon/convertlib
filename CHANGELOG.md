@@ -1,3 +1,33 @@
+# 4.4.0
+
+`Codecs` now has a value for every built-in variant, its main types have
+short names, and `Codecs.getByName` keeps no index in memory. The README
+and the new guides lead with the functions.
+
+- ✨ **New**
+  - 17 more `Codecs` values, for 69 in all: the lenient decoders
+    (`utf8Lenient`, `latin1Lenient`, `asciiLenient`, `imapUtf7Lenient`, and
+    a `Lenient` form of each UTF-16 and UTF-32 value), Bech32 (`bech32`,
+    `bech32m`, `bech32Lightning`), SegWit addresses (`segwit`), `BigInt`
+    (`bigInt`, `bigIntMsbFirst`) and the crypt format (`crypt`).
+  - Type aliases for the three directions with many values: `ByteEncoding`
+    for bytes to text (`Codecs<List<int>, String>`), `Charset` for text to
+    bytes (`Codecs<String, List<int>>`) and `Transcoder` for text to text
+    (`Codecs<String, String>`). `Codecs.values.whereType<Charset>()` lists
+    the character encodings.
+- 🔧 **Improvements**
+  - `Codecs.getByName` keeps nothing in memory: it scans the constant names
+    instead of building a map on its first call, so the library declares no
+    variable that is not constant. A lookup takes up to about 0.3 µs on the
+    VM, where the map took under 0.04 µs.
+- 📝 **Documentation**
+  - The README leads with the functions and names the `Codecs` value of
+    each codec and variant beside them, and the quickstart finds a codec by
+    name. The highlights add speed, testing and memory use, and the codec
+    and variant tables fit the width of the API reference.
+  - Guides in `docs/`: getting started, choosing a codec, errors and
+    untrusted input, architecture, contributing, and a vocabulary.
+
 # 4.3.0
 
 The new `Codecs` enum names every codec and character encoding, decoding a

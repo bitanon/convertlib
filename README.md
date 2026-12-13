@@ -43,16 +43,16 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                               | What you get                                                                                                                                                                                                                                                                                               |
-| :-: | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🌍  | **Runs on every platform**            | Pure Dart with no native code or FFI — the same library works on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).                                                                                                                                               |
-| 📦  | **Zero dependencies**                 | Nothing is pulled into your dependency tree.                                                                                                                                                                                                                                                               |
-| 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
-| 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                                                                                                                            |
-| ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                                             |
-| 🛡️  | **Lenient**                           | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input, naming its position but never its content.                                                                                                                                   |
-| 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                                              |
-| ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus top-level `constantTimeEquals` and typed-data helpers (`toUint8List`, `asUint8List`, words, numbers).                                                                |
+|     | Feature                         | What you get                                                                                                                                                  |
+| :-: | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔡  | **Broad coverage**              | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.     |
+| ⚡  | **Fast**                        | Fastest in 140 of the 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others; only UTF-8 decoding of 32-byte input trails `dart:convert`. |
+| 🧪  | **Tested against references**   | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.         |
+| 🌍  | **Runs on every platform**      | Pure Dart with zero dependencies and no FFI — runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).             |
+| 🍃  | **No runtime memory footprint** | Every lookup table is a compile-time constant, and nothing is cached or kept between calls: a call allocates only its own output and scratch space.           |
+| 🎛️  | **Many alphabet variants**      | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding.    |
+| 🛡️  | **Lenient**                     | Decoders accept case and alphabet variations where the encoding allows, and raise typed errors that name the position of bad input, never its content.        |
+| 🧩  | **Convenient output**           | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.      |
 
 ## 📦 Install
 
@@ -95,40 +95,71 @@ void main() {
   // Every encoder has an exact inverse
   print('decoded: ${fromUtf8(fromHex(hex))}');
   print('match  : ${fromUtf8(fromBase64(b64)) == 'convertlib'}');
+
+  // The Codecs enum names every codec, to pick one at run time
+  final codec = Codecs.getByName('base58');
+  if (codec is Codecs<List<int>, String>) {
+    print('base58 : ${codec.encode(data)}');
+  }
 }
 ```
+
+Every codec is also a value of the `Codecs` enum, as the last lines show:
+`Codecs.base58.encode(data)` gives what `toBase58(data)` does. Use a value
+to choose a codec at run time, by name or from a list; Codecs by name below
+lists them all.
 
 This quickstart and most recipes below are also runnable programs in the
 [example](https://github.com/bitanon/convertlib/tree/main/example) folder.
 
+## 📚 Guides
+
+- [Getting started](docs/getting-started.md): encode and decode, and the
+  three ways to reach a codec
+- [Choosing a codec](docs/choosing-a-codec.md): the format and variant for
+  a URL, an email, a QR code or a person
+- [Errors and untrusted input](docs/errors-and-untrusted-input.md): what
+  decoders accept and reject, input limits and secrets
+- [Architecture](docs/architecture.md) and
+  [Contributing](docs/contributing.md): for working on convertlib itself
+- [Vocabulary](docs/vocabulary.md): the words the guides and the API use
+
 ## 🧬 Supported codecs
 
-| Encoding              | Class                  | Encode                                        | Decode                                          |                  Source                  |
-| --------------------- | ---------------------- | --------------------------------------------- | ----------------------------------------------- | :--------------------------------------: |
-| Binary (Base-2)       | `Base2Codec`           | `toBinary`, `toBinaryBytes`                   | `fromBinary`, `tryFromBinary`                   |                    —                     |
-| Octal (Base-8)        | `Base8Codec`           | `toOctal`, `toOctalBytes`                     | `fromOctal`, `tryFromOctal`                     |                    —                     |
-| Hexadecimal (Base-16) | `Base16Codec`          | `toHex`, `toHexBytes`                         | `fromHex`, `tryFromHex`                         |           [RFC-4648][rfc4648]            |
-| Base-32               | `Base32Codec`          | `toBase32`, `toBase32Bytes`                   | `fromBase32`, `tryFromBase32`                   |           [RFC-4648][rfc4648]            |
-| Base-36               | `Base36Codec`          | `toBase36`, `toBase36Bytes`                   | `fromBase36`, `tryFromBase36`                   |                    —                     |
-| Base-45               | `Base45Codec`          | `toBase45`, `toBase45Bytes`                   | `fromBase45`, `tryFromBase45`                   |           [RFC-9285][rfc9285]            |
-| Base-58               | `Base58Codec`          | `toBase58`, `toBase58Bytes`                   | `fromBase58`, `tryFromBase58`                   |             [Draft][base58]              |
-| Base-62               | `Base62Codec`          | `toBase62`, `toBase62Bytes`                   | `fromBase62`, `tryFromBase62`                   |                    —                     |
-| Base-64               | `Base64Codec`          | `toBase64`, `toBase64Bytes`                   | `fromBase64`, `tryFromBase64`                   |           [RFC-4648][rfc4648]            |
-| Base-85               | `Base85Codec`          | `toBase85`, `toBase85Bytes`                   | `fromBase85`, `tryFromBase85`                   |      [Ascii85][ascii85], [Z85][z85]      |
-| Bech32                | `Bech32Codec`          | `toBech32`                                    | `fromBech32`, `tryFromBech32`                   |   [BIP-173][bip173], [BIP-350][bip350]   |
-| SegWit address        | `SegwitCodec`          | `toSegwitAddress`                             | `fromSegwitAddress`, `tryFromSegwitAddress`     |   [BIP-173][bip173], [BIP-350][bip350]   |
-| Punycode              | `PunycodeCodec`        | `toPunycode`                                  | `fromPunycode`, `tryFromPunycode`               | [RFC-3492][rfc3492], [RFC-3490][rfc3490] |
-| IMAP UTF-7            | `ImapUtf7Codec`        | `toImapUtf7`                                  | `fromImapUtf7`, `tryFromImapUtf7`               |           [RFC-3501][rfc3501]            |
-| Multibase             | `Multibase`            | `toMultibase`                                 | `fromMultibase`, `tryFromMultibase`             |          [Multibase][multibase]          |
-| Percent (URL)         | `PercentCodec`         | `toPercent`, `toPercentBytes`                 | `fromPercent`, `tryFromPercent`                 |           [RFC-3986][rfc3986]            |
-| Quoted-Printable      | `QuotedPrintableCodec` | `toQuotedPrintable`, `toQuotedPrintableBytes` | `fromQuotedPrintable`, `tryFromQuotedPrintable` | [RFC-2045][rfc2045], [RFC-2047][rfc2047] |
-| BigInt                | `BigIntCodec`          | `toBigInt`                                    | `fromBigInt`, `tryFromBigInt`                   |                    —                     |
-| UTF-8                 | `UTF8Codec`            | `toUtf8`                                      | `fromUtf8`, `tryFromUtf8`                       |           [RFC-3629][rfc3629]            |
-| UTF-16                | `UTF16Codec`           | `toUtf16`                                     | `fromUtf16`, `tryFromUtf16`                     |           [RFC-2781][rfc2781]            |
-| UTF-32                | `UTF32Codec`           | `toUtf32`                                     | `fromUtf32`, `tryFromUtf32`                     |           [Unicode §3.9][u39]            |
-| ISO-8859-1 (Latin-1)  | `ISO8859Codec`         | `toLatin1`                                    | `fromLatin1`, `tryFromLatin1`                   |        [ISO/IEC 8859-1][iso8859]         |
-| ASCII                 | `ASCIICodec`           | `toAscii`                                     | `fromAscii`, `tryFromAscii`                     |             [RFC-20][rfc20]              |
-| Modular Crypt Format  | `CryptFormat`          | `toCrypt`                                     | `fromCrypt`                                     |         [PHC string format][phc]         |
+Each codec has a `to<Name>` and a `from<Name>` function, a class with a
+`static const` instance per variant, and a `Codecs` value for the default
+variant of its functions. Every `from<Name>` but `fromCrypt` has a
+`tryFrom<Name>` twin that returns `null` for invalid input, and the Base-N,
+percent and quoted-printable encoders have a `to<Name>Bytes` twin that
+returns the ASCII codes of the text. Multibase, an enum of its own, has no
+`Codecs` value.
+
+| Encoding                                                    | Functions                                  | Class                  | `Codecs`          |
+| ----------------------------------------------------------- | ------------------------------------------ | ---------------------- | ----------------- |
+| Binary, Base-2                                              | `toBinary`, `fromBinary`                   | `Base2Codec`           | `binary`          |
+| Octal, Base-8                                               | `toOctal`, `fromOctal`                     | `Base8Codec`           | `octal`           |
+| Hexadecimal, Base-16 ([RFC-4648][rfc4648])                  | `toHex`, `fromHex`                         | `Base16Codec`          | `hex`             |
+| Base-32 ([RFC-4648][rfc4648])                               | `toBase32`, `fromBase32`                   | `Base32Codec`          | `base32`          |
+| Base-36                                                     | `toBase36`, `fromBase36`                   | `Base36Codec`          | `base36`          |
+| Base-45 ([RFC-9285][rfc9285])                               | `toBase45`, `fromBase45`                   | `Base45Codec`          | `base45`          |
+| Base-58 ([draft][base58])                                   | `toBase58`, `fromBase58`                   | `Base58Codec`          | `base58`          |
+| Base-62                                                     | `toBase62`, `fromBase62`                   | `Base62Codec`          | `base62`          |
+| Base-64 ([RFC-4648][rfc4648])                               | `toBase64`, `fromBase64`                   | `Base64Codec`          | `base64`          |
+| Base-85 ([Ascii85][ascii85], [Z85][z85])                    | `toBase85`, `fromBase85`                   | `Base85Codec`          | `base85`          |
+| Bech32 ([BIP-173][bip173], [BIP-350][bip350])               | `toBech32`, `fromBech32`                   | `Bech32Codec`          | `bech32`          |
+| SegWit address ([BIP-173][bip173], [BIP-350][bip350])       | `toSegwitAddress`, `fromSegwitAddress`     | `SegwitCodec`          | `segwit`          |
+| Punycode ([RFC-3492][rfc3492], [RFC-3490][rfc3490])         | `toPunycode`, `fromPunycode`               | `PunycodeCodec`        | `punycode`        |
+| IMAP UTF-7 ([RFC-3501][rfc3501])                            | `toImapUtf7`, `fromImapUtf7`               | `ImapUtf7Codec`        | `imapUtf7`        |
+| Multibase ([spec][multibase])                               | `toMultibase`, `fromMultibase`             | `Multibase`            | —                 |
+| Percent, URL ([RFC-3986][rfc3986])                          | `toPercent`, `fromPercent`                 | `PercentCodec`         | `percent`         |
+| Quoted-Printable ([RFC-2045][rfc2045], [RFC-2047][rfc2047]) | `toQuotedPrintable`, `fromQuotedPrintable` | `QuotedPrintableCodec` | `quotedPrintable` |
+| BigInt                                                      | `toBigInt`, `fromBigInt`                   | `BigIntCodec`          | `bigInt`          |
+| UTF-8 ([RFC-3629][rfc3629])                                 | `toUtf8`, `fromUtf8`                       | `UTF8Codec`            | `utf8`            |
+| UTF-16 ([RFC-2781][rfc2781])                                | `toUtf16`, `fromUtf16`                     | `UTF16Codec`           | `utf16be`         |
+| UTF-32 ([Unicode §3.9][u39])                                | `toUtf32`, `fromUtf32`                     | `UTF32Codec`           | `utf32be`         |
+| ISO-8859-1, Latin-1 ([ISO/IEC 8859-1][iso8859])             | `toLatin1`, `fromLatin1`                   | `ISO8859Codec`         | `latin1`          |
+| ASCII ([RFC-20][rfc20])                                     | `toAscii`, `fromAscii`                     | `ASCIICodec`           | `ascii`           |
+| Modular Crypt Format ([PHC string format][phc])             | `toCrypt`, `fromCrypt`                     | `CryptFormat`          | `crypt`           |
 
 [rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
@@ -154,77 +185,101 @@ This quickstart and most recipes below are also runnable programs in the
 ### 🔤 Variants
 
 Each codec ships its variants as `static const` instances. Pick one with the
-flags of `to<Name>`/`from<Name>`, or pass any instance as `codec:`. The
+flags of `to<Name>`/`from<Name>`, pass any instance as `codec:`, or use its
+`Codecs` value. The
 [API reference](https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html)
 documents the exact behavior of each.
 
 **Alphabets** (the default is listed first):
 
-| Variant                  | Flag               | Alphabet                                                                                   |
-| ------------------------ | ------------------ | ------------------------------------------------------------------------------------------ |
-| `Base16Codec.lower`      |                    | `0123456789abcdef`                                                                         |
-| `Base16Codec.upper`      | `upper: true`      | `0123456789ABCDEF`                                                                         |
-| `Base32Codec.standard`   |                    | `ABCDEFGHIJKLMNOPQRSTUVWXYZ234567`                                                         |
-| `Base32Codec.lowercase`  | `lower: true`      | `abcdefghijklmnopqrstuvwxyz234567`                                                         |
-| `Base32Codec.hex`        |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUV`                                                         |
-| `Base32Codec.hexLower`   |                    | `0123456789abcdefghijklmnopqrstuv`                                                         |
-| `Base32Codec.crockford`  |                    | `0123456789ABCDEFGHJKMNPQRSTVWXYZ`                                                         |
-| `Base32Codec.geohash`    |                    | `0123456789bcdefghjkmnpqrstuvwxyz`                                                         |
-| `Base32Codec.z`          |                    | `ybndrfg8ejkmcpqxot1uwisza345h769`                                                         |
-| `Base32Codec.wordSafe`   |                    | `23456789CFGHJMPQRVWXcfghjmpqrvwx`                                                         |
-| `Base36Codec.standard`   |                    | `0123456789abcdefghijklmnopqrstuvwxyz`                                                     |
-| `Base36Codec.upper`      | `upper: true`      | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ`                                                     |
-| `Base45Codec.standard`   |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:` (with a space)                             |
-| `Base58Codec.standard`   |                    | `123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz` (Bitcoin)                     |
-| `Base58Codec.flickr`     |                    | `123456789abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ`                               |
-| `Base58Codec.ripple`     |                    | `rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz`                               |
-| `Base62Codec.standard`   |                    | `0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz`                           |
-| `Base62Codec.lowerFirst` | `lowerFirst: true` | `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ`                           |
-| `Base64Codec.standard`   |                    | `A-Za-z0-9+/`                                                                              |
-| `Base64Codec.urlSafe`    | `url: true`        | `A-Za-z0-9-_`                                                                              |
-| `Base64Codec.bcrypt`     |                    | `./A-Za-z0-9`                                                                              |
-| `Base64Codec.imap`       |                    | `A-Za-z0-9+,`                                                                              |
-| `Base85Codec.standard`   |                    | `!` to `u` (Ascii85; `z` for a zero group)                                                 |
-| `Base85Codec.z85`        |                    | `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#`    |
-| `Base85Codec.git`        |                    | ``0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{\|}~`` |
+| Variant                  | `Codecs`           | Alphabet                                                              |
+| ------------------------ | ------------------ | --------------------------------------------------------------------- |
+| `Base16Codec.lower`      | `hex`              | `0-9a-f`                                                              |
+| `Base16Codec.upper`      | `hexUpper`         | `0-9A-F`                                                              |
+| `Base32Codec.standard`   | `base32`           | `A-Z2-7`                                                              |
+| `Base32Codec.lowercase`  | `base32Lower`      | `a-z2-7`                                                              |
+| `Base32Codec.hex`        | `base32Hex`        | `0-9A-V`                                                              |
+| `Base32Codec.hexLower`   | `base32HexLower`   | `0-9a-v`                                                              |
+| `Base32Codec.crockford`  | `base32Crockford`  | `0-9A-Z` without `ILOU`                                               |
+| `Base32Codec.geohash`    | `base32Geohash`    | `0-9b-z` without `ilo`                                                |
+| `Base32Codec.z`          | `base32Z`          | `ybndrfg8ejkmcpqxot1uwisza345h769`                                    |
+| `Base32Codec.wordSafe`   | `base32WordSafe`   | `2-9`, then `CFGHJMPQRVWX` and `cfghjmpqrvwx`                         |
+| `Base36Codec.standard`   | `base36`           | `0-9a-z`                                                              |
+| `Base36Codec.upper`      | `base36Upper`      | `0-9A-Z`                                                              |
+| `Base45Codec.standard`   | `base45`           | `0-9A-Z`, a space, and `$%*+-./:`                                     |
+| `Base58Codec.standard`   | `base58`           | `1-9A-Za-z` without `IOl` (Bitcoin)                                   |
+| `Base58Codec.flickr`     | `base58Flickr`     | `1-9a-zA-Z` without `lIO`                                             |
+| `Base58Codec.ripple`     | `base58Ripple`     | `rpshnaf39wBUDNEGHJKLM4PQRST7`, then `VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz` |
+| `Base62Codec.standard`   | `base62`           | `0-9A-Za-z`                                                           |
+| `Base62Codec.lowerFirst` | `base62LowerFirst` | `0-9a-zA-Z`                                                           |
+| `Base64Codec.standard`   | `base64`           | `A-Za-z0-9+/`                                                         |
+| `Base64Codec.urlSafe`    | `base64UrlSafe`    | `A-Za-z0-9-_`                                                         |
+| `Base64Codec.bcrypt`     | `base64Bcrypt`     | `./A-Za-z0-9`                                                         |
+| `Base64Codec.imap`       | `base64Imap`       | `A-Za-z0-9+,`                                                         |
+| `Base85Codec.standard`   | `base85`           | `!` to `u` (Ascii85; `z` for a zero group)                            |
+| `Base85Codec.z85`        | `z85`              | `0-9a-zA-Z`, then `.-:+=^!/*?&<>()[]{}@%$#`                           |
+| `Base85Codec.git`        | `base85Git`        | `0-9A-Za-z`, then ``!#$%&()*+-;<=>?@^_`{\|}~``                        |
 
-Base-32 and Base-64 take `padding:` to add or drop `=`. Crockford decodes
-`I`/`L` as `1` and `O` as `0`. Base-36, Base-58 and Base-62 read the input as
-one number, writing each leading zero byte as the first character of the
-alphabet. Their time grows with the square of the input length, so limit the
-length of untrusted input.
+In the functions, `upper: true` picks the upper-case hex and Base-36,
+`lower: true` the lower-case Base-32, `lowerFirst: true` the other Base-62
+order, and `url: true` the URL-safe Base-64. Base-32 and Base-64 take
+`padding:` to add or drop `=`, and their `NoPadding` instances drop it, as
+do `Codecs.base32NoPadding`, `base32LowerNoPadding`, `base64NoPadding` and
+`base64UrlSafeNoPadding`. Crockford decodes `I`/`L` as `1` and `O` as `0`.
+Base-36, Base-58 and Base-62 read the input as one number, writing each
+leading zero byte as the first character of the alphabet. Their time grows
+with the square of the input length, so limit the length of untrusted input.
 
 **Formats** (the default is listed first):
 
-| Codec                        | Variants                                                                                                     | Flags                                      |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
-| `Base64Codec`                | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                 |                                            |
-| `Base85Codec`                | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                       |                                            |
-| `Bech32Codec`                | `bech32` (BIP-173), `bech32m` (BIP-350, for a new format), `lightning` (no length limit)                     | `m: true`                                  |
-| `PunycodeCodec`              | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                           | `domain: true`                             |
-| `ImapUtf7Codec`              | `standard` (strict decoding), `lenient`                                                                      | `lenient: true`                            |
-| `PercentCodec`               | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`              | `component: true`, `form: true`            |
-| `QuotedPrintableCodec`       | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                      | `binary: true`, `header: true`             |
-| `BigIntCodec`                | `lsbFirst`, `msbFirst`                                                                                       | `msbFirst: true`                           |
-| `UTF8Codec`                  | `standard` (throws), `lenient` (`U+FFFD`)                                                                    | `allowMalformed: true`                     |
-| `ISO8859Codec`, `ASCIICodec` | `standard` (throws), `lenient` (`U+FFFD` when decoding)                                                      | `allowMalformed: true`                     |
-| `UTF16Codec`, `UTF32Codec`   | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor       | `littleEndian:`, `bom:`, `allowMalformed:` |
-| `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it | `bases:` (accept only these)               |
+| Codec                        | Variants                                                                                                     | `Codecs`                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `Base64Codec`                | `mime` (76 columns, CRLF), `pem` (64 columns, LF), `wrapped(lineLength, lineSeparator: ...)`                 | `base64Mime`, `base64Pem`                                                              |
+| `Base85Codec`                | `ipv6` (RFC 1924: 16 bytes as one 20-character number)                                                       | `base85Ipv6`                                                                           |
+| `Bech32Codec`                | `bech32` (BIP-173), `bech32m` (BIP-350, for a new format), `lightning` (no length limit)                     | `bech32`, `bech32m`, `bech32Lightning`                                                 |
+| `PunycodeCodec`              | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                           | `punycode`, `punycodeDomain`                                                           |
+| `ImapUtf7Codec`              | `standard` (strict decoding), `lenient`                                                                      | `imapUtf7`, `imapUtf7Lenient`                                                          |
+| `PercentCodec`               | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`              | `percent`, `percentComponent`, `percentForm`                                           |
+| `QuotedPrintableCodec`       | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                      | `quotedPrintable`, `quotedPrintableBinary`, `quotedPrintableHeader`                    |
+| `BigIntCodec`                | `lsbFirst`, `msbFirst`                                                                                       | `bigInt`, `bigIntMsbFirst`                                                             |
+| `UTF8Codec`                  | `standard` (throws), `lenient` (`U+FFFD`)                                                                    | `utf8`, `utf8Lenient`                                                                  |
+| `ISO8859Codec`, `ASCIICodec` | `standard` (throws), `lenient` (`U+FFFD` when decoding)                                                      | `latin1`, `latin1Lenient`, `ascii`, `asciiLenient`                                     |
+| `UTF16Codec`, `UTF32Codec`   | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor       | `utf16be`, `utf16le`, `utf16`, `utf32be`, `utf32le`, `utf32`, each also with `Lenient` |
+| `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it | —                                                                                      |
+
+In the functions, `m: true` picks Bech32m, `domain: true` the Punycode of a
+domain, `component: true` or `form: true` a percent variant, `binary: true`
+or `header: true` a quoted-printable one, and `msbFirst: true` the
+big-endian `BigInt` order. `lenient: true` for IMAP UTF-7, and
+`allowMalformed: true` for a character encoding, decode malformed text as
+`U+FFFD`. `littleEndian:` and `bom:` set the byte order and the byte order
+mark of UTF-16 and UTF-32, and `bases:` limits what `fromMultibase` accepts.
 
 ### 🗂️ Codecs by name
 
-The `Codecs` enum names a codec instance of each variant above, 52 in all,
-like `hex`, `base32Crockford`, `z85`, `percentForm`, `punycodeDomain` and
-`utf16le`. Left out are Bech32, multibase and BigInt, the `lenient`
-instances, and the codecs a constructor makes (`Base64Codec.wrapped`,
-`PercentCodec.custom`, other UTF-16 and UTF-32 combinations). `encode` and
-`decode` keep the direction of the codec, and the type arguments say which:
+The `Codecs` enum holds every variant above as a value, 69 in all, named in
+the `Codecs` columns of the tables: `hex`, `base32Crockford`, `z85`,
+`utf16le`, `utf8Lenient` and the rest. A value does what the functions do, so
+`Codecs.base32Crockford.encode(bytes)` gives what
+`toBase32(bytes, codec: Base32Codec.crockford)` does. Use one to choose a
+codec at run time, by name or from a list. `encode` and `decode` keep the
+direction of the codec, and the type arguments say which:
 
-| Values                                   | `encode`      | Type                        |
-| ---------------------------------------- | ------------- | --------------------------- |
-| Base-N, percent, quoted-printable        | bytes to text | `Codecs<List<int>, String>` |
-| UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII | text to bytes | `Codecs<String, List<int>>` |
-| Punycode, IMAP UTF-7                     | text to text  | `Codecs<String, String>`    |
+| Values                                   | `encode`                  | Type                            | Alias          |
+| ---------------------------------------- | ------------------------- | ------------------------------- | -------------- |
+| Base-N, percent, quoted-printable        | bytes to text             | `Codecs<List<int>, String>`     | `ByteEncoding` |
+| UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII | text to bytes             | `Codecs<String, List<int>>`     | `Charset`      |
+| Punycode, IMAP UTF-7                     | text to text              | `Codecs<String, String>`        | `Transcoder`   |
+| BigInt                                   | bytes to a number         | `Codecs<List<int>, BigInt>`     |                |
+| Bech32                                   | a `Bech32Data` to text    | `Codecs<Bech32Data, String>`    |                |
+| SegWit address                           | a `SegwitAddress` to text | `Codecs<SegwitAddress, String>` |                |
+| Modular Crypt Format                     | a `CryptData` to text     | `Codecs<CryptData, String>`     |                |
+
+The aliases name the three types that hold many values, for a parameter or a
+variable that takes one of them, as in `Charset charset = Codecs.utf8`.
+
+The `Lenient` values, such as `Codecs.utf8Lenient`, decode malformed text as
+`U+FFFD` instead of throwing, and encode as the others do.
 
 `Codecs.getByName` finds a value by its name, or a character encoding by any
 of its [IANA charset names][iana-charsets], ignoring case, and returns `null`
@@ -239,10 +294,15 @@ Codecs.punycodeDomain.encode('münchen.de'); // 'xn--mnchen-3ya.de'
 
 // The charset of a Content-Type header
 final charset = Codecs.getByName('UTF-16LE'); // Codecs.utf16le
-if (charset is Codecs<String, List<int>>) {
+if (charset is Charset) {
   print(charset.decode(body));
 }
 ```
+
+Left out are multibase, an enum of its own (`Multibase`), and the codecs a
+constructor makes from your parameters (`Base64Codec.wrapped`,
+`PercentCodec.custom`, and UTF-16 or UTF-32 little-endian with a byte order
+mark). Use their classes or functions.
 
 [iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
 

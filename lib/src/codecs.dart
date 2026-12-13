@@ -14,6 +14,10 @@ import 'codecs/base62.dart';
 import 'codecs/base64/base64.dart';
 import 'codecs/base8.dart';
 import 'codecs/base85/base85.dart';
+import 'codecs/bech32.dart';
+import 'codecs/bigint.dart';
+import 'codecs/crypt/crypt_codec.dart';
+import 'codecs/crypt/crypt_data.dart';
 import 'codecs/imap_utf7.dart';
 import 'codecs/latin1.dart';
 import 'codecs/percent.dart';
@@ -24,19 +28,25 @@ import 'codecs/utf32.dart';
 import 'codecs/utf8/utf8.dart';
 
 /// The codecs of this library by name: every variant of the Base-N family,
-/// percent and quoted-printable encoding, Punycode, IMAP UTF-7, and the
-/// UTF-8, UTF-16, UTF-32, ISO-8859-1 and ASCII character encodings.
+/// Bech32 and SegWit addresses, Punycode, IMAP UTF-7, percent and
+/// quoted-printable encoding, `BigInt`, the UTF-8, UTF-16, UTF-32,
+/// ISO-8859-1 and ASCII character encodings, and the crypt format.
 ///
 /// Each value converts in the direction of its [codec], as its `to<Name>`
 /// and `from<Name>` functions do, and the type arguments say which: [encode]
 /// takes an `I` and returns an `O`, and [decode] converts back.
 ///
 /// - The Base-N family, percent and quoted-printable encoding take bytes and
-///   return text, as `toHex` does: `Codecs<List<int>, String>`.
+///   return text, as `toHex` does: `Codecs<List<int>, String>`, which
+///   [ByteEncoding] names.
 /// - The character encodings take text and return bytes, as `toUtf8` does:
-///   `Codecs<String, List<int>>`.
+///   `Codecs<String, List<int>>`, which [Charset] names.
 /// - Punycode and IMAP UTF-7 take text and return text:
-///   `Codecs<String, String>`.
+///   `Codecs<String, String>`, which [Transcoder] names.
+/// - The `BigInt` values take bytes and return a number, as `toBigInt`
+///   does: `Codecs<List<int>, BigInt>`.
+/// - The Bech32 values take a [Bech32Data], the SegWit value a
+///   [SegwitAddress], and the crypt value a [CryptData], and return text.
 ///
 /// Every byte output is a `Uint8List`.
 ///
@@ -44,9 +54,10 @@ import 'codecs/utf8/utf8.dart';
 /// of its names in the [IANA charset registry][iana], such as `UTF-16LE` or
 /// `latin1`, ignoring case.
 ///
-/// The character encodings throw a [FormatException] on malformed input, as
-/// the `standard` codec instances do. The `lenient` instances, such as
-/// [UTF8Codec.lenient], write `U+FFFD` for it instead.
+/// The character encodings and IMAP UTF-7 throw a [FormatException] on
+/// malformed input. Their `Lenient` values, such as [utf8Lenient], decode it
+/// with `U+FFFD` in place of each malformed sequence instead, and encode as
+/// the others do.
 ///
 /// [iana]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
 enum Codecs<I, O> {
@@ -170,6 +181,20 @@ enum Codecs<I, O> {
   /// Z85, with [Base85Codec.z85]: bytes in whole groups of 4 to text.
   z85<List<int>, String>(Base85Codec.z85),
 
+  /// Bech32 of BIP-173, with [Bech32Codec.bech32]: a [Bech32Data] to text.
+  bech32<Bech32Data, String>(Bech32Codec.bech32),
+
+  /// Bech32m of BIP-350, with [Bech32Codec.bech32m]: a [Bech32Data] to text.
+  bech32m<Bech32Data, String>(Bech32Codec.bech32m),
+
+  /// Bech32 with no length limit, as Lightning invoices use, with
+  /// [Bech32Codec.lightning]: a [Bech32Data] to text.
+  bech32Lightning<Bech32Data, String>(Bech32Codec.lightning),
+
+  /// A SegWit address of BIP-173 and BIP-350, with [SegwitCodec.standard]:
+  /// a [SegwitAddress] to text.
+  segwit<SegwitAddress, String>(SegwitCodec.standard),
+
   /// Punycode, with [PunycodeCodec.standard]: text to text.
   punycode<String, String>(PunycodeCodec.standard),
 
@@ -180,6 +205,10 @@ enum Codecs<I, O> {
   /// The modified UTF-7 of IMAP mailbox names, with [ImapUtf7Codec.standard]:
   /// text to text.
   imapUtf7<String, String>(ImapUtf7Codec.standard),
+
+  /// The modified UTF-7 of IMAP mailbox names, decoding malformed input
+  /// as `U+FFFD`, with [ImapUtf7Codec.lenient]: text to text.
+  imapUtf7Lenient<String, String>(ImapUtf7Codec.lenient),
 
   /// Percent encoding of RFC 3986, with [PercentCodec.standard]: bytes to
   /// text.
@@ -205,12 +234,30 @@ enum Codecs<I, O> {
   /// [QuotedPrintableCodec.header]: bytes to text.
   quotedPrintableHeader<List<int>, String>(QuotedPrintableCodec.header),
 
+  /// The bytes as one number, least significant byte first, with
+  /// [BigIntCodec.lsbFirst]: bytes to a [BigInt].
+  bigInt<List<int>, BigInt>(BigIntCodec.lsbFirst),
+
+  /// The bytes as one number, most significant byte first, with
+  /// [BigIntCodec.msbFirst]: bytes to a [BigInt].
+  bigIntMsbFirst<List<int>, BigInt>(BigIntCodec.msbFirst),
+
   /// UTF-8, with [UTF8Codec.standard]: text to bytes.
   utf8<String, List<int>>(UTF8Codec.standard, ['utf-8', 'csutf8']),
+
+  /// UTF-8, decoding malformed input as `U+FFFD`, with [UTF8Codec.lenient]:
+  /// text to bytes.
+  utf8Lenient<String, List<int>>(UTF8Codec.lenient),
 
   /// UTF-16 with a byte order mark, with [UTF16Codec.standard]: text to
   /// bytes.
   utf16<String, List<int>>(UTF16Codec.standard, ['utf-16', 'csutf16']),
+
+  /// UTF-16 with a byte order mark, decoding malformed input as `U+FFFD`,
+  /// with `UTF16Codec(bom: true, allowMalformed: true)`: text to bytes.
+  utf16Lenient<String, List<int>>(
+    UTF16Codec(bom: true, allowMalformed: true),
+  ),
 
   /// UTF-16BE, with [UTF16Codec.bigEndian]: text to bytes.
   utf16be<String, List<int>>(
@@ -218,15 +265,31 @@ enum Codecs<I, O> {
     ['utf-16be', 'csutf16be'],
   ),
 
+  /// UTF-16BE, decoding malformed input as `U+FFFD`, with
+  /// `UTF16Codec(allowMalformed: true)`: text to bytes.
+  utf16beLenient<String, List<int>>(UTF16Codec(allowMalformed: true)),
+
   /// UTF-16LE, with [UTF16Codec.littleEndian]: text to bytes.
   utf16le<String, List<int>>(
     UTF16Codec.littleEndian,
     ['utf-16le', 'csutf16le'],
   ),
 
+  /// UTF-16LE, decoding malformed input as `U+FFFD`, with
+  /// `UTF16Codec(littleEndian: true, allowMalformed: true)`: text to bytes.
+  utf16leLenient<String, List<int>>(
+    UTF16Codec(littleEndian: true, allowMalformed: true),
+  ),
+
   /// UTF-32 with a byte order mark, with [UTF32Codec.standard]: text to
   /// bytes.
   utf32<String, List<int>>(UTF32Codec.standard, ['utf-32', 'csutf32']),
+
+  /// UTF-32 with a byte order mark, decoding malformed input as `U+FFFD`,
+  /// with `UTF32Codec(bom: true, allowMalformed: true)`: text to bytes.
+  utf32Lenient<String, List<int>>(
+    UTF32Codec(bom: true, allowMalformed: true),
+  ),
 
   /// UTF-32BE, with [UTF32Codec.bigEndian]: text to bytes.
   utf32be<String, List<int>>(
@@ -234,10 +297,20 @@ enum Codecs<I, O> {
     ['utf-32be', 'csutf32be'],
   ),
 
+  /// UTF-32BE, decoding malformed input as `U+FFFD`, with
+  /// `UTF32Codec(allowMalformed: true)`: text to bytes.
+  utf32beLenient<String, List<int>>(UTF32Codec(allowMalformed: true)),
+
   /// UTF-32LE, with [UTF32Codec.littleEndian]: text to bytes.
   utf32le<String, List<int>>(
     UTF32Codec.littleEndian,
     ['utf-32le', 'csutf32le'],
+  ),
+
+  /// UTF-32LE, decoding malformed input as `U+FFFD`, with
+  /// `UTF32Codec(littleEndian: true, allowMalformed: true)`: text to bytes.
+  utf32leLenient<String, List<int>>(
+    UTF32Codec(littleEndian: true, allowMalformed: true),
   ),
 
   /// ISO-8859-1 (Latin-1), with [ISO8859Codec.standard]: text to bytes.
@@ -252,6 +325,10 @@ enum Codecs<I, O> {
     'csisolatin1',
   ]),
 
+  /// ISO-8859-1 (Latin-1), decoding a value above `0xFF` as `U+FFFD`, with
+  /// [ISO8859Codec.lenient]: text to bytes.
+  latin1Lenient<String, List<int>>(ISO8859Codec.lenient),
+
   /// US-ASCII, with [ASCIICodec.standard]: text to bytes.
   ascii<String, List<int>>(ASCIICodec.standard, [
     'us-ascii',
@@ -264,7 +341,15 @@ enum Codecs<I, O> {
     'ibm367',
     'cp367',
     'csascii',
-  ]);
+  ]),
+
+  /// US-ASCII, decoding a value above `0x7F` as `U+FFFD`, with
+  /// [ASCIICodec.lenient]: text to bytes.
+  asciiLenient<String, List<int>>(ASCIICodec.lenient),
+
+  /// The PHC string and Modular Crypt Format, with [CryptFormat], the
+  /// `crypt` constant: a [CryptData] to text.
+  crypt<CryptData, String>(CryptFormat());
 
   const Codecs(
     this.codec, [
@@ -277,37 +362,50 @@ enum Codecs<I, O> {
   // The IANA names of a character encoding, in lowercase, besides its own.
   final List<String> _aliases;
 
-  static final Map<String, Codecs<Object?, Object?>> _byName = _index();
-
-  static Map<String, Codecs<Object?, Object?>> _index() {
-    final names = <String, Codecs<Object?, Object?>>{};
-    for (final value in values) {
-      names[value.name.toLowerCase()] = value;
-      for (final alias in value._aliases) {
-        names[alias] = value;
-      }
-    }
-    return names;
-  }
-
   /// Returns the value whose `name` is [name], or the character encoding
   /// that the [IANA charset registry][iana] names so, ignoring case. Returns
   /// `null` if [name] is `null` or names none of them.
   ///
-  /// A charset name, such as `UTF-8` or `latin1`, always gives a
-  /// `Codecs<String, List<int>>`, whose [decode] takes bytes.
+  /// A charset name, such as `UTF-8` or `latin1`, always gives a [Charset],
+  /// whose [decode] takes bytes.
   ///
   /// [iana]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
-  @pragma('vm:prefer-inline')
-  static Codecs<Object?, Object?>? getByName(String? name) =>
-      name == null ? null : _byName[name.toLowerCase()];
+  static Codecs<Object?, Object?>? getByName(String? name) {
+    if (name == null) return null;
+    // A scan of the const names, so that no index stays in memory.
+    final key = name.toLowerCase();
+    for (final value in values) {
+      if (_isLowercaseOf(key, value.name)) {
+        return value;
+      }
+      for (final alias in value._aliases) {
+        if (alias == key) return value;
+      }
+    }
+    return null;
+  }
+
+  // Whether [key] is [name] in lower case. The names are ASCII, so this
+  // folds `A` to `Z` without making a lowercase copy of [name].
+  static bool _isLowercaseOf(String key, String name) {
+    if (key.length != name.length) return false;
+    for (var i = 0; i < name.length; i++) {
+      var c = name.codeUnitAt(i);
+      if (c >= 0x41 && c <= 0x5A) c |= 0x20;
+      if (c != key.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
 
   /// Encodes [input] with [codec], as its `to<Name>` function does.
   ///
   /// Throws:
   /// - [FormatException] if [codec] cannot encode the [input], such as a
-  ///   character above `U+007F` for [ascii], or other than 16 bytes for
-  ///   [base85Ipv6].
+  ///   character above `U+007F` for [ascii], other than 16 bytes for
+  ///   [base85Ipv6], or no bytes for [bigInt].
+  /// - [ArgumentError] if a [Bech32Data] word is above 5 bits, a
+  ///   [SegwitAddress] program has the wrong length for its version, or a
+  ///   [CryptData] is invalid.
   @pragma('vm:prefer-inline')
   O encode(I input) {
     final Object out = switch (codec) {
@@ -341,7 +439,11 @@ enum Codecs<I, O> {
       UTF16Codec c => c.encoder.encode(input as String),
       UTF32Codec c => c.encoder.encode(input as String),
       ISO8859Codec c => c.encoder.encode(input as String),
-      _ => (codec as ASCIICodec).encoder.encode(input as String),
+      ASCIICodec c => c.encoder.encode(input as String),
+      Bech32Codec c => c.encoder.convert(input as Bech32Data),
+      SegwitCodec c => c.encoder.convert(input as SegwitAddress),
+      BigIntCodec c => c.encoder.convert(input as List<int>),
+      _ => (codec as CryptFormat).encoder.convert(input as CryptData),
     };
     return out as O;
   }
@@ -349,7 +451,9 @@ enum Codecs<I, O> {
   /// Decodes [encoded] with [codec], as its `from<Name>` function does.
   ///
   /// Throws:
-  /// - [FormatException] if the [encoded] input is not valid for [codec].
+  /// - [FormatException] if the [encoded] input is not valid for [codec],
+  ///   such as a negative number for [bigInt]. The `Lenient` values decode
+  ///   malformed text as `U+FFFD` instead.
   @pragma('vm:prefer-inline')
   I decode(O encoded) {
     final Object out = switch (codec) {
@@ -371,8 +475,53 @@ enum Codecs<I, O> {
       UTF16Codec c => c.decoder.decode(encoded as List<int>),
       UTF32Codec c => c.decoder.decode(encoded as List<int>),
       ISO8859Codec c => c.decoder.decode(encoded as List<int>),
-      _ => (codec as ASCIICodec).decoder.decode(encoded as List<int>),
+      ASCIICodec c => c.decoder.decode(encoded as List<int>),
+      Bech32Codec c => c.decoder.convert(encoded as String),
+      SegwitCodec c => c.decoder.convert(encoded as String),
+      BigIntCodec c => c.decoder.convert(encoded as BigInt),
+      _ => (codec as CryptFormat).decoder.convert(encoded as String),
     };
     return out as I;
   }
 }
+
+/// A character encoding: a [Codecs] value that takes text and returns
+/// bytes, as `toUtf8` does. These are [Codecs.utf8], [Codecs.latin1],
+/// [Codecs.ascii], the UTF-16 and UTF-32 values, and the `Lenient` form of
+/// each: `Codecs.values.whereType<Charset>()` lists them.
+///
+/// ```dart
+/// List<int> keyBytes(String key, [Charset charset = Codecs.utf8]) =>
+///     charset.encode(key);
+/// ```
+///
+/// Name the values through [Codecs]. `Charset.utf8` compiles too, but so
+/// does `Charset.hex`, which is not a [Charset]: the alias names the type,
+/// and its static members are those of every [Codecs] value.
+typedef Charset = Codecs<String, List<int>>;
+
+/// A byte encoding: a [Codecs] value that takes bytes and returns text, as
+/// `toHex` does. These are the Base-N, percent and quoted-printable values:
+/// `Codecs.values.whereType<ByteEncoding>()` lists them.
+///
+/// ```dart
+/// String show(List<int> digest, [ByteEncoding encoding = Codecs.hex]) =>
+///     encoding.encode(digest);
+/// ```
+///
+/// Name the values through [Codecs], as with [Charset]: `ByteEncoding.utf8`
+/// compiles, but is not a [ByteEncoding].
+typedef ByteEncoding = Codecs<List<int>, String>;
+
+/// A transcoder: a [Codecs] value that takes text and returns text, as
+/// `toPunycode` does. These are the Punycode and IMAP UTF-7 values:
+/// `Codecs.values.whereType<Transcoder>()` lists them.
+///
+/// ```dart
+/// const Transcoder idna = Codecs.punycodeDomain;
+/// idna.encode('münchen.de'); // 'xn--mnchen-3ya.de'
+/// ```
+///
+/// Name the values through [Codecs], as with [Charset]: `Transcoder.hex`
+/// compiles, but is not a [Transcoder].
+typedef Transcoder = Codecs<String, String>;

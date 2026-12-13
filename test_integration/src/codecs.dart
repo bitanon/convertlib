@@ -5,7 +5,7 @@ import 'harness.dart';
 // Every value of `Codecs`, by direction. The element types make the
 // compiler check the type arguments of each value.
 
-const _bytesToText = <Codecs<List<int>, String>>[
+const _bytesToText = <ByteEncoding>[
   Codecs.binary,
   Codecs.octal,
   Codecs.hex,
@@ -48,29 +48,58 @@ const _bytesToText = <Codecs<List<int>, String>>[
   Codecs.quotedPrintableHeader,
 ];
 
-const _textToText = <Codecs<String, String>>[
+const _textToText = <Transcoder>[
   Codecs.punycode,
   Codecs.punycodeDomain,
   Codecs.imapUtf7,
+  Codecs.imapUtf7Lenient,
 ];
 
-const _textToBytes = <Codecs<String, List<int>>>[
+const _textToBytes = <Charset>[
   Codecs.utf8,
+  Codecs.utf8Lenient,
   Codecs.utf16,
+  Codecs.utf16Lenient,
   Codecs.utf16be,
+  Codecs.utf16beLenient,
   Codecs.utf16le,
+  Codecs.utf16leLenient,
   Codecs.utf32,
+  Codecs.utf32Lenient,
   Codecs.utf32be,
+  Codecs.utf32beLenient,
   Codecs.utf32le,
+  Codecs.utf32leLenient,
   Codecs.latin1,
+  Codecs.latin1Lenient,
   Codecs.ascii,
+  Codecs.asciiLenient,
+];
+
+const _bytesToNumber = <Codecs<List<int>, BigInt>>[
+  Codecs.bigInt,
+  Codecs.bigIntMsbFirst,
+];
+
+const _bech32 = <Codecs<Bech32Data, String>>[
+  Codecs.bech32,
+  Codecs.bech32m,
+  Codecs.bech32Lightning,
 ];
 
 String _same(Iterable<int> x) => x.join(',');
 
 void codecsApi() {
   section('Codecs by name');
-  final all = {..._bytesToText, ..._textToText, ..._textToBytes};
+  final all = <Codecs<Object?, Object?>>{
+    ..._bytesToText,
+    ..._textToText,
+    ..._textToBytes,
+    ..._bytesToNumber,
+    ..._bech32,
+    Codecs.segwit,
+    Codecs.crypt,
+  };
   check('every value listed', all.length, Codecs.values.length);
 
   var ok = 0;
@@ -91,21 +120,61 @@ void codecsApi() {
     if (c.decode(encoded) == input && Codecs.getByName(c.name) == c) ok++;
   }
   for (final c in _textToBytes) {
-    final input = c == Codecs.ascii || c == Codecs.latin1 ? text : unicode;
+    final narrow = c.codec is ASCIICodec || c.codec is ISO8859Codec;
+    final input = narrow ? text : unicode;
     final encoded = run(c.name, () => c.encode(input));
     if (encoded == null) continue;
     if (c.decode(encoded) == input && Codecs.getByName(c.name) == c) ok++;
   }
+  for (final c in _bytesToNumber) {
+    const input = [0x03, 0xF1];
+    final number = run(c.name, () => c.encode(input));
+    if (number == null) continue;
+    final good = _same(c.decode(number)) == _same(input) &&
+        Codecs.getByName(c.name) == c;
+    if (good) ok++;
+  }
+  for (final c in _bech32) {
+    final input = Bech32Data.fromBytes('hi', data.sublist(0, 20));
+    final encoded = run(c.name, () => c.encode(input));
+    if (encoded == null) continue;
+    final back = c.decode(encoded);
+    final good = back.hrp == input.hrp &&
+        _same(back.words) == _same(input.words) &&
+        Codecs.getByName(c.name) == c;
+    if (good) ok++;
+  }
+  final address = SegwitAddress('bc', 0, data.sublist(0, 20));
+  final segwit = run('segwit', () => Codecs.segwit.encode(address));
+  if (segwit != null) {
+    final back = Codecs.segwit.decode(segwit);
+    if (back.version == 0 && _same(back.program) == _same(address.program)) {
+      ok++;
+    }
+  }
+  const hash = CryptData('sha256', salt: 'abc');
+  final crypt = run('crypt', () => Codecs.crypt.encode(hash));
+  if (crypt != null && Codecs.crypt.decode(crypt) == hash) ok++;
   check('every value round trips', ok, Codecs.values.length);
   check('Codecs.hex.codec', Codecs.hex.codec, Base16Codec.lower);
+  check(
+      'utf8Lenient decode', Codecs.utf8Lenient.decode([0x68, 0xFF]), 'h\uFFFD');
+  check(
+      'bigInt encode', Codecs.bigInt.encode([0x03, 0xF1]), BigInt.from(0xF103));
 
   // A charset from a Content-Type header names the convertlib codec.
   final charset = Codecs.getByName('UTF-16LE');
   check('getByName charset', charset, Codecs.utf16le);
-  if (charset is Codecs<String, List<int>>) {
+  if (charset is Charset) {
     check('charset decode', charset.decode(toUtf16(text, littleEndian: true)),
         text);
   }
+  check('Charset values', Codecs.values.whereType<Charset>().length,
+      _textToBytes.length);
+  check('ByteEncoding values', Codecs.values.whereType<ByteEncoding>().length,
+      _bytesToText.length);
+  check('Transcoder values', Codecs.values.whereType<Transcoder>().length,
+      _textToText.length);
   check('getByName IANA alias', Codecs.getByName('csISOLatin1'), Codecs.latin1);
   check('getByName unknown', Codecs.getByName('utf-7'), null);
   check('getByName null', Codecs.getByName(null), null);

@@ -101,10 +101,11 @@ final class BaseNCodec extends IterableCodec {
   `tryFrom<Name>()`.
 - Write the dartdoc (`Parameters:`, `Throws:`) fresh, and check every parameter
   line against the code.
-- A `Codecs` value (`lib/src/codecs.dart`) for each `static const` instance
-  that converts between bytes and text, or text and text; a new codec class
-  also gets an arm in `Codecs.encode` and `Codecs.decode`. Add each value to
-  `_codecOf` in `test/codecs_test.dart`.
+- A `Codecs` value (`lib/src/codecs.dart`) for every `static const`
+  instance; a new codec class also gets an arm in `Codecs.encode` and
+  `Codecs.decode`. Add each value to `_codecOf` in `test/codecs_test.dart`,
+  and a class that converts text to text, or in a new direction, to the
+  alias test there.
 
 ## 5. Export: `lib/src/codecs_base.dart`
 
