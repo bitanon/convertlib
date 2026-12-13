@@ -1,17 +1,17 @@
 name: convertlib
-description: Fast, zero-dependency codecs for Base2/8/16/32/36/45/58/62/64/85,
+description: Fast, lenient codecs for Base2/8/16/32/36/45/58/62/64/85,
   Bech32, Punycode, percent (URL), quoted-printable, BigInt, UTF-8, and the
   PHC/crypt format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
-version: 4.2.0
+version: 4.3.0
 
 topics:
   - encoding
-  - base64
+  - convert
   - multibase
-  - hex
   - charset
+  - base64
 
 environment:
   sdk: ^3.0.0

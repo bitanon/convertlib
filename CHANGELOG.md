@@ -1,59 +1,59 @@
-# _next_
+# 4.3.0
 
-The new `Codecs` enum names every codec variant and character encoding, and
-finds one by its name or IANA charset name.
+The new `Codecs` enum names every codec and character encoding, decoding a
+`String` is faster, and errors and closed sinks no longer reveal or keep
+the input.
 
 - ✨ **New**
   - `Codecs`: 52 values, one per codec instance of the Base-N family,
     percent, quoted-printable, Punycode, IMAP UTF-7, UTF-8, UTF-16, UTF-32,
     ISO-8859-1 and ASCII, such as `Codecs.base32Crockford` and
-    `Codecs.utf16le`. `encode` and `decode` convert in the direction of the
-    codec, as its `to<Name>` and `from<Name>` functions do, and the type
-    arguments say which: `Codecs.hex` is a `Codecs<List<int>, String>`,
-    `Codecs.utf8` a `Codecs<String, List<int>>`.
+    `Codecs.utf16le`. `encode` and `decode` convert in the codec's
+    direction, as its `to<Name>` and `from<Name>` functions do, and the
+    type arguments say which: `Codecs.hex` is a
+    `Codecs<List<int>, String>`, `Codecs.utf8` a
+    `Codecs<String, List<int>>`.
   - `Codecs.getByName` finds a value by its name, or a character encoding
     by any of its IANA charset names (`UTF-16LE`, `latin1`), ignoring case.
-  - `ByteDecoder.decode` decodes a `String`, as `Base16Decoder.decode`
-    does. The decoders of the Base-N codecs, percent and quoted-printable
-    read the text directly, without a list of its code units, and the
-    `from<Name>` functions, `Codecs.decode` and `Multibase.decode` use it.
-    Other decoders decode `input.codeUnits`.
+  - `ByteDecoder.decode` decodes a `String`. The Base-N, percent and
+    quoted-printable decoders read the text directly, without a list of its
+    code units; the `from<Name>` functions, `Codecs.decode` and
+    `Multibase.decode` use it.
 - 🔧 **Improvements**
   - Error messages name where the input is invalid, never what it holds:
-    `Invalid character at 5` where it was `Invalid character 33 at 5`, and
-    likewise for bytes, code units, surrogates and code points in every
-    codec. An application that logs the errors of decoding a secret no
-    longer writes part of it to its log. `fromSegwitAddress` no longer
-    names the address's prefix in `Invalid human-readable part`, and the
-    `ArgumentError`s for a Bech32 word above 5 bits and for an integer too
-    large for its bytes no longer print the value.
+    `Invalid character at 5`, where it was `Invalid character 33 at 5`, for
+    characters, bytes, code units, surrogates and code points in every
+    codec. A logged error no longer reveals part of a decoded secret.
+    `fromSegwitAddress` no longer names the address's prefix in its
+    error, and the `ArgumentError`s for a Bech32 word above 5 bits and for
+    an integer too large for its bytes no longer print the value.
 - ⚡ **Performance**
   - Decoding a `String` is faster on the VM: Base-2 about 6x at 1 MB, 1.8x
     at 1 KB and 1.45x at 32 B; Base-8, Base-32, Base-45 and Base-64
     1.2-1.3x from 32 B to 1 MB; Base-85 and Z85 1.1-1.4x at 1 KB and 1 MB;
-    percent about 1.05-1.08x. `Multibase.decode` no longer copies the text:
+    percent 1.05-1.08x. `Multibase.decode` no longer copies the text:
     base64urlpad is 1.2-1.55x faster, base8 up to 1.2x.
-  - ISO-8859-1 and ASCII encoding of a `String` (`toLatin1`, `toAscii`)
-    is about 1.15-1.4x faster on the VM from 16 B to 5 MB: it copies 8
-    characters a step, which also keeps its speed from swinging with where
-    the compiler places its code.
-  - UTF-8 decoding of input shorter than 128 bytes hands it to
-    `dart:convert` without scanning it for ASCII first: about 1.05-1.1x
-    faster at 32 characters of ASCII, Latin-1, CJK or mixed text, and
-    1.02x of Cyrillic.
-  - Base-36, Base-58 and Base-62 strings decode in their own loop, apart
-    from lists. In an application that decodes both, the shared loop made
-    32 B Base-58 strings about 2x slower.
+  - ISO-8859-1 and ASCII encoding of a `String` (`toLatin1`, `toAscii`) is
+    1.15-1.4x faster on the VM from 16 B to 5 MB, and its speed no longer
+    swings with where the compiler places its code.
+  - UTF-8 decoding of input under 128 bytes goes straight to
+    `dart:convert`: 1.05-1.1x faster at 32 characters of ASCII, Latin-1,
+    CJK or mixed text, 1.02x of Cyrillic.
+  - Base-36, Base-58 and Base-62 decode strings and lists in separate
+    loops: one shared loop made 32 B Base-58 strings about 2x slower in an
+    application that decoded both.
 - 🐛 **Fixes**
-  - A chunked conversion sink kept the input it held back after `close`:
-    the end of a chunk too short to convert, such as 2 bytes in Base-64 or
-    part of a UTF-8 character, stayed in memory for as long as the sink
-    did. A closed sink now drops it, and the line-wrapped Base-64 encoders
-    (`Base64Codec.mime`, `pem` and `wrapped`) zero their buffer of up to
-    one line of input.
+  - A closed chunked conversion sink no longer keeps the input it held
+    back, such as the last 2 bytes in Base-64 or part of a UTF-8 character.
+    The line-wrapped Base-64 encoders (`Base64Codec.mime`, `pem` and
+    `wrapped`) also zero their buffer of up to one line of input.
 - 📝 **Documentation**
-  - SECURITY.md says that convertlib does not zero its working memory, and
-    how to keep a secret out of `String`s.
+  - SECURITY.md: convertlib does not zero its working memory, so keep
+    secrets out of `String`s and decode a secret once. It also lists two
+    documented behaviors as out of scope: the radix codecs and `BigInt`
+    conversions take time quadratic in the input (cap untrusted input), and
+    the MIME Base-64, Multibase and Base-85 decoders are lenient by design
+    (compare decoded bytes, not text).
 
 # 4.2.0
 
