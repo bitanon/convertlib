@@ -210,6 +210,41 @@ first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
 | `UTF16Codec`, `UTF32Codec`   | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor       | `littleEndian:`, `bom:`, `allowMalformed:` |
 | `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it | `bases:` (accept only these)               |
 
+### 🗂️ Codecs by name
+
+The `Codecs` enum names a codec instance of each variant above, 52 in all,
+like `hex`, `base32Crockford`, `z85`, `percentForm`, `punycodeDomain` and
+`utf16le`. Left out are Bech32, multibase and BigInt, the `lenient`
+instances, and the codecs a constructor makes (`Base64Codec.wrapped`,
+`PercentCodec.custom`, other UTF-16 and UTF-32 combinations). `encode` and
+`decode` keep the direction of the codec, and the type arguments say which:
+
+| Values                                   | `encode`      | Type                        |
+| ---------------------------------------- | ------------- | --------------------------- |
+| Base-N, percent, quoted-printable        | bytes to text | `Codecs<List<int>, String>` |
+| UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII | text to bytes | `Codecs<String, List<int>>` |
+| Punycode, IMAP UTF-7                     | text to text  | `Codecs<String, String>`    |
+
+`Codecs.getByName` finds a value by its name, or a character encoding by any
+of its [IANA charset names][iana-charsets], ignoring case, and returns `null`
+for any other name. It gives the convertlib codec: `UTF-8` gives
+`Codecs.utf8`, whose encoder throws on an unpaired surrogate where the one of
+`dart:convert` writes `U+FFFD`.
+
+```dart
+Codecs.hex.encode([0xde, 0xad]); // 'dead'
+Codecs.utf16le.encode('A€'); // [0x41, 0x00, 0xAC, 0x20]
+Codecs.punycodeDomain.encode('münchen.de'); // 'xn--mnchen-3ya.de'
+
+// The charset of a Content-Type header
+final charset = Codecs.getByName('UTF-16LE'); // Codecs.utf16le
+if (charset is Codecs<String, List<int>>) {
+  print(charset.decode(body));
+}
+```
+
+[iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+
 ### 🧰 Bytes, non-throwing decode, constant-time compare, and typed data
 
 - **Byte output** — the `to<Name>Bytes` encoders in the table above return the

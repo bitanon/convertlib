@@ -1,3 +1,19 @@
+# _next_
+
+The new `Codecs` enum names every codec variant and character encoding, and
+finds one by its name or IANA charset name.
+
+- ✨ **New**
+  - `Codecs`: 52 values, one per codec instance of the Base-N family,
+    percent, quoted-printable, Punycode, IMAP UTF-7, UTF-8, UTF-16, UTF-32,
+    ISO-8859-1 and ASCII, such as `Codecs.base32Crockford` and
+    `Codecs.utf16le`. `encode` and `decode` convert in the direction of the
+    codec, as its `to<Name>` and `from<Name>` functions do, and the type
+    arguments say which: `Codecs.hex` is a `Codecs<List<int>, String>`,
+    `Codecs.utf8` a `Codecs<String, List<int>>`.
+  - `Codecs.getByName` finds a value by its name, or a character encoding
+    by any of its IANA charset names (`UTF-16LE`, `latin1`), ignoring case.
+
 # 4.2.0
 
 `fromCrypt` no longer quotes a password hash in its errors, more fixes for

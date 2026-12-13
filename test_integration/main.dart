@@ -1,4 +1,5 @@
 import 'src/base_n.dart';
+import 'src/codecs.dart';
 import 'src/crypt.dart';
 import 'src/extending.dart';
 import 'src/harness.dart';
@@ -26,6 +27,7 @@ Future<void> main() async {
   bech32Api();
   multibaseApi();
   cryptApi();
+  codecsApi();
   typedDataApi();
 
   // how applications combine and extend them

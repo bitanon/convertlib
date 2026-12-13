@@ -22,6 +22,8 @@ src/text.dart         UTF-8/16/32, ISO-8859-1, ASCII, Punycode, IMAP UTF-7,
                       percent, quoted-printable
 src/identifiers.dart  BigInt, Bech32/SegWit, multibase
 src/crypt.dart        PHC / MCF: CryptData, the builder, CryptFormat
+src/codecs.dart       Codecs: every value in a list of its direction, so
+                      the compiler checks its type arguments; getByName
 src/typed_data.dart   toUint8List, asUint8List, words, numbers, read/write at an offset
 src/scenarios.dart    end-to-end flows: JWT, data: URLs, query strings and
                       forms, MIME mail, IDN and IMAP names, human-facing IDs,
@@ -43,9 +45,12 @@ the failed checks.
    section lists the ones that don't).
 2. **A new variant or flag:** add it to the codec map or a `functionsApi`
    call.
-3. **A new `ByteCollector` format:** add it to the `formats` map in
+3. **A new `static const` instance** of a codec that `Codecs` covers gets
+   a `Codecs` value too: add it to the list of its direction in
+   `src/codecs.dart`.
+4. **A new `ByteCollector` format:** add it to the `formats` map in
    `extending.dart`.
-4. The whole run stays well under a second.
+5. The whole run stays well under a second.
 
 ## Traps
 

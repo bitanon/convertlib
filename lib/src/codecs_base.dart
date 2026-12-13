@@ -15,6 +15,7 @@ export 'base85.dart';
 export 'bech32.dart';
 export 'bigint.dart';
 export 'bytes_collector.dart';
+export 'codecs.dart';
 export 'codecs/ascii.dart';
 export 'codecs/base16.dart';
 export 'codecs/base2.dart';
