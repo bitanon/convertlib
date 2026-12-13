@@ -37,6 +37,7 @@ Reports we want to see include:
 - Theoretical issues without a plausible impact for this package’s use on supported platforms.
 - Treating an encoding as if it were encryption. convertlib provides **codecs, not cryptography** — Base-64, hex, and the other encodings are reversible transformations and hide nothing; using them to protect secrets is a misuse, not a vulnerability.
 - Timing of the encoders and decoders. Only `constantTimeEquals` and `ByteCollector.isEqual` are constant time; the codecs look up tables and branch on the data, so encoding or decoding a secret, such as a key in hex, takes time that depends on it.
+- Secrets left in memory. convertlib does not zero its working memory: the results it returns, and the copies it makes on the way, stay in memory until the garbage collector reuses it, and a `String` cannot be wiped at all. To handle a secret, keep it out of `String`s: encode it with a `to<Name>Bytes` function, such as `toHexBytes`, decode the encoded text from bytes with a codec's `decoder.convert`, such as `Base16Codec.lower.decoder.convert(bytes)`, and zero the results you own when you are done. A chunked conversion keeps none of its input once it is closed.
 - Vulnerabilities in your application that only misuse the public API (we may still document hardening, but the fix may be in your code).
 - Automated tool output without a clear, reproducible security impact.
 

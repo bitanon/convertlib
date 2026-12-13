@@ -51,6 +51,9 @@ finds one by its name or IANA charset name.
     did. A closed sink now drops it, and the line-wrapped Base-64 encoders
     (`Base64Codec.mime`, `pem` and `wrapped`) zero their buffer of up to
     one line of input.
+- 📝 **Documentation**
+  - SECURITY.md says that convertlib does not zero its working memory, and
+    how to keep a secret out of `String`s.
 
 # 4.2.0
 
