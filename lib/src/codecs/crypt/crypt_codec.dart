@@ -1,7 +1,7 @@
 // Copyright (c) 2024, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
-import 'dart:convert';
+import 'dart:convert' show Codec, Converter;
 
 import 'crypt_check.dart';
 import 'crypt_data.dart';

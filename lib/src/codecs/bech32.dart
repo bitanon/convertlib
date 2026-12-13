@@ -1,7 +1,7 @@
 // Copyright (c) 2026, Sudipto Chandra
 // All rights reserved. Check LICENSE file for details.
 
-import 'dart:convert';
+import 'dart:convert' show Codec, Converter;
 import 'dart:typed_data';
 
 // ignore: constant_identifier_names
