@@ -1,3 +1,16 @@
+# 4.4.1
+
+`Codecs.encode` and `Codecs.decode` are nearly as fast on the web as the
+functions they call.
+
+- ⚡ **Performance**
+  - `Codecs.encode` and `Codecs.decode` no longer check the type of their
+    result on dart2js, which cost 15-30 ns a call. On node,
+    `Codecs.utf8.encode` of 3 characters takes 31 ns, where it took 59 ns
+    (`toUtf8` takes 27 ns), and `Codecs.hex.decode` of 8 characters takes
+    42 ns, where it took 60 ns (`fromHex` takes 41 ns). A wrong input
+    still throws a `TypeError`. The VM is unchanged.
+
 # 4.4.0
 
 `Codecs` now has a value for every built-in variant, its main types have

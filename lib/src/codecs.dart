@@ -445,7 +445,7 @@ enum Codecs<I, O> {
       BigIntCodec c => c.encoder.convert(input as List<int>),
       _ => (codec as CryptFormat).encoder.convert(input as CryptData),
     };
-    return out as O;
+    return _encoded(out);
   }
 
   /// Decodes [encoded] with [codec], as its `from<Name>` function does.
@@ -481,8 +481,23 @@ enum Codecs<I, O> {
       BigIntCodec c => c.decoder.convert(encoded as BigInt),
       _ => (codec as CryptFormat).decoder.convert(encoded as String),
     };
-    return out as I;
+    return _decoded(out);
   }
+
+  // Each value's type arguments are the direction of its codec, so these
+  // casts cannot fail; the tests check every value on the VM, which still
+  // checks them. dart2js would check a typed list against the generic type
+  // on every call, about 15 ns, so it trusts these two casts only: the
+  // input casts above still throw a TypeError for a wrong input.
+  @pragma('vm:prefer-inline')
+  @pragma('dart2js:prefer-inline')
+  @pragma('dart2js:as:trust')
+  O _encoded(Object out) => out as O;
+
+  @pragma('vm:prefer-inline')
+  @pragma('dart2js:prefer-inline')
+  @pragma('dart2js:as:trust')
+  I _decoded(Object out) => out as I;
 }
 
 /// A character encoding: a [Codecs] value that takes text and returns
