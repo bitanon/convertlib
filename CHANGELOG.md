@@ -44,6 +44,13 @@ finds one by its name or IANA charset name.
   - Base-36, Base-58 and Base-62 strings decode in their own loop, apart
     from lists. In an application that decodes both, the shared loop made
     32 B Base-58 strings about 2x slower.
+- 🐛 **Fixes**
+  - A chunked conversion sink kept the input it held back after `close`:
+    the end of a chunk too short to convert, such as 2 bytes in Base-64 or
+    part of a UTF-8 character, stayed in memory for as long as the sink
+    did. A closed sink now drops it, and the line-wrapped Base-64 encoders
+    (`Base64Codec.mime`, `pem` and `wrapped`) zero their buffer of up to
+    one line of input.
 
 # 4.2.0
 

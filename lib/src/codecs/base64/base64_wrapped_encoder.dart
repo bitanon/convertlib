@@ -144,6 +144,7 @@ class _WrappedSink extends ChunkedSink {
       if (size > block) size = block;
       final grown = Uint8List(size);
       grown.setRange(0, _held, _line);
+      wipe(_line);
       _line = grown;
     }
     _line.setRange(_held, m, data, start);
@@ -152,8 +153,15 @@ class _WrappedSink extends ChunkedSink {
 
   @override
   void close() {
-    if (_held > 0) {
-      emit(convert(_line, 0, _held, true));
+    final line = _line, held = _held;
+    _line = Uint8List(0);
+    _held = 0;
+    try {
+      if (held > 0) {
+        emit(convert(line, 0, held, true));
+      }
+    } finally {
+      wipe(line);
     }
     super.close();
   }

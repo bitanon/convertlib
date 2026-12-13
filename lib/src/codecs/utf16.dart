@@ -438,6 +438,7 @@ class _UTF16DecoderSink extends ChunkedSink {
   @override
   void close() {
     final data = join(const <int>[]);
+    release();
     final le = _le;
     if (data.isNotEmpty) {
       emit(le == null

@@ -206,6 +206,7 @@ class _QPEncoderSink extends ChunkedSink {
   @pragma('vm:prefer-inline')
   void close() {
     final data = join(const <int>[]);
+    release();
     if (data.isNotEmpty) _run(data, true);
     sink.close();
   }
@@ -485,6 +486,7 @@ class _QPDecoderSink extends ChunkedSink {
   @override
   void close() {
     final data = join(const <int>[]);
+    release();
     if (data.isNotEmpty) _run(data, true);
     sink.close();
   }

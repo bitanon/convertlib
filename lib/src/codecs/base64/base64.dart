@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import '../../core/alphabet.dart';
 import '../../core/chunked.dart';
 import '../../core/codec.dart';
+import '../../core/wipe.dart';
 
 part 'base64_alphabets.dart';
 part 'base64_decoder.dart';

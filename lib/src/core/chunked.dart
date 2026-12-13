@@ -122,6 +122,19 @@ class ChunkedSink implements Sink<Iterable<int>> {
     _rest.addAll(chunk);
   }
 
+  /// Lets go of the held-back input when the conversion ends, so a closed
+  /// sink keeps none of the data it converted.
+  ///
+  /// The input is dropped, not zeroed: a converter may have passed it on as
+  /// its output, as Latin-1 decoding does with valid bytes.
+  @pragma('vm:prefer-inline')
+  void release() {
+    _rest = <int>[];
+    _growable = false;
+    _size = 0;
+    _wide = false;
+  }
+
   /// Adds the [output] of a conversion to the [sink], unless it is empty.
   @pragma('vm:prefer-inline')
   void emit(List<int> output) {
@@ -199,6 +212,7 @@ class ChunkedSink implements Sink<Iterable<int>> {
     if (block == 0 && !_wide && _size > 0) {
       rest = Uint8List.sublistView(rest as Uint8List, 0, _size);
     }
+    release();
     if (rest.isNotEmpty) {
       if (partial != null) {
         throw FormatException(partial!);
