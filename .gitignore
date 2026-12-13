@@ -5,7 +5,7 @@
 
 # Conventional directory for outputs.
 build/
-doc/
+doc/api/
 coverage/
 benchmark/**/*.exe
 test/**/*.exe

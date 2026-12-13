@@ -125,7 +125,7 @@ you need:
 | Multibase, or a codec a constructor makes          | Its function or class: `toMultibase`, `Base64Codec.wrapped(...)`   |
 | A stream converted as it arrives                   | The class's converter: `Base64Codec.standard.encoder.bind(stream)` |
 
-The [Streaming](../README.md#streaming) recipe in the README shows a stream
+The [Streaming](../../README.md#streaming) recipe in the README shows a stream
 end to end.
 
 ## Next
@@ -133,4 +133,4 @@ end to end.
 - [Choosing a codec](choosing-a-codec.md): which format and variant to use.
 - [Errors and untrusted input](errors-and-untrusted-input.md): what decoders
   accept, what they throw, and how to handle secrets.
-- [Vocabulary](vocabulary.md): the words these guides use.
+- [Vocabulary](../vocabulary.md): the words these guides use.

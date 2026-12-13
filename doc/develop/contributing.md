@@ -2,7 +2,7 @@
 
 How to set up convertlib, the checks every change passes, and the places a
 new codec touches. [Architecture](architecture.md) explains the code, and
-[AGENTS.md](../AGENTS.md) holds every rule in full, for people and coding
+[AGENTS.md](../../AGENTS.md) holds every rule in full, for people and coding
 agents alike.
 
 ## Set up
@@ -134,5 +134,5 @@ benchmark results get none. A released `# X.Y.Z` section is never edited.
   markers. Change the file, run it, and copy it into the README block.
 - Check every alphabet string and every output a doc shows by running the
   code.
-- The guides live in `docs/`, listed in [docs/README.md](README.md), and
+- The guides live in `docs/`, listed in [docs/README.md](../README.md), and
   bitanon.dev builds a page from each.

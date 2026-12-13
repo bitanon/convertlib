@@ -114,15 +114,24 @@ This quickstart and most recipes below are also runnable programs in the
 
 ## 📚 Guides
 
-- [Getting started](docs/getting-started.md): encode and decode, and the
+For using convertlib:
+
+- [Getting started](doc/guide/getting-started.md): encode and decode, and the
   three ways to reach a codec
-- [Choosing a codec](docs/choosing-a-codec.md): the format and variant for
+- [Choosing a codec](doc/guide/choosing-a-codec.md): the format and variant for
   a URL, an email, a QR code or a person
-- [Errors and untrusted input](docs/errors-and-untrusted-input.md): what
+- [Errors and untrusted input](doc/guide/errors-and-untrusted-input.md): what
   decoders accept and reject, input limits and secrets
-- [Architecture](docs/architecture.md) and
-  [Contributing](docs/contributing.md): for working on convertlib itself
-- [Vocabulary](docs/vocabulary.md): the words the guides and the API use
+
+For working on convertlib:
+
+- [Architecture](doc/develop/architecture.md): the layers, the converter
+  classes, and how a call reaches a converter
+- [Contributing](doc/develop/contributing.md): setup, the checks every change
+  passes, and adding a codec end to end
+
+For both, the [Vocabulary](doc/vocabulary.md) explains the words the guides and
+the API use.
 
 ## 🧬 Supported codecs
 

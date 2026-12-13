@@ -25,8 +25,9 @@ and the new guides lead with the functions.
     each codec and variant beside them, and the quickstart finds a codec by
     name. The highlights add speed, testing and memory use, and the codec
     and variant tables fit the width of the API reference.
-  - Guides in `docs/`: getting started, choosing a codec, errors and
-    untrusted input, architecture, contributing, and a vocabulary.
+  - Guides in `doc/`, by audience: getting started, choosing a codec, and
+    errors and untrusted input for users; architecture and contributing for
+    contributors; and a vocabulary for both.
 
 # 4.3.0
 
