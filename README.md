@@ -21,11 +21,11 @@
   Docs, guides, benchmarks and API reference: <a href="https://bitanon.dev/convertlib/"><b>bitanon.dev/convertlib</b></a>
 </p>
 
-A pure-Dart library of fast, lenient codecs: binary, octal, hex,
-Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
-IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt,
-UTF-8, UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, and the PHC / Modular
-Crypt Format — with a rich set of alphabet variants, optional padding, and zero dependencies.
+A pure-Dart library of fast, lenient codecs: binary, octal, hex, Base-32,
+Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP
+UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8,
+UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, and the PHC / Modular Crypt
+Format, with many alphabet variants and optional padding.
 
 `convertlib` is the foundation layer of a three-package family:
 
@@ -50,7 +50,7 @@ text. It carries no runtime dependencies of its own.
 | 🔡  | **Broad coverage**                    | Base-2, Base-8, Base-16, Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8, UTF-16, UTF-32, ISO-8859-1, ASCII, and the PHC / Modular Crypt Format, each with a symmetrical `to`/`from` pair. |
 | 🎛️  | **Many alphabet variants**            | RFC 4648 standard, base32hex, Crockford, z-base-32, geohash, word-safe, URL/filename-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM.                                                                                                                                                            |
 | ✳️  | **Optional padding**                  | Encode and decode with or without `=` padding.                                                                                                                                                                                                                                                             |
-| 🛡️  | **Error resilient**                   | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input.                                                                                                                                                                              |
+| 🛡️  | **Lenient**                           | Decoders accept case and alphabet variations where the encoding allows it, and raise typed errors on genuinely invalid input, naming its position but never its content.                                                                                                                                   |
 | 🧩  | **Convenient output**                 | Results integrate with `ByteCollector`, the digest container shared with `hashlib`, for one-call re-encoding.                                                                                                                                                                                              |
 | ⚙️  | **Bytes or strings, throwing or not** | Every encoder has a `to<Name>Bytes` twin returning a `Uint8List`, every decoder a non-throwing `tryFrom<Name>` returning `null`, plus top-level `constantTimeEquals` and typed-data helpers (`toUint8List`, `asUint8List`, words, numbers).                                                                |
 
@@ -60,7 +60,7 @@ text. It carries no runtime dependencies of its own.
 dart pub add convertlib
 ```
 
-A single import allows access to every codec:
+One import brings in every codec:
 
 ```dart
 import 'package:convertlib/convertlib.dart';
@@ -98,7 +98,7 @@ void main() {
 }
 ```
 
-Every snippet in this README is also a runnable program in the
+This quickstart and most recipes below are also runnable programs in the
 [example](https://github.com/bitanon/convertlib/tree/main/example) folder.
 
 ## 🧬 Supported codecs
@@ -188,10 +188,11 @@ documents the exact behavior of each.
 | `Base85Codec.z85`        |                    | `0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#`    |
 | `Base85Codec.git`        |                    | ``0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;<=>?@^_`{\|}~`` |
 
-Base-32 and Base-64 take `padding:` to add or drop `=`. Base-36, Base-58 and
-Base-62 read the input as one number, writing each leading zero byte as the
-first character of the alphabet. Crockford decodes `I`/`L` as `1` and `O` as
-`0`.
+Base-32 and Base-64 take `padding:` to add or drop `=`. Crockford decodes
+`I`/`L` as `1` and `O` as `0`. Base-36, Base-58 and Base-62 read the input as
+one number, writing each leading zero byte as the first character of the
+alphabet. Their time grows with the square of the input length, so limit the
+length of untrusted input.
 
 **Formats** (the default is listed first):
 
@@ -245,7 +246,7 @@ if (charset is Codecs<String, List<int>>) {
 
 [iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
 
-### 🧰 Bytes, non-throwing decode, constant-time compare, and typed data
+### 🧰 More tools
 
 - **Byte output** — the `to<Name>Bytes` encoders in the table above return the
   encoded ASCII as a `Uint8List`, skipping the intermediate `String`.
@@ -256,19 +257,21 @@ if (charset is Codecs<String, List<int>>) {
   It and `ByteCollector.isEqual` are the only constant-time code: the
   encoders and decoders look up tables and branch on the data, so their
   timing depends on it.
-- **Typed data** — `toUint8List` copies any list of bytes into a new
-  `Uint8List`, faster than `Uint8List.fromList`, and `asUint8List` returns
-  one without copying when its memory already holds the bytes (with
-  `clip: false`, an element outside `0..255` throws instead of being
-  clipped);
-  `toUint64List`/`asUint64List`/`fromUint64Words`,
-  `toUint32List`/`asUint32List`/`fromUint32Words` and
-  `toUint16List`/`asUint16List`/`fromUint16Words` convert between bytes and
-  words in either byte order (the `as` forms without a copy where they can;
-  the 64-bit ones are VM-only, as dart2js has no `Uint64List`);
-  `fromNumber`/`toNumber` convert an integer to and from 1 to 8 bytes;
-  `readUint16/32/64` and `writeUint16/32/64` read and write a word at any
-  offset of a byte list.
+- **Typed data**:
+  - `toUint8List` copies any list of bytes into a new `Uint8List`, faster
+    than `Uint8List.fromList`. `asUint8List` returns one without copying
+    when its memory already holds the bytes; with `clip: false`, an element
+    outside `0..255` throws instead of being clipped.
+  - `toUint64List`/`asUint64List`/`fromUint64Words`,
+    `toUint32List`/`asUint32List`/`fromUint32Words` and
+    `toUint16List`/`asUint16List`/`fromUint16Words` convert between bytes
+    and words in either byte order. The 64-bit ones are VM-only, as dart2js
+    has no `Uint64List`.
+  - The `as` forms return a view of their input where they can, so writing
+    to the result, or zeroing it, changes the input too.
+  - `fromNumber`/`toNumber` convert an integer to and from 1 to 8 bytes.
+  - `readUint16/32/64` and `writeUint16/32/64` read and write a word at any
+    offset of a byte list.
 - **Streaming** — encoders and decoders support chunked conversion, so
   `encoder.bind(stream)` converts a stream as it arrives, with the same output
   as converting it whole. See [Streaming](#streaming) for the exceptions.
@@ -308,9 +311,9 @@ of a hash or encoding function and re-encoding it on demand:
 
 ### Base-32 alphabet variants
 
-The same bytes, rendered in each supported Base-32 alphabet — useful for
-human-friendly identifiers (Crockford), URLs (z-base-32), or geospatial codes
-(geohash):
+The same bytes in each Base-32 alphabet: Crockford and z-base-32 for
+identifiers people read and type, word-safe for codes that must not spell
+words, and geohash for locations:
 
 <!-- file: example/base32_variants_example.dart -->
 
@@ -472,10 +475,10 @@ void main() {
 
 ## 🧪 Testing and reliability
 
-Codecs are trivial to get subtly wrong. It is not enough to check just the
-`decode(encode(x)) == x` round-trips alone. For example: a dropped bit mask
-can produce output that still passes round-trips cleanly. This package is
-tested against that failure mode directly:
+Codecs are easy to get subtly wrong, and a round-trip
+(`decode(encode(x)) == x`) alone cannot tell: a codec with a dropped bit mask
+can still round-trip cleanly. So this package is tested against that failure
+mode directly:
 
 - **Expectations come from outside the code.** Every codec is checked against
   official vectors (RFC 4648 "foobar", RFC 3629 UTF-8 boundaries, PHC / bcrypt
@@ -483,17 +486,18 @@ tested against that failure mode directly:
   `dart:convert`, [`base_codecs`][base_codecs], and [`base32`][base32], so a
   consistently-wrong codec cannot hide behind a passing round-trip.
 - **Wide input coverage.**
-  - Randomized round-trips at every length from 0 to 99 for each alphabet variant
-  - Full-range Unicode code points and surrogate-pair handling for UTF-8
+  - Randomized round-trips at every length from 0 to 99 for each alphabet
+    variant.
+  - Full-range Unicode code points and surrogate-pair handling for UTF-8.
   - Per-instance assertions of the exact alphabet string each codec emits,
     which catch miscopied lookup tables.
 - **Failure paths are asserted, not assumed.** Malformed UTF-8, invalid
   characters, and exhaustive invalid-length sweeps all verify that a typed
-  error is raised (with the exact message and offset), never a silent wrong
+  error is raised (with the exact message and position), never a silent wrong
   result.
 - **Every platform.** The suite runs on the Dart VM, Node.js (JavaScript), and
-  Chrome (WASM) in CI across Dart SDK 3.0 and stable on Linux, macOS, and Windows.
-  Special care has been given for the web, where integers behave differently.
+  Chrome (WASM) in CI, with Dart SDK 3.0 and stable, on Linux, macOS, and
+  Windows. The web gets special care, as its integers behave differently.
 - **Regressions stay fixed.** Real bugs found in the past (a word-safe Base-32
   table accidentally copied from z-base-32, a dropped `& 0x3F` mask in the
   UTF-8 decoder, a `ByteCollector.isEqual` self-comparison) each have a
@@ -505,9 +509,13 @@ package's own agreement with itself, `convertlib` is safe to rely on in
 production. If you do hit a discrepancy, please [open an issue] and include
 your input and the expected output.
 
+[SECURITY.md] says what the package does not protect against, such as timing
+of the codecs and secrets left in memory, and how to report a vulnerability.
+
 [base32]: https://pub.dev/packages/base32
 [base_codecs]: https://pub.dev/packages/base_codecs
 [open an issue]: https://github.com/bitanon/convertlib/issues
+[SECURITY.md]: https://github.com/bitanon/convertlib/blob/main/SECURITY.md
 
 <!-- file: BENCHMARK.md -->
 
