@@ -23,6 +23,13 @@ where the two disagree.
   (random, all 0xFF, leading zeros) against `BigInt` on `-p vm,node` and
   `-P wasm`; for a scan, every length, start offset (views at 0-15) and
   bad-byte position against a byte-at-a-time reference.
+- **ISO-8859-1 and ASCII encoding** (`encodeString` in
+  `lib/src/codecs/single_byte.dart`) copies 8 units a step. The loop of one
+  unit ran 8-24% slower, or up to 45%, depending on where the compiler
+  placed its code: its machine code was byte-identical in each build, and
+  the `dart:convert` row moved with it. Builds made with
+  `--extra-gen-snapshot-options=--align-all-loops` on both sides confirmed
+  it; the 8-wide loop held its speed in every layout tried.
 - **UTF-8 decoding** (`lib/src/codecs/utf8/utf8.dart`):
   - The fast loop has four lead classes. Bad leads fail their class's
     check: `x < 0xC2` in the 2-byte branch, and `x - 0xF0` makes
@@ -38,10 +45,11 @@ where the two disagree.
   - 2- and 3-byte runs stay in inner loops: +10-17% on Cyrillic and CJK,
     -5-13% on the benchmark's fixed 1-2-3-4-byte cycle.
   - `decode` keeps Latin-1 output in a `Uint8List` (4x on Latin-1 text),
-    and hands input under 128 bytes that is not all ASCII to
-    `dart:convert` (crossover with our loop: ~100 B for CJK, ~250 B for
-    Cyrillic and mixed text). Re-measure the threshold if the loop gets
-    faster.
+    and hands input under 128 bytes without a BOM to `dart:convert` before
+    its ASCII scan (crossover with our loop: ~100 B for CJK, ~250 B for
+    Cyrillic and mixed text, more for ASCII). Skipping the scan there made
+    32 characters 1.05-1.1x faster. Re-measure the threshold if the loop
+    gets faster.
   - `benchmark/utf8.dart` has decode groups per script (mixed, ASCII,
     Latin-1, Cyrillic, CJK); time all of them, since changes trade one
     script for another.

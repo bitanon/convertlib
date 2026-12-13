@@ -5,9 +5,9 @@ Operating manual for AI coding agents in this repository (applies repo-wide).
 `convertlib` is a **zero-dependency, pure Dart** codec library (the Base-N
 family, Bech32, Punycode, percent and quoted-printable, UTF-8/16/32, BigInt,
 multibase, PHC/crypt; README.md has the full list) published to pub.dev by
-Sudipto Chandra (`bitanon/convertlib`). `hashlib` depends on it, and `hashlib`'s `HashDigest`
-extends our `ByteCollector`. Priorities, in order: **correctness, speed, a
-perfect pub.dev score**.
+Sudipto Chandra (`bitanon/convertlib`). `hashlib` depends on it, and
+`hashlib`'s `HashDigest` extends our `ByteCollector`. Priorities, in order:
+**correctness, speed, a perfect pub.dev score**.
 
 **The VM is the first priority for speed.** A change that makes the VM (AOT
 and JIT) faster is wanted even when node (dart2js) or wasm get slower; web
@@ -21,7 +21,7 @@ the web.
 dart pub get                       # once per checkout
 dart test                          # FULL suite: vm AND node (dart_test.yaml)
 dart test -p vm                    # quick iteration
-dart test -P wasm                  # dart2wasm on Chrome; run it on its own
+dart test -P wasm -j 2             # dart2wasm on Chrome; no other dart command meanwhile
 dart format .                      # 80-col; CI fails on any diff
 dart analyze --fatal-infos         # CI fails on ANY info
 cd test_integration && dart pub get && dart run main.dart   # public-API smoke test
@@ -43,11 +43,13 @@ twin for Windows development. Keep both, and change them together.
 **Benchmark numbers come from a reference machine only:** one of the owner's
 machines. The last line of BENCHMARK.md, `> Measured on ...`, names the one
 that made it. `sh scripts/benchmark.sh` and `scripts\benchmark.bat` each
-regenerate BENCHMARK.md wholesale and re-embed it in README. Never commit numbers from any other machine, and
-never mix runs in one file, or pick the best of several runs per row: that
-favors whichever side got lucky. More runs are pooled, never cherry-picked.
+regenerate BENCHMARK.md wholesale and re-embed it in README. Never commit
+numbers from any other machine, and never mix runs in one file, or pick the
+best of several runs per row: that favors whichever side got lucky. More
+runs are pooled, never cherry-picked.
 
-**Skills** (`.claude/skills/`). Use them instead of improvising:
+**Skills.** Use them instead of improvising. `new-codec` lives in
+`.claude/skills/`; the rest are shared:
 
 | Skill | Use when |
 |---|---|
@@ -78,7 +80,10 @@ Three layers; put new code in the right one.
    `source`/`target` bit widths. `BitEncoder`/`BitDecoder` regroup bits between
    2–64-bit words, `ByteEncoder`/`ByteDecoder` pin one side to 8 bits,
    `AlphabetEncoder`/`AlphabetDecoder` add table lookup and padding, and
-   `IterableCodec` is the `dart:convert`-compatible base.
+   `IterableCodec` is the `dart:convert`-compatible base. Every chunked
+   sink extends `ChunkedSink`, which holds the input a chunk leaves over;
+   a sink lets go of it when it closes (`release()`), and zeroes a buffer
+   of its own with `wipe` (`wipe.dart`).
 2. **`lib/src/codecs/<name>.dart`**: one file per codec (subfolder if
    multi-file, e.g. `codecs/crypt/`). It holds private `const` alphabet tables
    (forward = ASCII codes; reverse = sparse, `__` (-1) = invalid), a codec class
@@ -119,7 +124,9 @@ If a task requires breaking one of these, the task is wrong: stop and say so.
   depends on it. Write the failing test, report, and wait for the owner's
   decision.
 - **`const` everything.** Codec instances are `static const` with private
-  constructors; converters have `const` constructors.
+  constructors; converters have `const` constructors. No top-level or
+  static variable that is not `const`, not even a lazy or read-only one
+  (the `optimize` skill, section 12).
 - **Perfect pana score, 100% dartdoc, 100% line coverage.** Release CI runs
   `pana --exit-code-threshold 0`. Every public symbol has dartdoc
   (`public_member_api_docs` enforces it). CI has no coverage gate, so keep
@@ -148,6 +155,12 @@ or `sync*` (removed in 2.4.1; never reintroduce). One-line wrappers get
 `Iterable<int>`) and return `Uint8List` for byte output. Before optimizing,
 read the `optimize` skill: it records what the VM and dart2js charge for.
 
+**Error messages** name where the input is invalid, never what it holds:
+`'Invalid character at $i'`, not `'Invalid character $x at $i'`. A caller
+may log the error of decoding a secret. An `ArgumentError` about data
+carries no value either (`ArgumentError(message, name)`, not
+`ArgumentError.value`); lengths and limits may be named.
+
 **Alphabet tables are generated, never typed or hand-edited.** Add a section
 to `main()` in `tool/alphabet_maker.dart` using `encoding(name, alphabet)` and
 `decoding(name, [alphabets], aliases)` (several alphabets make a
@@ -167,7 +180,8 @@ each named after the codec (`'Base-32 rejection'`):
 3. _round trip_: random bytes at lengths 0..99 per variant.
 4. _paths agree_: `codec:` beats the bool flags; every input list type gives
    the same output (`expectInputTypesAgree`).
-5. _rejection_: bad chars and bad lengths throw the documented message.
+5. _rejection_: bad chars and bad lengths throw the documented message,
+   checked in full.
 
 The differential tests against outside references (`dart:convert`,
 `base_codecs`, `base32`, a spec algorithm written out) live in
@@ -200,7 +214,8 @@ reused.
 
 - [ ] `dart format --output=none --set-exit-if-changed .` exits 0
 - [ ] `dart analyze --fatal-infos` reports "No issues found!"
-- [ ] `dart test -p vm`, `dart test -p node` and `dart test -P wasm` pass
+- [ ] `dart test -p vm`, `dart test -p node` and `dart test -P wasm -j 2`
+      pass
 - [ ] `test_integration` runs without error
 - [ ] `dart run tool/check_coverage.dart` exits 0 (100% `lib/` line coverage,
       after regenerating coverage); new public symbols are documented

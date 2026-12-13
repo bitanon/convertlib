@@ -10,6 +10,7 @@ where the two disagree.
 | Gate | Command | When |
 |---|---|---|
 | integration | `cd test_integration && dart pub get && dart run main.dart`, then `dart run tool/check_integration_api.dart` | always |
+| wasm | `dart test -P wasm -j 2`: it may run beside the vm and node runs, never beside another dart command | always |
 | fuzz | multi-seed differential sweep (below) | a codec or table changed; releases |
 
 ## Fuzz gate

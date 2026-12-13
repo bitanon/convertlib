@@ -8,3 +8,5 @@ cannot know.
 
 - **Breaking:** changed codec output, even an RFC fix. Say which inputs
   now encode or decode differently.
+- **Improvements:** a changed error text. It is not output; show the old
+  and the new message.

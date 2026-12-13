@@ -1,7 +1,7 @@
 <h1 align="center">convertlib</h1>
 
 <p align="center">
-  <b>Fast, error-resilient, zero-dependency codecs for Dart.</b>
+  <b>Fast, lenient, zero-dependency codecs for Dart.</b>
 </p>
 
 <p align="center">
@@ -21,7 +21,7 @@
   Docs, guides, benchmarks and API reference: <a href="https://bitanon.dev/convertlib/"><b>bitanon.dev/convertlib</b></a>
 </p>
 
-A pure-Dart library of fast, error-resilient codecs: binary, octal, hex,
+A pure-Dart library of fast, lenient codecs: binary, octal, hex,
 Base-32, Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode,
 IMAP UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt,
 UTF-8, UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, and the PHC / Modular
@@ -510,6 +510,7 @@ your input and the expected output.
 [open an issue]: https://github.com/bitanon/convertlib/issues
 
 <!-- file: BENCHMARK.md -->
+
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -1199,6 +1200,7 @@ your input and the expected output.
 </table>
 
 > Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT
+
 <!-- end BENCHMARK.md -->
 
 ## 📄 License

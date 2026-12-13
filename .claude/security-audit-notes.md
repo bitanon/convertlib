@@ -7,9 +7,11 @@ add only what it cannot know, and win where the two disagree.
 
 ## Attacker model
 
-convertlib holds no keys. The attacker writes the text or bytes a caller
-decodes, and sees the error text and the time a decode takes. Scope:
-SECURITY.md (what is in scope and what is not).
+convertlib holds no keys, but callers convert secrets with it: a key in hex,
+a token in Base-64. The attacker writes the text or bytes a caller decodes,
+and sees the error text and the time a decode takes; or reads the
+application's logs or memory afterwards. Scope: SECURITY.md (what is in
+scope and what is not).
 
 ## Surfaces
 
@@ -20,6 +22,7 @@ SECURITY.md (what is in scope and what is not).
 - `constantTimeEquals` and `ByteCollector.isEqual`.
 - `Base64Codec.wrapped` in chunks: the caller sets the line length, and
   whoever feeds the stream sets the chunk sizes.
+- What a chunked sink keeps between chunks and after `close`.
 - The public building blocks `BitEncoder`, `BitDecoder`, `RadixEncoder`
   and `RadixDecoder`, whose widths, radix and alphabet the caller sets.
 - hashlib re-exports these codecs, so a flaw here reaches hashlib and
@@ -44,6 +47,9 @@ SECURITY.md (what is in scope and what is not).
 - The radix codecs (Base-36, Base-58, Base-62) take time quadratic in the
   input: a megabyte can take minutes. The docs say so; callers cap the
   input.
+- convertlib does not zero its working memory: results and the copies made
+  on the way stay until the garbage collector reuses them, and a `String`
+  cannot be wiped. SECURITY.md says so and points to the byte APIs.
 
 ## Traps
 
@@ -58,6 +64,10 @@ SECURITY.md (what is in scope and what is not).
   fed in small chunks is quadratic. The wrapped Base-64 sink holds its
   line in its own byte buffer; a new codec with a large block needs one
   too.
-- A crypt string holds a password hash and salt. Crypt errors name the
-  field and never quote its value, and their `ArgumentError`s carry no
-  value: keep every new message so.
+- Error texts name a position or a field, never an input value (AGENTS.md,
+  "Error messages"). A crypt string holds a password hash and salt: crypt
+  errors name the field only. Check every new message.
+- A closed sink keeps no input: `ChunkedSink.release()` drops what it holds,
+  and a buffer the sink owns is zeroed with `wipe` before it is dropped.
+  Never zero the held input itself: a converter may have passed it on as
+  its output, as Latin-1 decoding does with valid bytes.

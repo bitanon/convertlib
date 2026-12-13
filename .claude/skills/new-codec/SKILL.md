@@ -84,6 +84,13 @@ final class BaseNCodec extends IterableCodec {
 - Hand-specialize private `_<Name>Encoder`/`_<Name>Decoder` (like
   `codecs/base16.dart`) **only if the `benchmark` skill proves** the
   generic path slow.
+- No top-level or static variable that is not `const`.
+- Errors name the position, never the input value:
+  `throw FormatException('Invalid character at $i')`.
+- A chunked sink of its own extends `ChunkedSink`, calls `release()` in
+  `close` once it has taken the held input, and zeroes any buffer of its
+  own with `wipe` before dropping it (see `_WrappedSink` in
+  `codecs/base64/base64_wrapped_encoder.dart`).
 
 ## 4. Public API: `lib/src/<name>.dart`
 
@@ -121,7 +128,7 @@ named after the codec (`'Base-N encoding known answers'`); copy the shape of
 5. **paths agree:** `codec:` beats the flags; `expectInputTypesAgree` for
    each encoder;
 6. **rejection:** bad chars and bad lengths each throw the documented
-   message.
+   message, checked in full.
 
 A vector table longer than a screen goes in
 `test/fixtures/<name>_vectors.dart`.
