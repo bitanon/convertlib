@@ -187,6 +187,11 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
 
+      - name: Install WebP tools for screenshot validation
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y webp
+
       - name: Install pana
         run: dart pub global activate pana
 
