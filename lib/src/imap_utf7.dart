@@ -19,6 +19,8 @@ ImapUtf7Codec _codecFromParameters({bool lenient = false}) =>
 /// - [FormatException] if [input] has an unpaired surrogate.
 ///
 /// [rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
+///
+/// {@category Text encodings}
 String toImapUtf7(
   String input, {
   ImapUtf7Codec? codec,
@@ -47,6 +49,8 @@ String toImapUtf7(
 ///   outside printable ASCII.
 ///
 /// [rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
+///
+/// {@category Text encodings}
 String fromImapUtf7(
   String input, {
   bool lenient = false,
@@ -61,6 +65,8 @@ String fromImapUtf7(
 ///
 /// This is the non-throwing counterpart of [fromImapUtf7]. See
 /// [fromImapUtf7] for the meaning of [lenient] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromImapUtf7(
   String input, {
   bool lenient = false,

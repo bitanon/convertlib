@@ -188,6 +188,8 @@ class _Base2Decoder extends ByteDecoder {
 /// Encodes and decodes 8-bit byte sequences as Base-2 (binary) text.
 ///
 /// See [standard] for the only alphabet variant.
+///
+/// {@category Byte encodings}
 final class Base2Codec extends IterableCodec {
   @override
   final ByteEncoder encoder;

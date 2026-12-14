@@ -24,6 +24,8 @@ import 'dart:typed_data';
 /// [FormatException] instead of being clipped to its low 8 bits. An
 /// [Int8List] is then copied, not viewed, so that its negative elements are
 /// caught.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint8List asUint8List(Iterable<int> data, {bool clip = true}) {
@@ -73,6 +75,8 @@ Uint8List _byteView(TypedData td) =>
 ///
 /// About 1.7-1.8x faster than `Uint8List.fromList` for a plain `List<int>`,
 /// and at least as fast for a typed list.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint8List toUint8List(Iterable<int> data) {

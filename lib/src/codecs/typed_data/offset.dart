@@ -10,6 +10,8 @@ import 'dart:typed_data';
 /// first unless [msbFirst] is true. Each element is read as its low byte.
 ///
 /// Throws a [RangeError] if the word does not lie inside [bytes].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 @pragma('vm:unsafe:no-bounds-checks')
@@ -37,6 +39,8 @@ int readUint16(List<int> bytes, int offset, {bool msbFirst = false}) {
 /// Throws a [RangeError] if the word does not lie inside [bytes]. To read
 /// many words of one [Uint8List] in a loop, a single `ByteData` view is
 /// faster; this needs no view, and reads any `List<int>`.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 @pragma('vm:unsafe:no-bounds-checks')
@@ -67,6 +71,8 @@ int readUint32(List<int> bytes, int offset, {bool msbFirst = false}) {
 ///
 /// Throws a [RangeError], writing nothing, if the word does not lie inside
 /// [bytes].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 @pragma('vm:unsafe:no-bounds-checks')
@@ -94,6 +100,8 @@ void writeUint16(
 ///
 /// Throws a [RangeError], writing nothing, if the word does not lie inside
 /// [bytes].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 @pragma('vm:unsafe:no-bounds-checks')

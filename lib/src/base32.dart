@@ -21,6 +21,8 @@ Base32Codec _codecFromParameters({
 /// - If [padding] is true, the output will have padding characters.
 /// - [codec] is the [Base32Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 String toBase32(
   List<int> input, {
   Base32Codec? codec,
@@ -52,6 +54,8 @@ String toBase32(
 /// - If [padding] is true, the output will have padding characters.
 /// - [codec] is the [Base32Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 Uint8List toBase32Bytes(
   List<int> input, {
   Base32Codec? codec,
@@ -99,6 +103,8 @@ Uint8List toBase32Bytes(
 ///   the length, so `A` decodes to `[]` and `AAA` decodes to `[0]`.
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc4648
+///
+/// {@category Byte encodings}
 Uint8List fromBase32(
   String input, {
   Base32Codec? codec,
@@ -113,6 +119,8 @@ Uint8List fromBase32(
 ///
 /// This is the non-throwing counterpart of [fromBase32]. See [fromBase32] for
 /// the meaning of [codec] and [padding].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase32(
   String input, {
   Base32Codec? codec,

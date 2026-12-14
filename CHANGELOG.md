@@ -1,3 +1,20 @@
+# 4.4.2
+
+- 📝 **Documentation**
+  - The guides moved from `doc/` to `guides/`, one folder without
+    subfolders, and ten are new: text and character encodings, streaming,
+    codecs at run time, addresses and identifiers, password hash strings,
+    bytes and words, building a codec, performance and memory, and, for
+    contributors, testing and benchmarking.
+  - The API reference groups every symbol in seven categories, each with
+    its guide as its page: byte encodings, text encodings, addresses and
+    identifiers, password hashes, codecs by name, bytes and words, and
+    building blocks.
+  - The README shows the output of a new `example/showcase_example.dart`,
+    and has recipes for Bech32 and Bitcoin addresses, for domains, URLs and
+    forms, and for untrusted input. pub.dev shows that output and an
+    excerpt of the benchmark tables as screenshots.
+
 # 4.4.1
 
 `Codecs.encode` and `Codecs.decode` are nearly as fast on the web as the

@@ -265,6 +265,8 @@ Uint8List _toBytes(List<int> words, int offset) {
 /// the data part as 5-bit [words], without the checksum.
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
+///
+/// {@category Addresses and identifiers}
 class Bech32Data {
   /// The human-readable part, such as `bc`, `lnbc` or `npub`. A decoded one
   /// is in lowercase.
@@ -350,6 +352,8 @@ class _Bech32Decoder extends Converter<String, Bech32Data> {
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
 /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
+///
+/// {@category Addresses and identifiers}
 final class Bech32Codec extends Codec<Bech32Data, String> {
   @override
   final Converter<Bech32Data, String> encoder;
@@ -409,6 +413,8 @@ final class Bech32Codec extends Codec<Bech32Data, String> {
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
 /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
+///
+/// {@category Addresses and identifiers}
 class SegwitAddress {
   /// The human-readable part: `bc` for Bitcoin mainnet, `tb` for testnet. A
   /// decoded one is in lowercase.
@@ -503,6 +509,8 @@ class _SegwitDecoder extends Converter<String, SegwitAddress> {
 ///
 /// [bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
 /// [bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
+///
+/// {@category Addresses and identifiers}
 final class SegwitCodec extends Codec<SegwitAddress, String> {
   @override
   final Converter<SegwitAddress, String> encoder;

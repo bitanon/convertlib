@@ -19,6 +19,8 @@ Base62Codec _codecFromParameters({bool lowerFirst = false}) =>
 /// Each leading zero byte is encoded as `0`, so `[0, 0, 255]` encodes to
 /// `0047` with the [Base62Codec.standard] alphabet. The encoding takes time
 /// quadratic in the [input] length.
+///
+/// {@category Byte encodings}
 String toBase62(
   List<int> input, {
   Base62Codec? codec,
@@ -38,6 +40,8 @@ String toBase62(
 /// - If [lowerFirst] is true, the [Base62Codec.lowerFirst] alphabet is used.
 /// - [codec] is the [Base62Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 Uint8List toBase62Bytes(
   List<int> input, {
   Base62Codec? codec,
@@ -64,6 +68,8 @@ Uint8List toBase62Bytes(
 /// case-sensitive, and there is no padding. The decoding takes time quadratic
 /// in the [input] length. Limit the length of untrusted input: a megabyte
 /// can take minutes.
+///
+/// {@category Byte encodings}
 Uint8List fromBase62(
   String input, {
   Base62Codec? codec,
@@ -78,6 +84,8 @@ Uint8List fromBase62(
 ///
 /// This is the non-throwing counterpart of [fromBase62]. See [fromBase62] for
 /// the meaning of [lowerFirst] and [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase62(
   String input, {
   Base62Codec? codec,

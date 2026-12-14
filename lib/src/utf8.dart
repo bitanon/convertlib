@@ -19,6 +19,8 @@ UTF8Codec _codecFromParameters({bool allowMalformed = false}) =>
 ///
 /// Unlike the encoder from `dart:convert`, which replaces unpaired surrogates
 /// with the replacement character `U+FFFD`, this implementation rejects them.
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:tryInline')
 Uint8List toUtf8(
@@ -39,6 +41,8 @@ Uint8List toUtf8(
 /// Throws:
 /// - [FormatException] if the [input] is not a valid UTF-8 octet sequence,
 ///   unless [allowMalformed] is true.
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:tryInline')
 String fromUtf8(
@@ -55,6 +59,8 @@ String fromUtf8(
 ///
 /// This is the non-throwing counterpart of [fromUtf8]. See [fromUtf8] for the
 /// meaning of [allowMalformed] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromUtf8(
   List<int> input, {
   bool allowMalformed = false,

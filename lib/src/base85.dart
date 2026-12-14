@@ -19,6 +19,8 @@ import 'codecs/base85/base85.dart';
 ///
 /// Each group of 4 bytes is written as 5 characters, and a final group of 1
 /// to 3 bytes as 2 to 4 characters.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 String toBase85(
   List<int> input, {
@@ -39,6 +41,8 @@ String toBase85(
 /// Throws:
 /// - [FormatException] if the [codec] limits the input length, and the
 ///   [input] does not fit.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List toBase85Bytes(
   List<int> input, {
@@ -57,6 +61,8 @@ Uint8List toBase85Bytes(
 /// - [FormatException] if the [input] contains a character outside the
 ///   alphabet, a group that does not fit in 4 bytes, or a length the [codec]
 ///   does not accept (a final group of 1 character, for example).
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List fromBase85(
   String input, {
@@ -69,6 +75,8 @@ Uint8List fromBase85(
 ///
 /// This is the non-throwing counterpart of [fromBase85]. See [fromBase85] for
 /// the meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase85(
   String input, {
   Base85Codec codec = Base85Codec.standard,

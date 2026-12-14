@@ -125,12 +125,16 @@ you need:
 | Multibase, or a codec a constructor makes          | Its function or class: `toMultibase`, `Base64Codec.wrapped(...)`   |
 | A stream converted as it arrives                   | The class's converter: `Base64Codec.standard.encoder.bind(stream)` |
 
-The [Streaming](../../README.md#streaming) recipe in the README shows a stream
-end to end.
+[Streaming and large inputs](streaming.md) shows a stream end to end.
 
 ## Next
 
+- [Text and character encodings](text-and-charsets.md): why text is not
+  bytes, and which encoding to use.
 - [Choosing a codec](choosing-a-codec.md): which format and variant to use.
 - [Errors and untrusted input](errors-and-untrusted-input.md): what decoders
   accept, what they throw, and how to handle secrets.
-- [Vocabulary](../vocabulary.md): the words these guides use.
+- [Codecs at run time](codecs-at-run-time.md): the `Codecs` enum in full.
+- [Vocabulary](vocabulary.md): the words these guides use.
+
+[All guides](README.md) · Next: [Text and character encodings](text-and-charsets.md)

@@ -1,0 +1,24 @@
+dartdoc:
+  categoryOrder:
+    - "Byte encodings"
+    - "Text encodings"
+    - "Addresses and identifiers"
+    - "Password hashes"
+    - "Codecs by name"
+    - "Bytes and words"
+    - "Building blocks"
+  categories:
+    "Byte encodings":
+      markdown: guides/choosing-a-codec.md
+    "Text encodings":
+      markdown: guides/text-and-charsets.md
+    "Addresses and identifiers":
+      markdown: guides/addresses-and-identifiers.md
+    "Password hashes":
+      markdown: guides/password-hash-strings.md
+    "Codecs by name":
+      markdown: guides/codecs-at-run-time.md
+    "Bytes and words":
+      markdown: guides/bytes-and-words.md
+    "Building blocks":
+      markdown: guides/custom-codecs.md

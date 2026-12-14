@@ -12,6 +12,8 @@ part of 'base64.dart';
 ///
 /// Every intermediate value stays within 8 bits, so it is safe on the
 /// JavaScript platform.
+///
+/// {@category Byte encodings}
 final class Base64Decoder extends AlphabetDecoder {
   /// Creates a new [Base64Decoder] instance.
   ///

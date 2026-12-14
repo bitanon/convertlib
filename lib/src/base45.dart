@@ -13,6 +13,8 @@ import 'codecs/base45.dart';
 ///
 /// Each group of 2 bytes is written as 3 characters, and a final single byte
 /// as 2 characters.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 String toBase45(
   List<int> input, {
@@ -28,6 +30,8 @@ String toBase45(
 /// Parameters:
 /// - [input] is a sequence of 8-bit integers.
 /// - [codec] is the [Base45Codec] to use. Default: [Base45Codec.standard].
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List toBase45Bytes(
   List<int> input, {
@@ -46,6 +50,8 @@ Uint8List toBase45Bytes(
 ///   alphabet (lowercase letters included), a group of 3 characters above
 ///   65535, a final group of 2 characters above 255, or a final group of 1
 ///   character.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List fromBase45(
   String input, {
@@ -58,6 +64,8 @@ Uint8List fromBase45(
 ///
 /// This is the non-throwing counterpart of [fromBase45]. See [fromBase45] for
 /// the meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase45(
   String input, {
   Base45Codec codec = Base45Codec.standard,

@@ -14,6 +14,8 @@ import 'uint8.dart';
 /// whose offset is a multiple of 4 is a view: it shares memory with [data], so
 /// changing one changes the other, and it may cover only part of its
 /// buffer. Anything else is a new list, as from [toUint32List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint32List asUint32List(
@@ -39,6 +41,8 @@ Uint32List asUint32List(
 /// Words are little-endian unless [msbFirst] is true. The result always has
 /// its own buffer, so changing it never changes [data]. For a view of the
 /// bytes of [data] where one is possible, use [asUint32List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint32List toUint32List(
@@ -68,6 +72,8 @@ Uint32List toUint32List(
 /// Bytes are little-endian unless [msbFirst] is true. The little-endian
 /// result is a view that shares memory with [words]; the big-endian one is
 /// a new list.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint8List fromUint32Words(

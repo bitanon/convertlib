@@ -9,6 +9,8 @@ export 'codecs/crypt/crypt.dart';
 /// with [PHC string format][phc]
 ///
 /// [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
+///
+/// {@category Password hashes}
 const crypt = CryptFormat();
 
 /// Encodes [input] into a PHC / Modular Crypt Format string.
@@ -18,6 +20,8 @@ const crypt = CryptFormat();
 ///
 /// Throws:
 /// - [ArgumentError] if any field of [input] is invalid.
+///
+/// {@category Password hashes}
 String toCrypt(CryptData input) {
   return crypt.encoder.convert(input);
 }
@@ -31,6 +35,8 @@ String toCrypt(CryptData input) {
 /// - [FormatException] if [input] is not a well-formed crypt string, or a
 ///   field has a character it does not allow. The message names the field,
 ///   not its value.
+///
+/// {@category Password hashes}
 CryptData fromCrypt(String input) {
   return crypt.decoder.convert(input);
 }

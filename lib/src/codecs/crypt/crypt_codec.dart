@@ -26,6 +26,8 @@ import 'crypt_data.dart';
 /// fields are not split into their MCF meanings.
 ///
 /// [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
+///
+/// {@category Password hashes}
 final class CryptFormat extends Codec<CryptData, String> {
   /// Creates a new [CryptFormat] instance.
   const CryptFormat();
@@ -38,6 +40,8 @@ final class CryptFormat extends Codec<CryptData, String> {
 }
 
 /// The encoder used by the [CryptFormat] codec
+///
+/// {@category Password hashes}
 final class CryptEncoder extends Converter<CryptData, String> {
   /// Creates a new [CryptEncoder] instance.
   const CryptEncoder();
@@ -68,6 +72,8 @@ final class CryptEncoder extends Converter<CryptData, String> {
 }
 
 /// The decoder used by the [CryptFormat] codec
+///
+/// {@category Password hashes}
 final class CryptDecoder extends Converter<String, CryptData> {
   /// Creates a new [CryptDecoder] instance.
   const CryptDecoder();

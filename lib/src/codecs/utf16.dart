@@ -28,6 +28,8 @@ import '../core/codec.dart';
 /// input is written as it is. Based on [RFC-2781][rfc].
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc2781
+///
+/// {@category Text encodings}
 final class UTF16Encoder extends BitEncoder {
   /// Whether each code unit is written with its low byte first.
   final bool littleEndian;
@@ -200,6 +202,8 @@ bool _notBytes(int a, int b) =>
 /// byte, decodes to `U+FFFD`.
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc2781
+///
+/// {@category Text encodings}
 final class UTF16Decoder extends BitDecoder {
   /// Whether each code unit has its low byte first, unless a byte order mark
   /// says otherwise.
@@ -459,6 +463,8 @@ class _UTF16DecoderSink extends ChunkedSink {
 /// [bigEndian], [littleEndian] and [standard] for the codec instances, or
 /// create one for any other combination of byte order, byte order mark and
 /// malformed input handling.
+///
+/// {@category Text encodings}
 final class UTF16Codec extends IterableCodec {
   // The options as bits: 4 little-endian, 2 byte order mark, 1 lenient. It
   // is the index of the decoder, and without bit 1, of the encoder.

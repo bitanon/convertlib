@@ -14,6 +14,8 @@ import 'uint8.dart';
 /// whose offset is even is a view: it shares memory with [data], so
 /// changing one changes the other, and it may cover only part of its
 /// buffer. Anything else is a new list, as from [toUint16List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint16List asUint16List(Iterable<int> data, {bool msbFirst = false}) {
@@ -36,6 +38,8 @@ Uint16List asUint16List(Iterable<int> data, {bool msbFirst = false}) {
 /// Words are little-endian unless [msbFirst] is true. The result always has
 /// its own buffer, so changing it never changes [data]. For a view of the
 /// bytes of [data] where one is possible, use [asUint16List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint16List toUint16List(
@@ -66,6 +70,8 @@ Uint16List toUint16List(
 /// Bytes are little-endian unless [msbFirst] is true. The little-endian
 /// result is a view that shares memory with [words]; the big-endian one is
 /// a new list.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 @pragma('dart2js:prefer-inline')
 Uint8List fromUint16Words(Uint16List words, {bool msbFirst = false}) {

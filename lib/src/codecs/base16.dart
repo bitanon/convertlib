@@ -28,6 +28,8 @@ const List<int> _lower = [
 /// used.
 ///
 /// Get an instance from [Base16Codec.upper] or [Base16Codec.lower].
+///
+/// {@category Byte encodings}
 final class Base16Encoder extends ByteEncoder {
   /// The character codes of the 16 digits, for the 4-bit values 0 to 15.
   final List<int> alphabet;
@@ -82,6 +84,8 @@ const _base16Decoding = <int>[
 ///
 /// Get an instance from [Base16Codec.upper] or [Base16Codec.lower]; both
 /// decode the same way.
+///
+/// {@category Byte encodings}
 final class Base16Decoder extends ByteDecoder {
   const Base16Decoder._() : super(bits: 4);
 
@@ -167,6 +171,8 @@ final class Base16Decoder extends ByteDecoder {
 /// Encodes and decodes 8-bit byte sequences as Base-16 (hexadecimal) text.
 ///
 /// See [upper] and [lower] for the available alphabet variants.
+///
+/// {@category Byte encodings}
 final class Base16Codec extends IterableCodec {
   @override
   final Base16Encoder encoder;

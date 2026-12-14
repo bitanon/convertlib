@@ -20,6 +20,8 @@ ASCIICodec _codecFromParameters({bool allowMalformed = false}) =>
 /// - [FormatException] if the [input] has a character above `U+007F`.
 ///
 /// [spec]: https://datatracker.ietf.org/doc/html/rfc20
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 Uint8List toAscii(
   String input, {
@@ -40,6 +42,8 @@ Uint8List toAscii(
 ///   [allowMalformed] is true.
 ///
 /// [spec]: https://datatracker.ietf.org/doc/html/rfc20
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 String fromAscii(
   List<int> input, {
@@ -55,6 +59,8 @@ String fromAscii(
 ///
 /// This is the non-throwing counterpart of [fromAscii]. See [fromAscii] for the
 /// meaning of [allowMalformed] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromAscii(
   List<int> input, {
   bool allowMalformed = false,

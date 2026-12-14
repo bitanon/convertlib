@@ -12,6 +12,7 @@ where the two disagree.
 | integration | `cd test_integration && dart pub get && dart run main.dart`, then `dart run tool/check_integration_api.dart` | always |
 | wasm | `dart test -P wasm -j 2`: it may run beside the vm and node runs, never beside another dart command | always |
 | fuzz | multi-seed differential sweep (below) | a codec or table changed; releases |
+| API docs | `dart doc --output build/doc` must report 0 warnings and the seven category pages under `build/doc/topics/` | a doc comment, `{@category}`, a guide named in `dartdoc_options.yaml`, or that file changed |
 
 ## Fuzz gate
 

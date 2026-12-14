@@ -10,6 +10,8 @@ import 'chunked.dart';
 /// [alphabet] lookup table, optionally appending a [padding] character.
 ///
 /// This backs the alphabet-based codecs such as Base-32 and Base-64.
+///
+/// {@category Building blocks}
 class AlphabetEncoder extends ByteEncoder {
   /// The lookup table mapping each output word value to its character code.
   final List<int> alphabet;
@@ -112,6 +114,8 @@ class AlphabetEncoder extends ByteEncoder {
 /// an [alphabet] lookup table before regrouping the bits.
 ///
 /// This backs the alphabet-based codecs such as Base-32 and Base-64.
+///
+/// {@category Building blocks}
 class AlphabetDecoder extends ByteDecoder {
   /// The reverse lookup table mapping a character code to its word value, with
   /// `-1` for character codes that are not part of the alphabet.

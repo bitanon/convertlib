@@ -19,6 +19,8 @@ import 'codecs/utf32.dart';
 ///   pair.
 ///
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+///
+/// {@category Text encodings}
 Uint8List toUtf32(
   String input, {
   bool littleEndian = false,
@@ -49,6 +51,8 @@ Uint8List toUtf32(
 ///   outside `0..255`, unless [allowMalformed] is true.
 ///
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+///
+/// {@category Text encodings}
 String fromUtf32(
   List<int> input, {
   bool littleEndian = false,
@@ -66,6 +70,8 @@ String fromUtf32(
 ///
 /// This is the non-throwing counterpart of [fromUtf32]. See [fromUtf32] for
 /// the meaning of [littleEndian], [bom], [allowMalformed] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromUtf32(
   List<int> input, {
   bool littleEndian = false,

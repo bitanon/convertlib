@@ -15,6 +15,8 @@ import 'uint8.dart';
 /// whose offset is a multiple of 8 is a view: it shares memory with [data],
 /// so changing one changes the other, and it may cover only part of its
 /// buffer. Anything else is a new list, as from [toUint64List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 Uint64List asUint64List(
   Iterable<int> data, {
@@ -40,6 +42,8 @@ Uint64List asUint64List(
 /// set reads as a negative `int` (the same 64 bits). The result always has its
 /// own buffer, so changing it never changes [data]. For a view of the bytes of
 /// [data] where one is possible, use [asUint64List].
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 Uint64List toUint64List(
   Iterable<int> data, {
@@ -72,6 +76,8 @@ Uint64List toUint64List(
 /// Bytes are little-endian unless [msbFirst] is true. The little-endian
 /// result is a view that shares memory with [words]; the big-endian one is
 /// a new list.
+///
+/// {@category Bytes and words}
 @pragma('vm:prefer-inline')
 Uint8List fromUint64Words(
   Uint64List words, {

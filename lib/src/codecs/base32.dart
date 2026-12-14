@@ -161,6 +161,8 @@ const _base32DecodingWordSafe = [
 /// Every intermediate value stays within 8 bits and every result within 5 bits,
 /// so no 40-bit accumulator is used and the code is safe on the JavaScript
 /// platform (where `<<` operates on 32-bit integers).
+///
+/// {@category Byte encodings}
 final class Base32Encoder extends AlphabetEncoder {
   /// Creates a new [Base32Encoder] instance.
   ///
@@ -259,6 +261,8 @@ final class Base32Encoder extends AlphabetEncoder {
 ///
 /// Every intermediate value stays within 8 bits, so it is safe on the
 /// JavaScript platform (where `<<` operates on 32-bit integers).
+///
+/// {@category Byte encodings}
 final class Base32Decoder extends AlphabetDecoder {
   /// Creates a new [Base32Decoder] instance.
   ///
@@ -491,6 +495,8 @@ final class Base32Decoder extends AlphabetDecoder {
 /// [standardNoPadding] (RFC 4648), [lowercase] and [lowercaseNoPadding], [hex]
 /// and [hexLower] (base32hex), [crockford], [geohash], [z] (z-base-32), and
 /// [wordSafe].
+///
+/// {@category Byte encodings}
 final class Base32Codec extends IterableCodec {
   @override
   final Base32Encoder encoder;

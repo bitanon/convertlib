@@ -20,6 +20,8 @@ part 'base64_wrapped_encoder.dart';
 /// [standardNoPadding] (RFC 4648), [urlSafe] and [urlSafeNoPadding],
 /// [bcrypt], [imap] (RFC 3501), and the line-wrapped [mime] (RFC 2045) and
 /// [pem] (RFC 7468). [Base64Codec.wrapped] makes other line-wrapped codecs.
+///
+/// {@category Byte encodings}
 final class Base64Codec extends IterableCodec {
   @override
   final Base64Encoder encoder;

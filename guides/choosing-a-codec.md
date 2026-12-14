@@ -98,7 +98,7 @@ values too.
 Each family has variants, as `static const` instances of its class. Pick
 one with a flag of the function, or pass the instance as `codec:`. Each
 instance is also a `Codecs` value, such as `Codecs.base32Crockford`. The
-[Variants](../../README.md#-variants) tables in the README list every
+[Variants](../README.md#-variants) tables in the README list every
 alphabet. The choices that matter most:
 
 - **Padding.** Base-32 and Base-64 pad their output with `=` to a whole
@@ -115,3 +115,5 @@ alphabet. The choices that matter most:
   length, pass `Base64Codec.wrapped(...)` as `codec:`.
 - **Byte order.** `toUtf16` and `toUtf32` write big-endian units with no
   byte order mark. `littleEndian: true` and `bom: true` change that.
+
+[All guides](README.md) · Next: [Errors and untrusted input](errors-and-untrusted-input.md)

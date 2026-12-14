@@ -15,6 +15,8 @@ Base16Codec _codecFromParameters({bool upper = false}) =>
 /// - If [upper] is true, the uppercase standard alphabet is used.
 /// - [codec] is the [Base16Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 String toHex(
   List<int> input, {
   Base16Codec? codec,
@@ -35,6 +37,8 @@ String toHex(
 /// - If [upper] is true, the uppercase standard alphabet is used.
 /// - [codec] is the [Base16Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 Uint8List toHexBytes(
   List<int> input, {
   Base16Codec? codec,
@@ -57,6 +61,8 @@ Uint8List toHexBytes(
 /// This implementation can handle both uppercase and lowercase alphabets. An
 /// odd-length [input] is decoded as if a `0` were prepended, so `abc` decodes
 /// to `[0x0a, 0xbc]`.
+///
+/// {@category Byte encodings}
 Uint8List fromHex(
   String input, {
   Base16Codec? codec,
@@ -70,6 +76,8 @@ Uint8List fromHex(
 ///
 /// This is the non-throwing counterpart of [fromHex]. See [fromHex] for the
 /// meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromHex(
   String input, {
   Base16Codec? codec,

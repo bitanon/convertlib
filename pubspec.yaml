@@ -4,7 +4,7 @@ description: Fast, lenient codecs for Base2/8/16/32/36/45/58/62/64/85,
   BigInt, and the PHC/crypt format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
-version: 4.4.1
+version: 4.4.2
 
 topics:
   - encoding
@@ -12,6 +12,14 @@ topics:
   - multibase
   - charset
   - base64
+
+screenshots:
+  - description: A tour of convertlib in a terminal, with bytes as Base-N
+      text, a Punycode domain, a SegWit address and a PHC string.
+    path: screenshots/showcase.png
+  - description: Encoding speed against other Dart packages, as GitHub shows
+      BENCHMARK.md.
+    path: screenshots/benchmark.png
 
 environment:
   sdk: ^3.0.0

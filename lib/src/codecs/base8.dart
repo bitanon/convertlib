@@ -214,6 +214,8 @@ class _Base8Decoder extends ByteDecoder {
 /// Encodes and decodes 8-bit byte sequences as Base-8 (octal) text.
 ///
 /// See [standard] for the only alphabet variant.
+///
+/// {@category Byte encodings}
 final class Base8Codec extends IterableCodec {
   @override
   final ByteEncoder encoder;

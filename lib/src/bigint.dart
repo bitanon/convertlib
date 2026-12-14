@@ -20,6 +20,8 @@ BigIntCodec _codecFromParameters({bool msbFirst = false}) =>
 ///
 /// Throws:
 /// - [FormatException] when the [input] is empty.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 BigInt toBigInt(
   Iterable<int> input, {
@@ -42,6 +44,8 @@ BigInt toBigInt(
 ///
 /// Throws:
 /// - [FormatException] when the [input] is negative.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List fromBigInt(
   BigInt input, {
@@ -57,6 +61,8 @@ Uint8List fromBigInt(
 ///
 /// This is the non-throwing counterpart of [fromBigInt]. See [fromBigInt] for
 /// the meaning of [codec] and [msbFirst].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBigInt(
   BigInt input, {
   BigIntCodec? codec,

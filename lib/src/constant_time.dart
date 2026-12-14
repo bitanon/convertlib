@@ -22,6 +22,8 @@ const bool _web = identical(0, 0.0);
 ///
 /// Parameters:
 /// - [a] and [b] are the byte sequences to compare.
+///
+/// {@category Bytes and words}
 bool constantTimeEquals(List<int> a, List<int> b) {
   int n = a.length;
   if (n != b.length) {

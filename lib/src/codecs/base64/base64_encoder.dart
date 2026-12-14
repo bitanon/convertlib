@@ -8,6 +8,8 @@ part of 'base64.dart';
 /// Processes the input 3 bytes at a time into 4 characters, writing directly
 /// into a single correctly-sized (and, if applicable, padded) output buffer.
 /// This avoids the multiple regroup/lookup/pad passes of the generic engine.
+///
+/// {@category Byte encodings}
 final class Base64Encoder extends AlphabetEncoder {
   /// Creates a new [Base64Encoder] instance.
   ///

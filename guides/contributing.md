@@ -2,7 +2,7 @@
 
 How to set up convertlib, the checks every change passes, and the places a
 new codec touches. [Architecture](architecture.md) explains the code, and
-[AGENTS.md](../../AGENTS.md) holds every rule in full, for people and coding
+[AGENTS.md](../AGENTS.md) holds every rule in full, for people and coding
 agents alike.
 
 ## Set up
@@ -100,13 +100,15 @@ flowchart TD
 6. **Tests.** One file with the six groups: encoding known answers,
    decoding known answers, the alphabet, round trip, paths agree, and
    rejection. Then a test against the reference in `test/compare/`.
+   [Testing](testing.md) explains each group.
 7. **README.** A row in "Supported codecs", and the variants in the
    Variants tables.
 8. **CHANGELOG.** A bullet under `# _next_`.
 9. **Showcase.** Calls in `example/convertlib_example.dart`, and in
    `test_integration/src/` for every new function, instance and option.
 10. **Benchmark.** A `benchmark/<name>.dart`, and its rows in
-    `benchmark/benchmark.dart`.
+    `benchmark/benchmark.dart`, as [Benchmarking](benchmarking.md#add-a-benchmark)
+    describes.
 
 ## Speed
 
@@ -120,6 +122,7 @@ dart run benchmark/benchmark.dart --quick --filter='Base-64 /'
 
 `BENCHMARK.md` and the README tables are regenerated from one reference
 machine only, so leave them to the maintainer.
+[Benchmarking](benchmarking.md) covers measuring a change in full.
 
 ## CHANGELOG
 
@@ -134,5 +137,15 @@ benchmark results get none. A released `# X.Y.Z` section is never edited.
   markers. Change the file, run it, and copy it into the README block.
 - Check every alphabet string and every output a doc shows by running the
   code.
-- The guides live in `docs/`, listed in [docs/README.md](../README.md), and
-  bitanon.dev builds a page from each.
+- The guides live in `guides/`, listed in [guides/README.md](README.md),
+  and bitanon.dev builds a page from each. Seven of them are also the
+  pages of the API reference's categories, set in `dartdoc_options.yaml`.
+  Every public element names its category in a `{@category ...}` line at
+  the end of its doc comment, so give a new one the category of its
+  neighbors.
+- `screenshots/` holds the images pub.dev shows (`screenshots:` in
+  `pubspec.yaml`), the first of which the README shows too. They are
+  captured from real runs with a transparent page, for light and dark
+  themes. Capture them again when the output they show changes.
+
+[All guides](README.md) · Next: [Testing](testing.md)

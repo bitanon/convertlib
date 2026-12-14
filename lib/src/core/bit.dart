@@ -38,6 +38,8 @@ void _checkWidths(int sb, int tb) {
 /// outside these limits.
 ///
 /// This is the shared engine behind the fixed-width base codecs.
+///
+/// {@category Building blocks}
 abstract class BitEncoder extends BitConverter {
   /// Creates a new [BitEncoder] instance.
   const BitEncoder();
@@ -102,6 +104,8 @@ abstract class BitEncoder extends BitConverter {
 /// outside these limits.
 ///
 /// This is the shared engine behind the fixed-width base codecs.
+///
+/// {@category Building blocks}
 abstract class BitDecoder extends BitConverter {
   /// Creates a new [BitDecoder] instance.
   const BitDecoder();

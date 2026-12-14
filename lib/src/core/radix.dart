@@ -19,6 +19,8 @@ import 'radix_convert.dart' if (dart.library.io) 'radix_convert_io.dart';
 /// [alphabet], which keeps the leading zeros that a number would drop. There
 /// is no padding. The output length is not fixed, and encoding takes time
 /// quadratic in the input length.
+///
+/// {@category Building blocks}
 class RadixEncoder extends ByteEncoder {
   /// The character code of each digit value; its length is the radix, from 2
   /// to 256.
@@ -53,6 +55,8 @@ class RadixEncoder extends ByteEncoder {
 ///
 /// Each leading character of value zero decodes to a zero byte. Decoding
 /// takes time quadratic in the input length.
+///
+/// {@category Building blocks}
 class RadixDecoder extends ByteDecoder {
   /// The digit value of each character code, or -1 if the character is not
   /// in the alphabet. Character codes past its end are not in the alphabet.

@@ -19,6 +19,8 @@ import '../core/codec.dart';
 /// [Unicode Standard, section 3.9][u39].
 ///
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+///
+/// {@category Text encodings}
 final class UTF32Encoder extends BitEncoder {
   /// Whether each code unit is written with its low byte first.
   final bool littleEndian;
@@ -193,6 +195,8 @@ bool _notBytes4(int a, int b, int c, int d) =>
 /// to 3 bytes left at the end, decode to `U+FFFD`.
 ///
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+///
+/// {@category Text encodings}
 final class UTF32Decoder extends BitDecoder {
   /// Whether each code unit has its low byte first, unless a byte order mark
   /// says otherwise.
@@ -443,6 +447,8 @@ class _UTF32DecoderSink extends ChunkedSink {
 /// handling.
 ///
 /// [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+///
+/// {@category Text encodings}
 final class UTF32Codec extends IterableCodec {
   // The options as bits: 4 little-endian, 2 byte order mark, 1 lenient. It
   // is the index of the decoder, and without bit 1, of the encoder.

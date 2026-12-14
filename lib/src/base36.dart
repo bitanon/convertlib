@@ -18,6 +18,8 @@ Base36Codec _codecFromParameters({bool upper = false}) =>
 ///
 /// Each leading zero byte is encoded as `0`, so `[0, 0, 255]` encodes to
 /// `0073`. The encoding takes time quadratic in the [input] length.
+///
+/// {@category Byte encodings}
 String toBase36(
   List<int> input, {
   Base36Codec? codec,
@@ -37,6 +39,8 @@ String toBase36(
 /// - If [upper] is true, the [Base36Codec.upper] alphabet is used.
 /// - [codec] is the [Base36Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 Uint8List toBase36Bytes(
   List<int> input, {
   Base36Codec? codec,
@@ -60,6 +64,8 @@ Uint8List toBase36Bytes(
 /// `[0, 0, 255]`. Decoding accepts both cases, and there is no padding. The
 /// decoding takes time quadratic in the [input] length. Limit the length of
 /// untrusted input: a megabyte can take minutes.
+///
+/// {@category Byte encodings}
 Uint8List fromBase36(
   String input, {
   Base36Codec codec = Base36Codec.standard,
@@ -71,6 +77,8 @@ Uint8List fromBase36(
 ///
 /// This is the non-throwing counterpart of [fromBase36]. See [fromBase36] for
 /// the meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase36(
   String input, {
   Base36Codec codec = Base36Codec.standard,

@@ -15,6 +15,8 @@ import 'codecs/multibase.dart';
 ///   [Multibase.base64] (prefix `m`).
 ///
 /// [spec]: https://github.com/multiformats/multibase
+///
+/// {@category Addresses and identifiers}
 String toMultibase(List<int> input, Multibase base) => base.encode(input);
 
 /// Decodes [multibase][spec] text to 8-bit integer sequence, in the encoding
@@ -41,6 +43,8 @@ String toMultibase(List<int> input, Multibase base) => base.encode(input);
 ///   the [input], which may be a secret.
 ///
 /// [spec]: https://github.com/multiformats/multibase
+///
+/// {@category Addresses and identifiers}
 Uint8List fromMultibase(String input, {Iterable<Multibase>? bases}) {
   final base = Multibase.of(input);
   if (base == null) {
@@ -60,6 +64,8 @@ Uint8List fromMultibase(String input, {Iterable<Multibase>? bases}) {
 /// [fromMultibase] for the meaning of [bases].
 ///
 /// [spec]: https://github.com/multiformats/multibase
+///
+/// {@category Addresses and identifiers}
 Uint8List? tryFromMultibase(String input, {Iterable<Multibase>? bases}) {
   try {
     return fromMultibase(input, bases: bases);

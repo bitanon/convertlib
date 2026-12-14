@@ -16,6 +16,8 @@ import 'codecs/base8.dart';
 /// ```dart
 /// toBigInt(input).toRadixString(8)
 /// ```
+///
+/// {@category Byte encodings}
 String toOctal(
   List<int> input, {
   Base8Codec codec = Base8Codec.standard,
@@ -32,6 +34,8 @@ String toOctal(
 /// Parameters:
 /// - [input] is a sequence of 8-bit integers.
 /// - [codec] is the [Base8Codec] to use. Default: [Base8Codec.standard].
+///
+/// {@category Byte encodings}
 Uint8List toOctalBytes(
   List<int> input, {
   Base8Codec codec = Base8Codec.standard,
@@ -58,6 +62,8 @@ Uint8List toOctalBytes(
 /// ```dart
 /// fromBigInt(BigInt.parse(input, radix: 8));
 /// ```
+///
+/// {@category Byte encodings}
 Uint8List fromOctal(
   String input, {
   Base8Codec codec = Base8Codec.standard,
@@ -70,6 +76,8 @@ Uint8List fromOctal(
 ///
 /// This is the non-throwing counterpart of [fromOctal]. See [fromOctal] for the
 /// meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromOctal(
   String input, {
   Base8Codec codec = Base8Codec.standard,

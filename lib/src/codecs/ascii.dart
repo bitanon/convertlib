@@ -12,6 +12,8 @@ import 'single_byte.dart';
 /// `0..127` is one byte. Based on [RFC-20][rfc].
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc20
+///
+/// {@category Text encodings}
 final class ASCIIEncoder extends BitEncoder {
   /// Creates a new [ASCIIEncoder] instance.
   const ASCIIEncoder();
@@ -50,6 +52,8 @@ final class ASCIIEncoder extends BitEncoder {
 /// of one character. Based on [RFC-20][rfc].
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc20
+///
+/// {@category Text encodings}
 final class ASCIIDecoder extends BitDecoder {
   /// Whether an input value outside `0..127` decodes to `U+FFFD` instead of
   /// throwing a [FormatException].
@@ -105,6 +109,8 @@ final class ASCIIDecoder extends BitDecoder {
 /// instances.
 ///
 /// [rfc]: https://datatracker.ietf.org/doc/html/rfc20
+///
+/// {@category Text encodings}
 final class ASCIICodec extends IterableCodec {
   @override
   final ASCIIEncoder encoder;

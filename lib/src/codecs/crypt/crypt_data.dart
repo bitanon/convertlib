@@ -10,6 +10,8 @@ import 'crypt_check.dart';
 
 /// A parsed PHC / Modular Crypt Format string: an algorithm [id] with an
 /// optional [version], [params], [salt], and [hash].
+///
+/// {@category Password hashes}
 class CryptData {
   /// The symbolic name for the hash function.
   final String id;

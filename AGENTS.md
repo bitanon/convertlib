@@ -72,6 +72,26 @@ read `plugins/dart/skills/<name>/SKILL.md` there, or in a sibling checkout at
 `../agent-skills`. Each shared skill reads this repository's notes in
 `.claude/<skill>-notes.md`, such as `.claude/optimize-notes.md`.
 
+## Docs and screenshots
+
+- `guides/`: user and contributor guides, beginner to advanced, indexed
+  by `guides/README.md`; bitanon.dev builds a page from each. `doc/` is
+  only dartdoc output. Every guide ends with an "[All guides](README.md) ·
+  Next: ..." line in the index's order. A guide's code is run before it is
+  written down, and its outputs are the ones printed.
+- `dartdoc_options.yaml` makes seven guides the pages of the API's
+  categories (Byte encodings, Text encodings, Addresses and identifiers,
+  Password hashes, Codecs by name, Bytes and words, Building blocks). Every
+  public top-level element ends its doc comment with a `{@category ...}`
+  line: give a new one the category of its file's neighbors, and update
+  the guide when it changes what the guide says.
+- `screenshots/`: the images pub.dev shows (`screenshots:` in
+  `pubspec.yaml`), captured from real output with a transparent page, for
+  light and dark themes: `showcase.png`, the output of
+  `example/showcase_example.dart` that the README shows too, and
+  `benchmark.png`, an excerpt of BENCHMARK.md's Encoding table. Capture
+  them again when that output or BENCHMARK.md changes.
+
 ## Architecture
 
 Three layers; put new code in the right one.

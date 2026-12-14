@@ -60,6 +60,8 @@ import 'codecs/utf8/utf8.dart';
 /// the others do.
 ///
 /// [iana]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+///
+/// {@category Codecs by name}
 enum Codecs<I, O> {
   /// Binary, with [Base2Codec.standard]: bytes to text.
   binary<List<int>, String>(Base2Codec.standard),
@@ -513,6 +515,8 @@ enum Codecs<I, O> {
 /// Name the values through [Codecs]. `Charset.utf8` compiles too, but so
 /// does `Charset.hex`, which is not a [Charset]: the alias names the type,
 /// and its static members are those of every [Codecs] value.
+///
+/// {@category Codecs by name}
 typedef Charset = Codecs<String, List<int>>;
 
 /// A byte encoding: a [Codecs] value that takes bytes and returns text, as
@@ -526,6 +530,8 @@ typedef Charset = Codecs<String, List<int>>;
 ///
 /// Name the values through [Codecs], as with [Charset]: `ByteEncoding.utf8`
 /// compiles, but is not a [ByteEncoding].
+///
+/// {@category Codecs by name}
 typedef ByteEncoding = Codecs<List<int>, String>;
 
 /// A transcoder: a [Codecs] value that takes text and returns text, as
@@ -539,4 +545,6 @@ typedef ByteEncoding = Codecs<List<int>, String>;
 ///
 /// Name the values through [Codecs], as with [Charset]: `Transcoder.hex`
 /// compiles, but is not a [Transcoder].
+///
+/// {@category Codecs by name}
 typedef Transcoder = Codecs<String, String>;

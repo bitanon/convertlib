@@ -29,6 +29,8 @@ Bech32Codec _codecFromParameters({bool m = false}) =>
 /// - [ArgumentError] if [hrp] is empty or has a character outside `!` to `~`,
 ///   or the result would be longer than the limit of the codec (90
 ///   characters, except for [Bech32Codec.lightning]).
+///
+/// {@category Addresses and identifiers}
 String toBech32(
   String hrp,
   List<int> data, {
@@ -53,6 +55,8 @@ String toBech32(
 /// - [FormatException] if [input] is longer than the limit of the codec, has
 ///   a character outside the alphabet, mixes cases, has no separator `1` or
 ///   an empty human-readable part, or its checksum is not valid.
+///
+/// {@category Addresses and identifiers}
 Bech32Data fromBech32(
   String input, {
   bool m = false,
@@ -67,6 +71,8 @@ Bech32Data fromBech32(
 ///
 /// This is the non-throwing counterpart of [fromBech32]. See [fromBech32] for
 /// the meaning of [m] and [codec].
+///
+/// {@category Addresses and identifiers}
 Bech32Data? tryFromBech32(
   String input, {
   bool m = false,
@@ -94,6 +100,8 @@ Bech32Data? tryFromBech32(
 /// Throws:
 /// - [ArgumentError] if the [version] or the length of the [program] is not
 ///   valid, or [hrp] is not a valid human-readable part.
+///
+/// {@category Addresses and identifiers}
 String toSegwitAddress(
   String hrp,
   int version,
@@ -116,6 +124,8 @@ String toSegwitAddress(
 ///   network prefix other than [hrp], uses the checksum of the wrong variant
 ///   for its version, or its version, program length or padding is not
 ///   valid.
+///
+/// {@category Addresses and identifiers}
 SegwitAddress fromSegwitAddress(
   String address, {
   String? hrp,
@@ -133,6 +143,8 @@ SegwitAddress fromSegwitAddress(
 ///
 /// This is the non-throwing counterpart of [fromSegwitAddress]. See
 /// [fromSegwitAddress] for the meaning of [hrp] and [codec].
+///
+/// {@category Addresses and identifiers}
 SegwitAddress? tryFromSegwitAddress(
   String address, {
   String? hrp,

@@ -15,6 +15,8 @@ import 'codecs/base58.dart';
 /// Each leading zero byte is encoded as the first character of the alphabet,
 /// so `[0, 0, 1]` encodes to `112` with the Bitcoin alphabet. The encoding
 /// takes time quadratic in the [input] length.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 String toBase58(
   List<int> input, {
@@ -31,6 +33,8 @@ String toBase58(
 /// - [input] is a sequence of 8-bit integers.
 /// - [codec] is the [Base58Codec] to use. Default: [Base58Codec.standard],
 ///   the Bitcoin alphabet.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List toBase58Bytes(
   List<int> input, {
@@ -54,6 +58,8 @@ Uint8List toBase58Bytes(
 /// case-sensitive, and there is no padding. The decoding takes time quadratic
 /// in the [input] length. Limit the length of untrusted input: a megabyte
 /// can take minutes.
+///
+/// {@category Byte encodings}
 @pragma('vm:prefer-inline')
 Uint8List fromBase58(
   String input, {
@@ -66,6 +72,8 @@ Uint8List fromBase58(
 ///
 /// This is the non-throwing counterpart of [fromBase58]. See [fromBase58] for
 /// the meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase58(
   String input, {
   Base58Codec codec = Base58Codec.standard,

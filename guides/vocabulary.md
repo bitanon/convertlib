@@ -137,3 +137,5 @@ flowchart LR
 - **Paths agree**: a test that `codec:` overrides the flags of a function,
   and that every kind of input list gives the same output.
 - **Fuzzing**: feeding random input to find a crash or a disagreement.
+
+[All guides](README.md)

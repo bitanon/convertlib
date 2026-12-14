@@ -6,6 +6,8 @@ import '../../base64.dart';
 import 'crypt_data.dart';
 
 /// Convenient builder for [CryptData].
+///
+/// {@category Password hashes}
 class CryptDataBuilder {
   /// The symbolic name of the hash function.
   final String id;

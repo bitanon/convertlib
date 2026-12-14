@@ -34,6 +34,8 @@ QuotedPrintableCodec _codecFromParameters({
 ///
 /// [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
 /// [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
+///
+/// {@category Byte encodings}
 String toQuotedPrintable(
   List<int> input, {
   bool binary = false,
@@ -58,6 +60,8 @@ String toQuotedPrintable(
 ///   ([QuotedPrintableCodec.header]). It overrides [binary].
 /// - [codec] overrides [binary] and [header] when given. Default:
 ///   [QuotedPrintableCodec.standard].
+///
+/// {@category Byte encodings}
 Uint8List toQuotedPrintableBytes(
   List<int> input, {
   bool binary = false,
@@ -89,6 +93,8 @@ Uint8List toQuotedPrintableBytes(
 ///
 /// [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
 /// [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
+///
+/// {@category Byte encodings}
 Uint8List fromQuotedPrintable(
   String input, {
   bool header = false,
@@ -103,6 +109,8 @@ Uint8List fromQuotedPrintable(
 ///
 /// This is the non-throwing counterpart of [fromQuotedPrintable]. See
 /// [fromQuotedPrintable] for the meaning of [header] and [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromQuotedPrintable(
   String input, {
   bool header = false,

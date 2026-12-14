@@ -73,6 +73,8 @@ const _base62DecodingLowerFirst = <int>[
 /// first. Text from one does not decode correctly with the other.
 ///
 /// [wiki]: https://en.wikipedia.org/wiki/Base62
+///
+/// {@category Byte encodings}
 final class Base62Codec extends IterableCodec {
   @override
   final RadixEncoder encoder;

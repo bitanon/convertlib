@@ -21,6 +21,8 @@ Base64Codec _codecFromParameters({
 /// - If [padding] is true, the output will have padding characters.
 /// - [codec] is the [Base64Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 String toBase64(
   List<int> input, {
   Base64Codec? codec,
@@ -52,6 +54,8 @@ String toBase64(
 /// - If [padding] is true, the output will have padding characters.
 /// - [codec] is the [Base64Codec] to use. It is derived from the other
 ///   parameters if not provided.
+///
+/// {@category Byte encodings}
 Uint8List toBase64Bytes(
   List<int> input, {
   Base64Codec? codec,
@@ -97,6 +101,8 @@ Uint8List toBase64Bytes(
 ///   `Zg`, `Zg=`, `Zg==`, and `Zg===` all decode to `[0x66]`.
 /// - Leftover zero bits that do not fill a byte are discarded without checking
 ///   the length, so `A` decodes to `[]` and `AAAAA` decodes to `[0, 0, 0]`.
+///
+/// {@category Byte encodings}
 Uint8List fromBase64(
   String input, {
   Base64Codec? codec,
@@ -111,6 +117,8 @@ Uint8List fromBase64(
 ///
 /// This is the non-throwing counterpart of [fromBase64]. See [fromBase64] for
 /// the meaning of [codec] and [padding].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBase64(
   String input, {
   Base64Codec? codec,

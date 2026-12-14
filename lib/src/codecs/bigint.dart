@@ -5,9 +5,13 @@ import 'dart:convert' show Codec, Converter;
 import 'dart:typed_data';
 
 /// A converter that encodes an 8-bit integer sequence into a [BigInt].
+///
+/// {@category Byte encodings}
 typedef BigIntEncoder = Converter<Iterable<int>, BigInt>;
 
 /// A converter that decodes a [BigInt] back into an 8-bit integer sequence.
+///
+/// {@category Byte encodings}
 typedef BigIntDecoder = Converter<BigInt, Uint8List>;
 
 // ========================================================
@@ -160,6 +164,8 @@ void _split(BigInt x, Uint8List out, int s, int c, bool msb, BigInt mask) {
 ///
 /// See [msbFirst] (big-endian) and [lsbFirst] (little-endian) for the two byte
 /// orderings.
+///
+/// {@category Byte encodings}
 final class BigIntCodec extends Codec<Iterable<int>, BigInt> {
   @override
   final BigIntEncoder encoder;

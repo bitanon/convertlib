@@ -102,6 +102,8 @@ const _base10 = _Codec(
 /// decoded bytes, not text.
 ///
 /// [spec]: https://github.com/multiformats/multibase
+///
+/// {@category Addresses and identifiers}
 enum Multibase {
   /// `0`: Base-2, each byte as 8 binary digits ([Base2Codec]).
   base2('0', 'base2', Base2Codec.standard),

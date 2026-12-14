@@ -33,6 +33,8 @@ int join64(int hi, int lo) => hi * _p32 + lo;
 /// [truncate], the low [length] bytes of [value] are kept.
 ///
 /// On the web, an `int` is exact only up to 2^53, and so is the result.
+///
+/// {@category Bytes and words}
 @pragma('dart2js:prefer-inline')
 Uint8List fromNumber(
   int value,
@@ -72,6 +74,8 @@ Uint8List fromNumber(
 /// On the VM, 8 bytes with the top bit set give a negative `int` (the same
 /// 64 bits). On the web, the result is the unsigned value, exact only up to
 /// 2^53.
+///
+/// {@category Bytes and words}
 @pragma('dart2js:prefer-inline')
 int toNumber(List<int> bytes, {bool msbFirst = false}) {
   final n = bytes.length;
@@ -96,6 +100,8 @@ int toNumber(List<int> bytes, {bool msbFirst = false}) {
 /// On the VM, a word with the top bit set is a negative `int` (the same 64
 /// bits). On the web, the result is the unsigned value, exact only up to
 /// 2^53. Throws a [RangeError] if the word does not lie inside [bytes].
+///
+/// {@category Bytes and words}
 @pragma('dart2js:prefer-inline')
 int readUint64(List<int> bytes, int offset, {bool msbFirst = false}) {
   if (offset < 0 || offset > bytes.length - 8) {
@@ -136,6 +142,8 @@ int readUint64(List<int> bytes, int offset, {bool msbFirst = false}) {
 ///
 /// On the web, [value] is exact only up to 2^53. Throws a [RangeError],
 /// writing nothing, if the word does not lie inside [bytes].
+///
+/// {@category Bytes and words}
 @pragma('dart2js:prefer-inline')
 void writeUint64(
   List<int> bytes,

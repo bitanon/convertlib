@@ -42,6 +42,8 @@ import 'utf8.dart' show fromUtf8;
 ///
 /// It also features convenient equality checks and utilities for converting
 /// and comparing digests across representations.
+///
+/// {@category Bytes and words}
 abstract class ByteCollector {
   /// Creates a new [ByteCollector].
   const ByteCollector();

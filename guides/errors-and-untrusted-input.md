@@ -140,3 +140,5 @@ back.fillRange(0, back.length, 0);
 
 The `as<Type>List` functions, such as `asUint8List`, return a view of their
 input when they can, so zeroing such a result zeroes the input too.
+
+[All guides](README.md) · Next: [Streaming and large inputs](streaming.md)

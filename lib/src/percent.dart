@@ -30,6 +30,8 @@ PercentCodec _codecFromParameters({
 ///   characters `A-Z`, `a-z`, `0-9` and `-._~`.
 ///
 /// [rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+///
+/// {@category Byte encodings}
 String toPercent(
   List<int> input, {
   bool component = false,
@@ -52,6 +54,8 @@ String toPercent(
 ///   overrides [component].
 /// - [codec] overrides [component] and [form] when given. Default:
 ///   [PercentCodec.standard].
+///
+/// {@category Byte encodings}
 Uint8List toPercentBytes(
   List<int> input, {
   bool component = false,
@@ -78,6 +82,8 @@ Uint8List toPercentBytes(
 ///   `%` that is not followed by two hexadecimal digits.
 ///
 /// [rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+///
+/// {@category Byte encodings}
 Uint8List fromPercent(
   String input, {
   bool form = false,
@@ -92,6 +98,8 @@ Uint8List fromPercent(
 ///
 /// This is the non-throwing counterpart of [fromPercent]. See [fromPercent]
 /// for the meaning of [form] and [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromPercent(
   String input, {
   bool form = false,

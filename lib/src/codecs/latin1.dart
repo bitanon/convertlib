@@ -12,6 +12,8 @@ import 'single_byte.dart';
 /// in `0..255` is one byte. Based on [ISO/IEC 8859-1][iso].
 ///
 /// [iso]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+///
+/// {@category Text encodings}
 final class ISO8859Encoder extends BitEncoder {
   /// Creates a new [ISO8859Encoder] instance.
   const ISO8859Encoder();
@@ -50,6 +52,8 @@ final class ISO8859Encoder extends BitEncoder {
 /// code of one character. Based on [ISO/IEC 8859-1][iso].
 ///
 /// [iso]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+///
+/// {@category Text encodings}
 final class ISO8859Decoder extends BitDecoder {
   /// Whether an input value outside `0..255` decodes to `U+FFFD` instead of
   /// throwing a [FormatException].
@@ -105,6 +109,8 @@ final class ISO8859Decoder extends BitDecoder {
 /// codec instances.
 ///
 /// [iso]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+///
+/// {@category Text encodings}
 final class ISO8859Codec extends IterableCodec {
   @override
   final ISO8859Encoder encoder;

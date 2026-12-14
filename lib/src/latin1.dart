@@ -20,6 +20,8 @@ ISO8859Codec _codecFromParameters({bool allowMalformed = false}) =>
 /// - [FormatException] if the [input] has a character above `U+00FF`.
 ///
 /// [spec]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 Uint8List toLatin1(
   String input, {
@@ -40,6 +42,8 @@ Uint8List toLatin1(
 ///   [allowMalformed] is true.
 ///
 /// [spec]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+///
+/// {@category Text encodings}
 @pragma('vm:prefer-inline')
 String fromLatin1(
   List<int> input, {
@@ -55,6 +59,8 @@ String fromLatin1(
 ///
 /// This is the non-throwing counterpart of [fromLatin1]. See [fromLatin1] for the
 /// meaning of [allowMalformed] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromLatin1(
   List<int> input, {
   bool allowMalformed = false,

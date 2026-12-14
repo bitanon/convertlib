@@ -240,6 +240,8 @@ class _PercentSink extends ChunkedSink {
 /// does.
 ///
 /// [rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+///
+/// {@category Byte encodings}
 final class PercentCodec extends IterableCodec {
   @override
   final ByteEncoder encoder;

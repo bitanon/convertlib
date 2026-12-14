@@ -16,6 +16,8 @@ import 'codecs/base2.dart';
 /// ```dart
 /// toBigInt(input).toRadixString(2)
 /// ```
+///
+/// {@category Byte encodings}
 String toBinary(
   List<int> input, {
   Base2Codec codec = Base2Codec.standard,
@@ -32,6 +34,8 @@ String toBinary(
 /// Parameters:
 /// - [input] is a sequence of 8-bit integers.
 /// - [codec] is the [Base2Codec] to use. Default: [Base2Codec.standard].
+///
+/// {@category Byte encodings}
 Uint8List toBinaryBytes(
   List<int> input, {
   Base2Codec codec = Base2Codec.standard,
@@ -56,6 +60,8 @@ Uint8List toBinaryBytes(
 /// ```dart
 /// fromBigInt(BigInt.parse(input, radix: 2));
 /// ```
+///
+/// {@category Byte encodings}
 Uint8List fromBinary(
   String input, {
   Base2Codec codec = Base2Codec.standard,
@@ -68,6 +74,8 @@ Uint8List fromBinary(
 ///
 /// This is the non-throwing counterpart of [fromBinary]. See [fromBinary] for
 /// the meaning of [codec].
+///
+/// {@category Byte encodings}
 Uint8List? tryFromBinary(
   String input, {
   Base2Codec codec = Base2Codec.standard,

@@ -26,6 +26,8 @@ PunycodeCodec _codecFromParameters({bool domain = false}) =>
 /// [input]: limit the length of untrusted input.
 ///
 /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
+///
+/// {@category Text encodings}
 String toPunycode(
   String input, {
   bool domain = false,
@@ -56,6 +58,8 @@ String toPunycode(
 /// [input]: limit the length of untrusted input.
 ///
 /// [rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
+///
+/// {@category Text encodings}
 String fromPunycode(
   String input, {
   bool domain = false,
@@ -70,6 +74,8 @@ String fromPunycode(
 ///
 /// This is the non-throwing counterpart of [fromPunycode]. See
 /// [fromPunycode] for the meaning of [domain] and [codec].
+///
+/// {@category Text encodings}
 String? tryFromPunycode(
   String input, {
   bool domain = false,

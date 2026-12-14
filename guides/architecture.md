@@ -3,7 +3,7 @@
 How the code in `lib/` is laid out, which class does what, and how a call
 from your code reaches a converter. Read it before changing convertlib.
 [Contributing](contributing.md) covers the checks a change must pass, and
-[AGENTS.md](../../AGENTS.md) holds every rule in full.
+[AGENTS.md](../AGENTS.md) holds every rule in full.
 
 ## Three layers
 
@@ -148,7 +148,7 @@ converters read the whole input as one number, so their
 
 ## Rules the design keeps
 
-These come from [AGENTS.md](../../AGENTS.md), which has the full list:
+These come from [AGENTS.md](../AGENTS.md), which has the full list:
 
 - **No runtime dependencies**, and Dart 3.0 as the SDK floor.
 - **Everything runs on the web.** On dart2js an `int` is a 53-bit double
@@ -173,3 +173,5 @@ These come from [AGENTS.md](../../AGENTS.md), which has the full list:
 | `test/fixtures/`        | Long tables of test vectors.                                            |
 | `test_integration/`     | An app that calls every public API element, as a user would.            |
 | `benchmark/`            | Speed against other packages; the results are in `BENCHMARK.md`.        |
+
+[All guides](README.md) · Next: [Contributing](contributing.md)

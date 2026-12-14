@@ -13,6 +13,8 @@ import 'bit.dart';
 /// converting the whole input at once. Those that read the whole input as one
 /// number (Base-36, Base-58, Base-62, and the IPv6 form of Base-85) throw an
 /// [UnsupportedError] from `startChunkedConversion`.
+///
+/// {@category Building blocks}
 abstract class IterableCodec extends Codec<Iterable<int>, Iterable<int>> {
   /// Creates a new [IterableCodec] instance.
   const IterableCodec();
@@ -51,6 +53,8 @@ abstract class IterableCodec extends Codec<Iterable<int>, Iterable<int>> {
 }
 
 /// Base class for bit-wise encoder and decoder implementation
+///
+/// {@category Building blocks}
 abstract class BitConverter extends Converter<Iterable<int>, Iterable<int>> {
   /// Creates a new [BitConverter] instance.
   const BitConverter();

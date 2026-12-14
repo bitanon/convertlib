@@ -21,6 +21,12 @@
   Docs, guides, benchmarks and API reference: <a href="https://bitanon.dev/convertlib/"><b>bitanon.dev/convertlib</b></a>
 </p>
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/bitanon/convertlib/main/screenshots/showcase.png" alt="The output of example/showcase_example.dart in a terminal: the same bytes as hex, Crockford Base-32, Base-58, URL-safe Base-64, Ascii85 and multibase; a Punycode domain, percent and quoted-printable text, UTF-16; a SegWit address and an Argon2id PHC string; codecs found by name; and lenient decoding with an error that names only the position" width="732">
+  <br>
+  <sub>The output of <a href="https://github.com/bitanon/convertlib/blob/main/example/showcase_example.dart"><code>example/showcase_example.dart</code></a>, as printed.</sub>
+</p>
+
 A pure-Dart library of fast, lenient codecs: binary, octal, hex, Base-32,
 Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP
 UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8,
@@ -112,27 +118,44 @@ lists them all.
 
 This quickstart and most recipes below are also runnable programs in the
 [example](https://github.com/bitanon/convertlib/tree/main/example) folder.
+[`showcase_example.dart`][showcase-example] tours the whole library in one
+page, and [`convertlib_example.dart`][convertlib-example] prints every
+codec and variant.
 
 ## 📚 Guides
 
-For using convertlib:
+Start with the first three, then pick the task at hand. The
+[guide index][guide-index] says what each one covers, and the
+[API reference](https://pub.dev/documentation/convertlib/latest/) groups
+every symbol under the same topics.
 
-- [Getting started](doc/guide/getting-started.md): encode and decode, and the
-  three ways to reach a codec
-- [Choosing a codec](doc/guide/choosing-a-codec.md): the format and variant for
-  a URL, an email, a QR code or a person
-- [Errors and untrusted input](doc/guide/errors-and-untrusted-input.md): what
-  decoders accept and reject, input limits and secrets
+| Section     | Guides                                                                                                                                                                                                                                                                                       |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Get started | [Getting started][getting-started] · [Text and character encodings][text-and-charsets] · [Choosing a codec][choosing-a-codec]                                                                                                                                                                |
+| How-to      | [Errors and untrusted input][errors-and-untrusted-input] · [Streaming and large inputs][streaming] · [Codecs at run time][codecs-at-run-time] · [Addresses and identifiers][addresses-and-identifiers] · [Password hash strings][password-hash-strings] · [Bytes and words][bytes-and-words] |
+| Advanced    | [Building a codec][custom-codecs] · [Performance and memory][performance-and-memory]                                                                                                                                                                                                         |
+| Contributor | [Architecture][architecture] · [Contributing][contributing] · [Testing][testing] · [Benchmarking][benchmarking]                                                                                                                                                                              |
+| Reference   | [Vocabulary][vocabulary]                                                                                                                                                                                                                                                                     |
 
-For working on convertlib:
-
-- [Architecture](doc/develop/architecture.md): the layers, the converter
-  classes, and how a call reaches a converter
-- [Contributing](doc/develop/contributing.md): setup, the checks every change
-  passes, and adding a codec end to end
-
-For both, the [Vocabulary](doc/vocabulary.md) explains the words the guides and
-the API use.
+[showcase-example]: https://github.com/bitanon/convertlib/blob/main/example/showcase_example.dart
+[convertlib-example]: https://github.com/bitanon/convertlib/blob/main/example/convertlib_example.dart
+[guide-index]: https://github.com/bitanon/convertlib/blob/main/guides/README.md
+[getting-started]: https://github.com/bitanon/convertlib/blob/main/guides/getting-started.md
+[choosing-a-codec]: https://github.com/bitanon/convertlib/blob/main/guides/choosing-a-codec.md
+[errors-and-untrusted-input]: https://github.com/bitanon/convertlib/blob/main/guides/errors-and-untrusted-input.md
+[text-and-charsets]: https://github.com/bitanon/convertlib/blob/main/guides/text-and-charsets.md
+[streaming]: https://github.com/bitanon/convertlib/blob/main/guides/streaming.md
+[codecs-at-run-time]: https://github.com/bitanon/convertlib/blob/main/guides/codecs-at-run-time.md
+[addresses-and-identifiers]: https://github.com/bitanon/convertlib/blob/main/guides/addresses-and-identifiers.md
+[password-hash-strings]: https://github.com/bitanon/convertlib/blob/main/guides/password-hash-strings.md
+[bytes-and-words]: https://github.com/bitanon/convertlib/blob/main/guides/bytes-and-words.md
+[custom-codecs]: https://github.com/bitanon/convertlib/blob/main/guides/custom-codecs.md
+[performance-and-memory]: https://github.com/bitanon/convertlib/blob/main/guides/performance-and-memory.md
+[testing]: https://github.com/bitanon/convertlib/blob/main/guides/testing.md
+[benchmarking]: https://github.com/bitanon/convertlib/blob/main/guides/benchmarking.md
+[architecture]: https://github.com/bitanon/convertlib/blob/main/guides/architecture.md
+[contributing]: https://github.com/bitanon/convertlib/blob/main/guides/contributing.md
+[vocabulary]: https://github.com/bitanon/convertlib/blob/main/guides/vocabulary.md
 
 ## 🧬 Supported codecs
 
@@ -481,6 +504,70 @@ void main() {
 }
 ```
 
+### Bech32 and Bitcoin addresses
+
+`toSegwitAddress` builds a Bitcoin SegWit address from its witness program,
+choosing Bech32 for version 0 and Bech32m for later versions, and
+`fromSegwitAddress` checks the checksum, the version and the program length.
+`toBech32` puts any bytes under a prefix, as Nostr keys do:
+
+```dart
+final program = fromHex('751e76e8199196d454941c45d1b3a323f1433bd6');
+final address = toSegwitAddress('bc', 0, program);
+// 'bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4'
+
+final parsed = fromSegwitAddress(address, hrp: 'bc');
+print(parsed.version); // 0
+print(toHex(parsed.program)); // '751e76e8...f1433bd6'
+
+final key = fromHex(
+    '7e7e9c42a91bfef19fa929e5fda1b72e0ebc1a4c1141673e2794234d86addf4e');
+final npub = toBech32('npub', key);
+// 'npub10elfcs4fr0l0r8af98jlmgdh9c8tcxjvz9qkw038js35mp4dma8qzvjptg'
+print(toHex(fromBech32(npub).bytes) == toHex(key)); // true
+```
+
+### Domains, URLs and forms
+
+Punycode turns an internationalized domain into the ASCII form DNS uses,
+label by label, and percent encoding has the variants of a URL path, a
+`encodeURIComponent` call and an HTML form:
+
+```dart
+toPunycode('bücher.example', domain: true); // 'xn--bcher-kva.example'
+fromPunycode('xn--bcher-kva.example', domain: true); // 'bücher.example'
+
+toPercent(toUtf8('café & crème'), component: true);
+// 'caf%C3%A9%20%26%20cr%C3%A8me'
+toPercent(toUtf8('q=a b'), form: true); // 'q%3Da+b'
+fromUtf8(fromPercent('caf%C3%A9%20%26%20cr%C3%A8me')); // 'café & crème'
+```
+
+### Untrusted input
+
+Decoders accept what the format allows, such as either case of Crockford
+Base-32 and its look-alike letters. Bad input either gives `null` from a
+`tryFrom<Name>` function or throws a `FormatException` that names the
+position, never the content, so a logged error cannot leak a secret:
+
+```dart
+fromBase32('d1jprv3f', codec: Base32Codec.crockford); // [104, 101, 108, 108, 111]
+fromBase32('DIJPRV3F', codec: Base32Codec.crockford); // the same: I reads as 1
+
+tryFromHex('xyz'); // null
+
+try {
+  fromBase64('c2VjcmV0!');
+} on FormatException catch (e) {
+  print(e.message); // Invalid character at 8
+}
+
+fromUtf8([0x68, 0xFF, 0x69], allowMalformed: true); // 'h�i'
+```
+
+[Errors and untrusted input][errors-and-untrusted-input] covers input
+limits, the quadratic Base-N codecs, and handling secrets.
+
 ### BigInt ↔ bytes
 
 Read a byte sequence as an arbitrary-precision integer and back. Combine with
@@ -629,6 +716,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 [SECURITY.md]: https://github.com/bitanon/convertlib/blob/main/SECURITY.md
 
 <!-- file: BENCHMARK.md -->
+
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -1326,6 +1414,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 </table>
 
 > Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 240 MiB
+
 <!-- end BENCHMARK.md -->
 
 ## 📄 License
