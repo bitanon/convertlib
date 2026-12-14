@@ -123,7 +123,7 @@ class Base32PackageDecode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
         'Base-32',
         {
@@ -142,6 +142,6 @@ void main(List<String> args) => runMain(args, () async {
                 Base32PackageDecode(size),
               ],
         },
-        groupHeader: 'Operation',
+        suiteHeader: 'Operation',
       );
     });

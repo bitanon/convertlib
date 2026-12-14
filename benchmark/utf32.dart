@@ -79,7 +79,7 @@ class CharsetUtf32Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'UTF-32',
           {
@@ -92,5 +92,5 @@ void main(List<String> args) => runMain(args, () async {
                   CharsetUtf32Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

@@ -222,7 +222,7 @@ class ByteDataReadUint32 extends SyncBenchmark {
 /// and a loop.
 const wordInputs = [Input.bytes, Input.view, Input.list];
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
         'Typed data',
         {
@@ -251,6 +251,6 @@ void main(List<String> args) => runMain(args, () async {
                 ByteDataReadUint32(size),
               ],
         },
-        groupHeader: 'Operation',
+        suiteHeader: 'Operation',
       );
     });

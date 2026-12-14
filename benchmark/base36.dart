@@ -88,7 +88,7 @@ class BigIntBase36Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Base-36',
           {
@@ -101,6 +101,6 @@ void main(List<String> args) => runMain(args, () async {
                   BigIntBase36Decode(size),
                 ],
           },
-          groupHeader: 'Operation',
+          suiteHeader: 'Operation',
           sizes: base36Sizes);
     });

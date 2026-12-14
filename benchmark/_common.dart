@@ -22,33 +22,27 @@ Uint8List randomBytes(int size) {
   return bytes;
 }
 
-/// The renderer that `--format` or `--out` asks for, else plain text for the
-/// terminal.
-TableRenderer get renderer =>
-    BenchmarkSettings.current.renderer ?? const TextTableRenderer();
-
 /// Measures one table, titled [title], with a column per input in [inputs],
-/// headed by [label], and a group per entry of [groups], whose rows it builds
-/// for one input. The first row of a group, convertlib, is the baseline of
+/// headed by [label], and a suite per entry of [suites], whose rows it builds
+/// for one input. The first row of a suite, convertlib, is the baseline of
 /// its ratios.
 ///
 /// Options such as `--quick`, `--filter` and `--save` come from the command
-/// line through `runMain`.
+/// line through `microbench`.
 Future<Comparison> measureTable<T>(
   String title,
   List<T> inputs,
   String Function(T input) label,
-  Map<String, List<Benchmark> Function(T input)> groups, {
-  String groupHeader = 'Codec',
+  Map<String, List<Benchmark> Function(T input)> suites, {
+  String suiteHeader = 'Codec',
 }) {
-  return runComparison(
+  return compareTable(
     title: title,
-    groupHeader: groupHeader,
+    suiteHeader: suiteHeader,
     rowHeader: 'Library',
-    renderer: renderer,
     columns: [for (final input in inputs) label(input)],
-    groups: {
-      for (final entry in groups.entries)
+    suites: {
+      for (final entry in suites.entries)
         entry.key: (c) => entry.value(inputs[c]),
     },
   );
@@ -61,21 +55,21 @@ Future<Comparison> measureTable<T>(
 /// under the column's size.
 Future<Comparison> measureSizes(
   String title,
-  Map<String, List<Benchmark> Function(int size)> groups, {
+  Map<String, List<Benchmark> Function(int size)> suites, {
   List<int> sizes = messageSizes,
-  String groupHeader = 'Codec',
+  String suiteHeader = 'Codec',
 }) {
   return measureTable(
     title,
     sizes,
     (size) => '${formatSize(size)} message',
     {
-      for (final entry in groups.entries)
+      for (final entry in suites.entries)
         entry.key: (int size) => [
               for (final b in entry.value(size))
                 b.size == size ? b : SkippedBenchmark(b.name),
             ],
     },
-    groupHeader: groupHeader,
+    suiteHeader: suiteHeader,
   );
 }

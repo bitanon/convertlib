@@ -90,7 +90,7 @@ class ConvertBase64Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Base-64',
           {
@@ -107,5 +107,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertBase64Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

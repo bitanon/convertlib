@@ -109,7 +109,7 @@ class GenericAlphabetEncode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'BitEncoder (raw regroup engine)',
           {
@@ -124,7 +124,7 @@ void main(List<String> args) => runMain(args, () async {
                   BitDecode(size, 4),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
       // The engine does no table lookup or padding: not a like-for-like race.
       await measureSizes(
           'BitEncoder(8->6) vs specialized paths',
@@ -135,5 +135,5 @@ void main(List<String> args) => runMain(args, () async {
                   SpecializedBase64Encode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

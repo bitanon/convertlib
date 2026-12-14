@@ -107,7 +107,7 @@ class DartAsciiDecode extends SyncBenchmark {
   Object? run() => cvt.ascii.decode(bytes);
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
         'ISO-8859-1 and ASCII',
         {
@@ -128,7 +128,7 @@ void main(List<String> args) => runMain(args, () async {
                 DartAsciiDecode(size),
               ],
         },
-        groupHeader: 'Operation',
+        suiteHeader: 'Operation',
         sizes: [5 << 20, 1 << 10, 1 << 4],
       );
     });

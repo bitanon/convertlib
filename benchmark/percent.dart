@@ -82,7 +82,7 @@ class DartCorePercentDecode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Percent',
           {
@@ -95,5 +95,5 @@ void main(List<String> args) => runMain(args, () async {
                   DartCorePercentDecode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

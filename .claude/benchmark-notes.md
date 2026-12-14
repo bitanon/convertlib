@@ -20,12 +20,12 @@ where the two disagree.
   data-dependent branches behave as on real input. Decode benchmarks encode
   it in `setup()` with convertlib, so every library decodes the same
   string.
-- **`main`:** one group per operation, `groupHeader: 'Operation'`:
+- **`main`:** one suite per operation, `suiteHeader: 'Operation'`:
   ```dart
   await measureSizes('Base-64', {
     'encode': (size) => [ConvertlibBase64Encode(size), ConvertBase64Encode(size)],
     'decode': (size) => [ConvertlibBase64Decode(size), ConvertBase64Decode(size)],
-  }, groupHeader: 'Operation');
+  }, suiteHeader: 'Operation');
   ```
 
 ### Superlinear codecs
@@ -68,3 +68,7 @@ from `benchmark/benchmark.dart` and saves the run to `build/benchmark.jsonl`;
 then `dart run tool/sync_benchmark_readme.dart` re-embeds it in README
 between `<!-- file: BENCHMARK.md -->` and `<!-- end BENCHMARK.md -->`.
 Other embeds (`<!-- file: example/... -->`) are separate.
+
+Use a fresh saved run after upgrading from microbench 0.9. The payload labels
+now use IEC units (`1 MiB message`, `1 KiB message`), and comparisons match
+columns by label.

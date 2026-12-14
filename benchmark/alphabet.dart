@@ -96,7 +96,7 @@ class SpecializedBase64Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Generic Alphabet (base64 alphabet)',
           {
@@ -109,5 +109,5 @@ void main(List<String> args) => runMain(args, () async {
                   SpecializedBase64Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

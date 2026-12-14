@@ -140,7 +140,7 @@ class BaseCodecsZ85Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Base-85',
           {
@@ -161,5 +161,5 @@ void main(List<String> args) => runMain(args, () async {
                   BaseCodecsZ85Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

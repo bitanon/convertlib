@@ -66,7 +66,7 @@ class CharsetUtf16Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'UTF-16',
           {
@@ -78,5 +78,5 @@ void main(List<String> args) => runMain(args, () async {
                   CharsetUtf16Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

@@ -2,7 +2,6 @@
 // All rights reserved. Check LICENSE file for details.
 
 import 'dart:convert' as cvt;
-import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
 
@@ -113,7 +112,7 @@ class DartConvertUtf8Encode extends SyncBenchmark {
 }
 
 class ConvertlibUtf8Decode extends SyncBenchmark {
-  final Uint8List encoded;
+  final List<int> encoded;
 
   ConvertlibUtf8Decode(int size,
       {bool ascii = false, Script script = Script.mixed})
@@ -127,7 +126,7 @@ class ConvertlibUtf8Decode extends SyncBenchmark {
 }
 
 class ConvertlibUtf8ByteDecode extends SyncBenchmark {
-  final Uint8List encoded;
+  final List<int> encoded;
 
   ConvertlibUtf8ByteDecode(int size,
       {bool ascii = false, Script script = Script.mixed})
@@ -141,7 +140,7 @@ class ConvertlibUtf8ByteDecode extends SyncBenchmark {
 }
 
 class DartConvertUtf8Decode extends SyncBenchmark {
-  final Uint8List encoded;
+  final List<int> encoded;
 
   DartConvertUtf8Decode(int size,
       {bool ascii = false, Script script = Script.mixed})
@@ -154,7 +153,7 @@ class DartConvertUtf8Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       // Size counts source code points; throughput is per code point.
       await measureSizes(
           'UTF-8',
@@ -190,5 +189,5 @@ void main(List<String> args) => runMain(args, () async {
                     DartConvertUtf8Decode(size, script: script),
                   ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

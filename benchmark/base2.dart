@@ -41,7 +41,7 @@ class ConvertlibBinaryDecode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Base-2 (Binary)',
           {
@@ -52,5 +52,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertlibBinaryDecode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

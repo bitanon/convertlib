@@ -45,7 +45,7 @@ class ConvertlibBech32Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Bech32',
           {
@@ -56,5 +56,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertlibBech32Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

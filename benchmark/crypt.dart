@@ -40,22 +40,18 @@ class ConvertlibCryptEncode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       // Size is the length of the hash string; throughput is per character.
-      final entries = samples.entries.toList();
-      await runComparison(
-        title: 'Crypt',
-        groupHeader: 'Operation',
-        rowHeader: 'Library',
-        renderer: renderer,
-        columns: [
-          for (final e in entries) '${e.key} (${e.value.length} chars)'
-        ],
-        groups: {
-          'fromCrypt': (c) =>
-              [ConvertlibCryptDecode('convertlib', entries[c].value)],
-          'toCrypt': (c) =>
-              [ConvertlibCryptEncode('convertlib', entries[c].value)],
+      await measureTable<MapEntry<String, String>>(
+        'Crypt',
+        samples.entries.toList(),
+        (entry) => '${entry.key} (${entry.value.length} chars)',
+        {
+          'fromCrypt': (entry) =>
+              [ConvertlibCryptDecode('convertlib', entry.value)],
+          'toCrypt': (entry) =>
+              [ConvertlibCryptEncode('convertlib', entry.value)],
         },
+        suiteHeader: 'Operation',
       );
     });

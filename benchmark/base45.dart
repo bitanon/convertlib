@@ -44,7 +44,7 @@ class ConvertlibBase45Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'Base-45',
           {
@@ -55,5 +55,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertlibBase45Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

@@ -44,7 +44,7 @@ class ConvertlibImapUtf7Decode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       await measureSizes(
           'IMAP UTF-7',
           {
@@ -55,5 +55,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertlibImapUtf7Decode(size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

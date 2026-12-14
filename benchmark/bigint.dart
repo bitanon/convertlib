@@ -127,7 +127,7 @@ class PointyCastleBigIntDecode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       // pointycastle is O(n^2); 1MB would take hours.
       await measureSizes(
           'BigInt',
@@ -149,5 +149,5 @@ void main(List<String> args) => runMain(args, () async {
                       : const SkippedBenchmark('pointycastle', 'O(n^2)'),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });

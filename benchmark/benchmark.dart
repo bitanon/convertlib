@@ -28,10 +28,10 @@ import 'utf32.dart' as utf32;
 import 'utf8.dart' as utf8;
 
 // ---------------------------------------------------------------------
-// Groups
+// Suites
 // ---------------------------------------------------------------------
 
-/// The encoders, a group per codec in the order of the README codec table,
+/// The encoders, a suite per codec in the order of the README codec table,
 /// with its rows for a payload of `size` bytes. convertlib comes first in
 /// each, so it is the baseline of the ratios.
 final encoders = <String, List<Benchmark> Function(int size)>{
@@ -94,7 +94,7 @@ final encoders = <String, List<Benchmark> Function(int size)>{
         utf32.ConvertlibUtf32Encode(size),
         utf32.CharsetUtf32Encode(size),
       ],
-  'ISO-8859-1': (size) => [
+  'Latin-1 / ISO-8859-1': (size) => [
         latin1.ConvertlibLatin1Encode(size),
         latin1.DartLatin1Encode(size),
       ],
@@ -180,7 +180,7 @@ final decoders = <String, List<Benchmark> Function(int size)>{
         utf32.ConvertlibUtf32Decode(size),
         utf32.CharsetUtf32Decode(size),
       ],
-  'ISO-8859-1': (size) => [
+  'Latin-1 / ISO-8859-1': (size) => [
         latin1.ConvertlibLatin1Decode(size),
         latin1.DartLatin1Decode(size),
       ],
@@ -191,7 +191,7 @@ final decoders = <String, List<Benchmark> Function(int size)>{
 };
 
 /// The BigInt conversions. BigInt arithmetic is superlinear, so these are
-/// measured over smaller payloads than the codec groups.
+/// measured over smaller payloads than the codec suites.
 final bigints = <String, List<Benchmark> Function(int size)>{
   'bytes → BigInt': (size) => [
         bigint.ConvertlibBigIntEncode(size),
@@ -206,7 +206,7 @@ final bigints = <String, List<Benchmark> Function(int size)>{
 };
 
 /// The crypt conversions for one sample of [crypt.samples]. Unlike the other
-/// groups, the columns are fixed sample strings rather than payload sizes.
+/// suites, the columns are fixed sample strings rather than payload sizes.
 final crypts =
     <String, List<Benchmark> Function(MapEntry<String, String> sample)>{
   'fromCrypt': (sample) =>
@@ -254,8 +254,8 @@ void writeHeaders(StringSink out) {
 /// Writes every table. `scripts/benchmark.sh` runs it compiled, as
 /// `benchmark --format=html --out=BENCHMARK.md`; while developing, try
 /// `dart run benchmark/benchmark.dart --quick --filter=Base-64`.
-Future<void> main(List<String> args) => runMain(args, () async {
-      writeHeaders(BenchmarkSettings.current.out!);
+Future<void> main(List<String> args) => microbench(args, () async {
+      writeHeaders(RunSettings.current.out!);
       await measureSizes('Encoding', encoders);
       await measureSizes('Decoding', decoders);
       await measureSizes('BigInt', bigints, sizes: bigintSizes);

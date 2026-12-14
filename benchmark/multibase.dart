@@ -110,7 +110,7 @@ class MultibasePackageDecode extends SyncBenchmark {
   }
 }
 
-void main(List<String> args) => runMain(args, () async {
+Future<void> main(List<String> args) => microbench(args, () async {
       // base8 and base10 have no peer in package:multibase.
       await measureSizes(
           'Multibase',
@@ -144,5 +144,5 @@ void main(List<String> args) => runMain(args, () async {
                   ConvertlibMultibaseDecode(Multibase.base10, size),
                 ],
           },
-          groupHeader: 'Operation');
+          suiteHeader: 'Operation');
     });
