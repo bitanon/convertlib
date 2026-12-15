@@ -147,8 +147,8 @@ If a task requires breaking one of these, the task is wrong: stop and say so.
   constructors; converters have `const` constructors. No top-level or
   static variable that is not `const`, not even a lazy or read-only one
   (the `optimize` skill, section 12).
-- **Perfect pana score, 100% dartdoc, 100% line coverage.** Release CI runs
-  `pana --exit-code-threshold 0`. Every public symbol has dartdoc
+- **Perfect pana score, 100% dartdoc, 100% line coverage.** CI runs
+  `pana --exit-code-threshold 0` on pushes and pull requests to main. Every public symbol has dartdoc
   (`public_member_api_docs` enforces it). CI has no coverage gate, so keep
   `lib/` at 100% yourself after every `lib/` change (the `testing` skill).
 
