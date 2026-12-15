@@ -48,9 +48,12 @@ jobs:
       release: true
       tested: ${{ needs.tested.outputs.passed == 'true' }}
 
+  # The pub.dev environment needs a reviewer's approval before this job runs,
+  # and pub.dev accepts this workflow's token only from that environment.
   publish:
     if: github.repository == 'bitanon/convertlib'
     needs: test
+    environment: pub.dev
     permissions:
       contents: read
       id-token: write # Required for authentication using OIDC
