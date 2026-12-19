@@ -95,6 +95,13 @@ void expectInputTypesAgree(
 Matcher throwsWith<T>(Object message) =>
     throwsA(isA<T>().having((e) => '$e', 'toString()', message));
 
+/// Checks that neither the message nor invalidValue carries the input.
+Matcher throwsRedactedArgument(String name, String message) =>
+    throwsA(isA<ArgumentError>()
+        .having((e) => e.invalidValue, 'invalidValue', isNull)
+        .having((e) => '$e', 'toString()',
+            'Invalid argument(s) ($name): $message'));
+
 /// Regroups [words] of [source] bits into words of [target] bits, most
 /// significant bit first, the last padded with zero bits. Written with bit
 /// strings, apart from the code under test.

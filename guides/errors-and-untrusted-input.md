@@ -40,9 +40,9 @@ are the same, compare the decoded bytes, not the text.
 
 ## What decoders reject
 
-Anything else throws a `FormatException`. Its message names where the
-input is invalid, never what it holds, so logging the error of a secret
-does not leak it:
+Invalid input raises a `FormatException`. Diagnostics can identify a
+field, position or length. Keep the original input out of logs and
+consider whether even its length or the error position is sensitive.
 
 ```dart
 fromBase64('ab!d'); // FormatException: Invalid character at 2
@@ -112,6 +112,10 @@ if (input.length > 128) throw FormatException('Too long');
 final key = fromBase58(input);
 ```
 
+For streams, cap both the size of each chunk and the total input.
+`QuotedPrintableCodec.withWhitespaceLimit` also bounds consecutive
+spaces and tabs across chunks. See [Streaming](streaming.md#memory).
+
 ## Secrets
 
 An encoding hides nothing: anyone can decode Base-64 or hex. Encrypt a
@@ -119,9 +123,10 @@ secret first, with a library such as `cipherlib`, if it must stay secret.
 
 When you do encode or decode a secret, such as a key:
 
-- **Compare in constant time.** The encoders and decoders look up tables
-  and branch on the data, so their timing depends on it. Compare secrets,
-  such as MACs, with `constantTimeEquals(a, b)`, not `==` on text.
+- **Compare decoded bytes.** `constantTimeEquals(a, b)` reads every
+  element when lengths match. Decoding can take data-dependent time.
+  See [Compare MACs and digests](bytes-and-words.md#compare-macs-and-digests)
+  for the limits of this guarantee.
 - **Decode once.** A timing attack on decoding needs many decodes of the
   same secret. Decode it once, and keep its bytes.
 - **Keep it out of `String`s.** convertlib does not zero its working

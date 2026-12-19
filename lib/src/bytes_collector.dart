@@ -323,9 +323,11 @@ abstract class ByteCollector {
   /// [other] is not supported, or a [String] is not valid hexadecimal, it
   /// returns False immediately.
   ///
-  /// The content comparison is constant-time: it does not exit early on the
-  /// first mismatching byte, making this method safe for comparing MACs and
-  /// message digests.
+  /// For distinct byte arrays, [constantTimeEquals] checks every byte
+  /// when lengths match. Identity, type and length checks may return early.
+  /// Hex decoding and collecting an iterable can take data-dependent time.
+  /// For MACs and digests, pass already decoded bytes. Dart runtimes do
+  /// not guarantee constant execution time.
   bool isEqual(Object? other) {
     if (identical(this, other)) {
       return true;

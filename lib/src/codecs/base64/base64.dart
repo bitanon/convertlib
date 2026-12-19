@@ -42,7 +42,8 @@ final class Base64Codec extends IterableCodec {
   /// ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/
   /// ```
   ///
-  /// No separator is written after the last line.
+  /// No separator is written after the last line. A chunked encoder emits
+  /// complete three-byte groups without waiting for the line to fill.
   ///
   /// Parameters:
   /// - [lineLength] is the number of characters in a line, a positive
@@ -67,8 +68,10 @@ final class Base64Codec extends IterableCodec {
     final separator = lineSeparator.codeUnits;
     for (final x in separator) {
       if (x > 0x7F || x == _padding || (x < table.length && table[x] >= 0)) {
-        throw ArgumentError.value(lineSeparator, 'lineSeparator',
-            'must have only ASCII characters outside the alphabet and "="');
+        throw ArgumentError(
+          'must have only ASCII characters outside the alphabet and "="',
+          'lineSeparator',
+        );
       }
     }
     return Base64Codec._(

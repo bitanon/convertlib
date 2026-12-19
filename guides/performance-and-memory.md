@@ -74,8 +74,10 @@ and how it was measured.
   buffer of the worst-case size and returns a trimmed copy.
 - **The radix codecs** also hold an array about the size of the input
   while they run.
-- **A stream holds only an incomplete group** between chunks, apart from
-  octal, which holds its whole input. See [Streaming](streaming.md).
+- **Streams** usually keep a partial group. Octal holds the whole input.
+  Quoted-printable body decoders keep pending spaces and tabs. Use
+  `QuotedPrintableCodec.withWhitespaceLimit` to bound each run.
+  See [Streaming](streaming.md#memory).
 
 ## Measure your own case
 

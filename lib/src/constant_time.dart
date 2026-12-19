@@ -4,21 +4,19 @@
 // True only where integers are doubles: dart2js.
 const bool _web = identical(0, 0.0);
 
-/// Compares [a] and [b] for equality in constant time.
+/// Compares [a] and [b] without stopping at the first mismatching element.
 ///
 /// Returns true only if both have the same length and every element is equal.
 /// Elements are compared as whole integers on every platform, so `[256]` does
 /// not equal `[0]`, and on the web `[0x100000005]` does not equal `[5]`.
-/// The comparison does not exit early on the first mismatching element, so its
-/// running time depends only on the length of the inputs and not on where they
-/// differ. This makes it safe for comparing secrets such as MACs and message
-/// digests, where an early return would leak how many leading bytes matched.
 ///
-/// The length of the inputs is not treated as secret: a length mismatch returns
-/// false immediately. This is the only early return, and it branches only on
-/// the public lengths — never on the contents. Once the lengths match, every
-/// element is folded into an accumulator with no data-dependent branch, so the
-/// running time depends only on the length.
+/// Lengths are public. A length mismatch returns false immediately.
+/// For equal lengths the loop reads every element of both lists and
+/// accumulates the differences before returning a result.
+///
+/// For MACs and digests, decode both inputs to byte arrays first. Decoding,
+/// custom list access and runtime optimizations can affect timing. Dart
+/// provides no guarantee of constant execution time across platforms.
 ///
 /// Parameters:
 /// - [a] and [b] are the byte sequences to compare.

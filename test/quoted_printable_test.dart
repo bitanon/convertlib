@@ -47,6 +47,54 @@ void expectRfc2045(String encoded, {String reason = ''}) {
 }
 
 void main() {
+  group('Quoted-printable whitespace limit', () {
+    final codec = QuotedPrintableCodec.withWhitespaceLimit(2);
+    final tooLong = throwsWith<FormatException>(
+        'FormatException: Whitespace run exceeds 2 characters');
+
+    test('rejects negative limits and allows escapes at zero', () {
+      expect(
+          () => QuotedPrintableCodec.withWhitespaceLimit(-1),
+          throwsWith<ArgumentError>(
+              'Invalid argument (maxRunLength): must be non-negative: -1'));
+      final zero = QuotedPrintableCodec.withWhitespaceLimit(0);
+      expect(fromQuotedPrintable('=20=09', codec: zero), [32, 9]);
+      expect(tryFromQuotedPrintable(' ', codec: zero), isNull);
+    });
+
+    test('checks the same runs in text, bytes and streams at every cut',
+        () async {
+      // RFC 2045 section 6.7: keep embedded whitespace, discard it at
+      // a line end, and remove soft line breaks.
+      for (final entry in {
+        'a \tb\t c': 'a \tb\t c',
+        'a \t\r\nb': 'a\r\nb',
+        'a= \t\r\nb': 'ab',
+        'a \t': 'a',
+      }.entries) {
+        final input = entry.key.codeUnits;
+        final expected = entry.value.codeUnits;
+        expect(fromQuotedPrintable(entry.key, codec: codec), expected);
+        expect(codec.decode(input), expected);
+        for (var i = 0; i <= input.length; i++) {
+          final chunks = Stream<Iterable<int>>.fromIterable(
+              [input.take(i), const <int>[], input.skip(i)]);
+          expect(await codec.decoder.bind(chunks).expand((x) => x).toList(),
+              expected);
+        }
+      }
+    });
+
+    test('rejects an overlong run even when a line break would drop it', () {
+      for (final text in ['a \t b', 'a \t \r\n', 'a= \t \r\nb', ' \t ']) {
+        expect(() => fromQuotedPrintable(text, codec: codec), tooLong);
+        expect(() => codec.decode(text.codeUnits), tooLong);
+        expect(tryFromQuotedPrintable(text, codec: codec), isNull);
+        expect(() => fromQuotedPrintable(text), returnsNormally);
+      }
+    });
+  });
+
   group('Quoted-printable encoding known answers', () {
     test('standard matches Python', () {
       for (final v in quotedPrintableStandardVectors) {

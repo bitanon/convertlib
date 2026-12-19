@@ -95,85 +95,70 @@ final class _WrappedEncoder extends Base64Encoder {
   }
 }
 
-/// The sink of a chunked line-wrapped encoding. It converts whole lines, and
-/// writes the separator between the outputs of two conversions.
+/// Emits complete triples as they arrive. A separator is due only when
+/// another group follows a full line, even if it arrives in a later chunk.
 class _WrappedSink extends ChunkedSink {
   final List<int> _separator;
-  bool _started = false;
-
-  // The input of the line in progress: the first [_held] bytes of [_line].
-  // The encoder uses only the low 8 bits of each element, which is what a
-  // byte buffer keeps.
-  Uint8List _line = Uint8List(0);
+  final Uint8List _tail = Uint8List(3);
   int _held = 0;
+  int _used = 0; // input bytes in the current line, up to and including block
 
   _WrappedSink(_WrappedEncoder super.converter, super.sink)
       : _separator = converter.separator,
         super(block: converter.lineLength ~/ 4 * 3);
 
-  // A chunk first completes the line in progress. Its whole lines after
-  // that convert in place, and the rest is copied once into [_line], which
-  // doubles as it fills: a long line sent in many small chunks then takes
-  // time linear in its length, where joining copied the held bytes again
-  // for every chunk.
   @override
   void add(Iterable<int> chunk) {
     final List<int> data = chunk is List<int> ? chunk : List<int>.of(chunk);
     final int n = data.length;
     int i = 0;
     if (_held > 0) {
-      i = block - _held;
-      if (i > n) i = n;
-      _hold(data, 0, i);
-      if (_held < block) return;
+      while (i < n && _held < 3) {
+        _tail[_held++] = data[i++] & 0xFF;
+      }
+      if (_held < 3) {
+        return;
+      }
       _held = 0;
-      emit(convert(_line, 0, block, false));
+      _write(_tail, 0, 3);
     }
-    final int k = n - (n - i) % block;
-    if (k > i) emit(convert(data, i, k, false));
-    _hold(data, k, n);
+    final int end = n - (n - i) % 3;
+    if (end > i) {
+      _write(data, i, end);
+    }
+    for (i = end; i < n; i++) {
+      _tail[_held++] = data[i] & 0xFF;
+    }
   }
 
-  // Adds the [data] from [start] to [end] to the line in progress.
-  @pragma('vm:prefer-inline')
-  void _hold(List<int> data, int start, int end) {
-    final int m = _held + end - start;
-    if (m > _line.length) {
-      int size = _line.length * 2;
-      if (size < m) size = m;
-      if (size > block) size = block;
-      final grown = Uint8List(size);
-      grown.setRange(0, _held, _line);
-      wipe(_line);
-      _line = grown;
+  // Finish a line started in a previous chunk, then let the whole-input
+  // encoder wrap the remaining lines in one pass. Only close pads a triple.
+  void _write(List<int> data, int start, int end) {
+    if (_used > 0 && end - start > block - _used) {
+      final cut = start + (block - _used);
+      if (cut > start) {
+        emit(convert(data, start, cut, false));
+      }
+      if (_separator.isNotEmpty) {
+        sink.add(Uint8List.fromList(_separator));
+      }
+      start = cut;
+      _used = 0;
     }
-    _line.setRange(_held, m, data, start);
-    _held = m;
+    emit(convert(data, start, end, false));
+    _used = (_used + (end - start) - 1) % block + 1;
   }
 
   @override
   void close() {
-    final line = _line, held = _held;
-    _line = Uint8List(0);
-    _held = 0;
     try {
-      if (held > 0) {
-        emit(convert(line, 0, held, true));
+      if (_held > 0) {
+        _write(_tail, 0, _held);
       }
     } finally {
-      wipe(line);
+      wipe(_tail);
+      _held = 0;
     }
     super.close();
-  }
-
-  @override
-  @pragma('vm:prefer-inline')
-  void emit(List<int> output) {
-    if (output.isEmpty) return;
-    if (_started && _separator.isNotEmpty) {
-      sink.add(Uint8List.fromList(_separator));
-    }
-    _started = true;
-    sink.add(output);
   }
 }

@@ -251,8 +251,16 @@ Future<void> textCodecs() async {
               codec: QuotedPrintableCodec.standard)
           .length,
       mail.length);
+  final limited = QuotedPrintableCodec.withWhitespaceLimit(76);
+  final chunks = Stream<Iterable<int>>.fromIterable(
+      ['hello '.codeUnits, 'world'.codeUnits]);
+  final decoded = await limited.decoder.bind(chunks).expand((x) => x).toList();
+  check('bounded quoted-printable stream', fromUtf8(decoded), 'hello world');
+  check('bounded quoted-printable rejection',
+      tryFromQuotedPrintable(' ' * 77, codec: limited), null);
   for (final e in {
     'QuotedPrintableCodec.standard': (QuotedPrintableCodec.standard, mail),
+    'QuotedPrintableCodec.withWhitespaceLimit': (limited, mail),
     'QuotedPrintableCodec.binary': (QuotedPrintableCodec.binary, data),
     'QuotedPrintableCodec.header': (QuotedPrintableCodec.header, mail),
   }.entries) {

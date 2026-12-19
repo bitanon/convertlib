@@ -4,7 +4,7 @@ description: Fast, lenient codecs for Base2/8/16/32/36/45/58/62/64/85,
   BigInt, and the PHC/crypt format.
 homepage: https://bitanon.dev/convertlib/
 repository: https://github.com/bitanon/convertlib
-version: 4.4.2
+version: 4.4.3
 
 topics:
   - encoding
@@ -44,7 +44,7 @@ dev_dependencies:
   hex: ^0.2.0
   pointycastle: '>=3.7.3 <5.0.0'
   base_x: ^2.0.1
-  microbench: ^0.10.1
+  microbench: ^0.10.4
   multibase: ^1.0.0
   charset: ^2.0.1
 

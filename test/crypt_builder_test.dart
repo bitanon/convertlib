@@ -92,8 +92,8 @@ void main() {
       final builder = CryptDataBuilder('algo').param('valid', 'bad value!');
       expect(
           () => builder.build(),
-          throwsWith<ArgumentError>(
-              'Invalid argument(s) (params[valid]): value has invalid characters'));
+          throwsRedactedArgument(
+              'params.value', 'value has invalid characters'));
     });
 
     test('should allow chaining', () {

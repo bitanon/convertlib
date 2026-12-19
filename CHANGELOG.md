@@ -1,3 +1,27 @@
+# 4.4.3
+
+Streaming codecs keep less input between chunks, and errors omit more caller-supplied text.
+
+- ✨ **New**
+  - `QuotedPrintableCodec.withWhitespaceLimit(n)` rejects runs of more
+    than `n` literal spaces or tabs, even across chunks. Existing codecs
+    keep accepting runs of any length.
+- 🔧 **Improvements**
+  - Wrapped Base-64 emits complete triples as they arrive. Output chunks
+    can arrive earlier, with the same encoded bytes. Ascii85 keeps a
+    bounded tail even across long runs of whitespace.
+  - Crypt errors use `params.value` in place of names such as `params[sd]`.
+    Bech32 and percent errors report `invalid character at 1` in place of
+    messages such as `invalid character 32 at 1: "a b"`. Wrapped Base-64
+    separator errors omit the offending separator. These argument errors
+    also leave `invalidValue` null.
+  - `fromUtf8` decodes short input with one call fewer: ASCII at 32 bytes
+    takes 20.8 ns instead of 23.3, ahead of `dart:convert`.
+- 📝 **Documentation**
+  - The guides explain streaming memory limits and how to compare MACs
+    and digests. Equal-length byte comparisons scan both lists in full.
+    Parsing and runtime timing can vary.
+
 # 4.4.2
 
 - 📝 **Documentation**

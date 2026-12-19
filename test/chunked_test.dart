@@ -7,6 +7,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:convertlib/convertlib.dart';
+import 'package:convertlib/src/core/chunked.dart';
 import 'package:test/test.dart';
 
 import 'utils.dart';
@@ -339,6 +340,75 @@ void main() {
         );
       }
     });
+  });
+
+  test('wrapped Base-64 emits complete groups before the line fills', () {
+    // RFC 4648 section 10. Only the final partial group needs padding.
+    final out = _Collect();
+    final sink = Base64Codec.wrapped(1024).encoder.startChunkedConversion(out);
+    sink.add('fo'.codeUnits);
+    expect(out.out, isEmpty);
+    sink.add('ob'.codeUnits);
+    expect(out.out, 'Zm9v'.codeUnits);
+    sink.close();
+    expect(out.out, 'Zm9vYg=='.codeUnits);
+  });
+
+  test('wrapped Base-64 keeps separators between lines at every cut', () {
+    for (final width in [4, 8, 12, 76]) {
+      final encoder = Base64Codec.wrapped(width).encoder;
+      for (final n in [57, 58, 59, 60]) {
+        final input = Uint8List.fromList(List.generate(n, (i) => i));
+        final text = cvt.base64.encode(input);
+        final expected = [
+          for (var i = 0; i < text.length; i += width)
+            text.substring(i, min(i + width, text.length)),
+        ].join('\r\n');
+        for (var cut = 0; cut <= n; cut++) {
+          final out = _Collect();
+          encoder.startChunkedConversion(out)
+            ..add(input.take(cut))
+            ..add(const [])
+            ..add(Uint8List.sublistView(input, cut))
+            ..close();
+          expect(String.fromCharCodes(out.out), expected,
+              reason: 'width=$width, n=$n, cut=$cut');
+        }
+      }
+    }
+  });
+
+  test('Ascii85 keeps bounded state across ignored whitespace', () {
+    final out = _Collect();
+    final sink =
+        Base85Codec.standard.decoder.startChunkedConversion(out) as ChunkedSink;
+    sink.add('<~!!'.codeUnits);
+    for (var i = 0; i < 50; i++) {
+      sink.add(List.filled(100, 0x20));
+    }
+    // At most six digits and one separator per gap, including the ends.
+    expect(sink.join(const []).length, lessThanOrEqualTo(13));
+    sink.add('!!!~>'.codeUnits);
+    sink.close();
+    expect(out.out, [0, 0, 0, 0]); // Five zero digits in Ascii85.
+    expect(sink.join(const []), isEmpty);
+  });
+
+  test('quoted-printable rejects excess whitespace before retaining it', () {
+    final decoder = QuotedPrintableCodec.withWhitespaceLimit(3).decoder;
+    for (final prefix in ['', '=']) {
+      final sink = decoder.startChunkedConversion(_Collect()) as ChunkedSink;
+      sink.add('$prefix \t'.codeUnits);
+      sink.add(const []);
+      sink.add([32]);
+      expect(
+          () => sink.add([9]),
+          throwsWith<FormatException>(
+              'FormatException: Whitespace run exceeds 3 characters'));
+      expect(sink.join(const []), '$prefix \t '.codeUnits);
+      sink.close();
+      expect(sink.join(const []), isEmpty);
+    }
   });
 
   group('chunked: a long wrapped Base-64 line, one byte per chunk', () {

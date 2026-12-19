@@ -257,18 +257,12 @@ void main() {
     });
     test('encoding rejects bad arguments', () {
       const c = Bech32Codec.bech32;
-      expect(
-          () => toBech32('', []),
-          throwsWith<ArgumentError>(
-              'Invalid argument (hrp): must not be empty: ""'));
-      expect(
-          () => toBech32('a b', []),
-          throwsWith<ArgumentError>(
-              'Invalid argument (hrp): invalid character 32 at 1: "a b"'));
-      expect(
-          () => toBech32('a\u007f', []),
-          throwsWith<ArgumentError>(
-              'Invalid argument (hrp): invalid character 127 at 1: "a\u007F"'));
+      expect(() => toBech32('', []),
+          throwsRedactedArgument('hrp', 'must not be empty'));
+      expect(() => toBech32('a b', []),
+          throwsRedactedArgument('hrp', 'invalid character at 1'));
+      expect(() => toBech32('a\u007f', []),
+          throwsRedactedArgument('hrp', 'invalid character at 1'));
       expect(
           () => c.encoder.convert(Bech32Data('a', [32])),
           throwsWith<ArgumentError>(
@@ -303,10 +297,8 @@ void main() {
           () => toSegwitAddress('bc', 1, List.filled(41, 0)),
           throwsWith<ArgumentError>(
               'Invalid argument (program): length not between 2 and 40: 41'));
-      expect(
-          () => toSegwitAddress('', 1, [0, 0]),
-          throwsWith<ArgumentError>(
-              'Invalid argument (hrp): must not be empty: ""'));
+      expect(() => toSegwitAddress('', 1, [0, 0]),
+          throwsRedactedArgument('hrp', 'must not be empty'));
     });
   });
 }

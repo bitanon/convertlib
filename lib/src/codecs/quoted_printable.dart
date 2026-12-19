@@ -267,7 +267,24 @@ class _QPDecoder extends ByteDecoder {
   /// Whether this reads the Q encoding of RFC 2047.
   final bool header;
 
-  const _QPDecoder(this.header) : super(bits: 7);
+  final int? maxRunLength;
+
+  const _QPDecoder(this.header, [this.maxRunLength]) : super(bits: 7);
+
+  // Count literal spaces and tabs in the encoded body. Check each new
+  // chunk before joining or retaining it, including whitespace after '='.
+  int checkWhitespace(List<int> input, int run) {
+    final limit = maxRunLength;
+    if (limit == null) return 0;
+    for (int i = 0; i < input.length; i++) {
+      if (!_isSpace(input[i])) {
+        run = 0;
+      } else if (++run > limit) {
+        throw FormatException('Whitespace run exceeds $limit characters');
+      }
+    }
+    return run;
+  }
 
   @override
   @pragma('vm:prefer-inline')
@@ -275,10 +292,12 @@ class _QPDecoder extends ByteDecoder {
       _QPDecoderSink(this, sink);
 
   /// Throws:
-  /// - [FormatException] if the [encoded] input has a value outside 0..255.
+  /// - [FormatException] if [encoded] has a value outside 0..255 or
+  ///   exceeds the configured whitespace limit.
   @override
   @pragma('vm:prefer-inline')
   Uint8List convert(List<int> encoded) {
+    checkWhitespace(encoded, 0);
     final out = Uint8List(encoded.length);
     final p = _decode(encoded, true, out, _State());
     return p == out.length ? out : out.sublist(0, p);
@@ -374,6 +393,9 @@ class _QPDecoder extends ByteDecoder {
   /// [convert], reading the code units of the [String] directly.
   @override
   Uint8List decode(String input) {
+    if (maxRunLength != null) {
+      checkWhitespace(input.codeUnits, 0);
+    }
     final out = Uint8List(input.length);
     final p = _decodeUnits(input, out);
     return p == out.length ? out : out.sublist(0, p);
@@ -458,6 +480,7 @@ class _QPDecoder extends ByteDecoder {
 /// break cut by the end of a chunk, and spaces that may end a line.
 class _QPDecoderSink extends ChunkedSink {
   final _State _state = _State();
+  int _runLength = 0;
 
   _QPDecoderSink(_QPDecoder super.converter, super.sink);
 
@@ -472,6 +495,7 @@ class _QPDecoderSink extends ChunkedSink {
   @override
   void add(Iterable<int> chunk) {
     final List<int> list = chunk is List<int> ? chunk : List<int>.of(chunk);
+    _runLength = (converter as _QPDecoder).checkWhitespace(list, _runLength);
     // More of the run of spaces and tabs the input stopped at: hold it too,
     // without copying and decoding the run again.
     if (_state.spaces && _allSpaces(list)) {
@@ -515,8 +539,9 @@ class _QPDecoderSink extends ChunkedSink {
 ///
 /// Decoding is lenient, as RFC 2045 suggests: hexadecimal digits may be in
 /// either case, and a `=` that starts neither an escape nor a soft line
-/// break, like any other character, is kept as it is. It throws only on a
-/// value outside 0..255.
+/// break, like any other character, is kept as it is. Decoding rejects
+/// values outside 0..255. Use [QuotedPrintableCodec.withWhitespaceLimit]
+/// to also bound the whitespace a body decoder can hold between chunks.
 ///
 /// [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
 /// [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
@@ -533,6 +558,26 @@ final class QuotedPrintableCodec extends IterableCodec {
     required this.encoder,
     required this.decoder,
   });
+
+  /// Like [standard], with a limit on consecutive literal spaces and tabs
+  /// in the encoded body. Escapes such as `=20` do not count.
+  ///
+  /// A streaming decoder holds trailing whitespace until it can tell
+  /// whether the line ends. Decoding throws [FormatException] when a run
+  /// exceeds [maxRunLength], even across chunks or after a soft break's
+  /// `=`. The limit also applies to whole inputs. Encoding is unchanged.
+  ///
+  /// Throws [ArgumentError] if [maxRunLength] is negative.
+  factory QuotedPrintableCodec.withWhitespaceLimit(int maxRunLength) {
+    if (maxRunLength < 0) {
+      throw ArgumentError.value(
+          maxRunLength, 'maxRunLength', 'must be non-negative');
+    }
+    return QuotedPrintableCodec._(
+      encoder: standard.encoder,
+      decoder: _QPDecoder(false, maxRunLength),
+    );
+  }
 
   /// Codec instance for text, as [RFC 2045, section 6.7][rfc] describes. It
   /// writes as they are the printable ASCII characters other than `=`:

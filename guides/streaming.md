@@ -119,9 +119,33 @@ a stream: handle the error event, or `catchError` on the future.
 
 ## Memory
 
-A stream holds only the part of a chunk that does not make a whole group,
-a few bytes at most, apart from the octal case above. When the conversion
-closes, the sink lets go of that input. [Performance and
-memory](performance-and-memory.md) covers what a whole-input call holds.
+Limit the size of each chunk and the total input from an untrusted source.
+Small chunks alone do not bound what a decoder keeps between calls.
+
+- Wrapped Base-64 emits complete triples immediately and holds up to two
+  pending bytes in a three-byte buffer, regardless of line length.
+- Ascii85 keeps at most six non-whitespace characters and one space per
+  gap. A space between `~` and `>` keeps them from forming a closing marker.
+- Base-8 holds the entire input until the sink closes.
+- Quoted-printable body decoders keep spaces and tabs until they know
+  whether the line ends. The standard and binary codecs accept runs of
+  any length. For untrusted bodies, choose a maximum run length.
+
+```dart
+final limited = QuotedPrintableCodec.withWhitespaceLimit(76);
+final chunks = Stream<Iterable<int>>.fromIterable(
+    ['hello '.codeUnits, 'world'.codeUnits]);
+final decoded = await limited.decoder.bind(chunks).expand((x) => x).toList();
+fromUtf8(decoded); // 'hello world'
+```
+
+This example allows 76 consecutive literal spaces or tabs. The 77th
+throws a `FormatException`, even across chunks or after `=`. Encoded spaces
+and tabs (`=20`, `=09`) do not count. The same rule applies to whole inputs.
+The limit covers whitespace only. The example collects the output in a
+list, so send large outputs to a file or another sink instead.
+
+Closing the sink releases its pending input. [Performance and
+memory](performance-and-memory.md) covers whole-input calls.
 
 [All guides](README.md) · Next: [Codecs at run time](codecs-at-run-time.md)

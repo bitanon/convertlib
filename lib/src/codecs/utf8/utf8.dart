@@ -303,7 +303,9 @@ final class UTF8Decoder extends BitDecoder {
     // the code below gives the message.
     if (len < _short && !_startsWithBom(bytes, len)) {
       try {
-        return cvt.utf8.decode(bytes, allowMalformed: allowMalformed);
+        // The decoder itself, not `utf8.decode`: that is one more call,
+        // never inlined, and it parses a named argument.
+        return (allowMalformed ? _dartLenient : _dartStrict).convert(bytes);
       } on FormatException {
         // Rejected: decode again below to throw the exact error.
       }
@@ -353,6 +355,10 @@ final class UTF8Decoder extends BitDecoder {
   // `dart:convert`: measured faster up to about 128 bytes of CJK, 250 bytes
   // of Cyrillic or mixed text, and beyond that for ASCII.
   static const int _short = 128;
+
+  // The `dart:convert` decoders that short input goes to.
+  static const _dartStrict = cvt.Utf8Decoder();
+  static const _dartLenient = cvt.Utf8Decoder(allowMalformed: true);
 
   // Whether [b], of length [len], starts with the byte order mark EF BB BF.
   @pragma('vm:prefer-inline')

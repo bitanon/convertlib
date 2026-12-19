@@ -33,8 +33,9 @@ scope and what is not).
 - Crypt is PHC-like, not PHC, and stays as permissive as it is: no strict
   Base-64, integer or salt rules. Ask before tightening it.
 - The general decoders have no strict mode.
-- Only `constantTimeEquals` and `ByteCollector.isEqual` are constant time;
-  SECURITY.md says the codecs are not.
+- `constantTimeEquals` scans equal-length lists in full. Check the byte
+  comparison in `ByteCollector.isEqual` separately from hex decoding and
+  iterable conversion. Dart runtimes do not guarantee constant timing.
 - Multibase decoding stays lenient: any amount of padding, either Base-64
   alphabet under the other's prefix, and body lengths no encoder writes.
   Several texts decode to the same bytes; the docs say to compare the
@@ -61,9 +62,9 @@ scope and what is not).
   there (`_web ? compares : bitwise`, free on the VM); a decoder that
   checks a range bitwise needs the same.
 - `ChunkedSink` joins what it holds to each new chunk, so a large `block`
-  fed in small chunks is quadratic. The wrapped Base-64 sink holds its
-  line in its own byte buffer; a new codec with a large block needs one
-  too.
+  fed in small chunks is quadratic. Wrapped Base-64 holds only a partial
+  triple. Ascii85 compacts pending whitespace. Test quoted-printable
+  with and without the optional whitespace limit across chunk boundaries.
 - Error texts name a position or a field, never an input value (AGENTS.md,
   "Error messages"). A crypt string holds a password hash and salt: crypt
   errors name the field only. Check every new message.

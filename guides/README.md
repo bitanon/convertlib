@@ -15,7 +15,7 @@ convertlib itself, and the vocabulary explains the words every guide uses.
 | How-to      | [Codecs at run time](codecs-at-run-time.md)                 | Find a codec by name, read its direction from its type, and write code for any codec.   |
 | How-to      | [Addresses and identifiers](addresses-and-identifiers.md)   | Bech32, Bech32m, Bitcoin SegWit addresses, Nostr keys and multibase.                    |
 | How-to      | [Password hash strings](password-hash-strings.md)           | Build and parse PHC strings such as `$argon2id$v=19$...`, and their rules.              |
-| How-to      | [Bytes and words](bytes-and-words.md)                       | Byte lists, words, numbers at an offset, constant-time compare, and `ByteCollector`.    |
+| How-to      | [Bytes and words](bytes-and-words.md)                       | Byte lists, words, numbers at an offset, MAC comparisons and `ByteCollector`.            |
 | Advanced    | [Building a codec](custom-codecs.md)                        | Make a codec of your own from the alphabet, radix and bit converters.                   |
 | Advanced    | [Performance and memory](performance-and-memory.md)         | What each call costs in time, app size and memory, and how to measure your case.        |
 | Contributor | [Architecture](architecture.md)                             | The three layers, the converter classes, and how a call reaches a converter.            |

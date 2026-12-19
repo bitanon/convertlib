@@ -219,9 +219,8 @@ void main() {
       ]) {
         expect(
             () => Base64Codec.wrapped(76, lineSeparator: s),
-            throwsWith<ArgumentError>(
-                'Invalid argument (lineSeparator): must have only ASCII '
-                'characters outside the alphabet and "=": ${cvt.jsonEncode(s)}'),
+            throwsRedactedArgument('lineSeparator',
+                'must have only ASCII characters outside the alphabet and "="'),
             reason: cvt.jsonEncode(s));
       }
       for (final s in ['', '\n', '\r\n', ' ', '-', '_', '.']) {

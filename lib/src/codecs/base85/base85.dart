@@ -119,15 +119,7 @@ class _Ascii85Sink extends ChunkedSink {
 
   @override
   void add(Iterable<int> chunk) {
-    final List<int> list = chunk is List<int> ? chunk : List<int>.of(chunk);
-    // Whitespace between the characters is ignored, so more of it adds no
-    // group, and the input held back stays held: keep it without copying
-    // and scanning the held input again.
-    if (_started && _allSpaces(list)) {
-      extend(list);
-      return;
-    }
-    final data = join(list);
+    final data = join(chunk);
     int i, x, c = 0, m = 0, n = data.length, s = 0, b, e = n;
     if (!_started) {
       while (s < n && _isSpace(data[s])) {
@@ -160,16 +152,21 @@ class _Ascii85Sink extends ChunkedSink {
     if (b > s) {
       emit(convert(data, s, b, false));
     }
-    hold(data, b);
-  }
-
-  // Whether every element of [list] is whitespace.
-  @pragma('vm:prefer-inline')
-  static bool _allSpaces(List<int> list) {
-    for (int i = 0; i < list.length; i++) {
-      if (!_isSpace(list[i])) return false;
+    // Keep at most four unfinished digits and the two possible frame
+    // characters. A gap must not turn a separated '~ >' into a closing
+    // '~>'. One space per run preserves that distinction across chunks.
+    if (n - b <= 6) {
+      hold(data, b);
+      return;
     }
-    return true;
+    final tail = <int>[];
+    for (i = b; i < n; i++) {
+      x = data[i];
+      if (!_isSpace(x) || tail.isEmpty || !_isSpace(tail.last)) {
+        tail.add(x);
+      }
+    }
+    hold(tail, 0);
   }
 }
 

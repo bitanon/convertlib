@@ -127,9 +127,9 @@ Encoders write the ASCII codes of the text into a `Uint8List`. The
 
 Most converters also convert a stream chunk by chunk, through
 `startChunkedConversion` or `bind`, with the same output as converting the
-whole input at once. Each chunked sink extends `ChunkedSink`, which holds
-the part of a chunk that does not fill a whole group until the next chunk
-arrives.
+whole input at once. Each chunked sink extends `ChunkedSink`. Most keep
+only an incomplete group. [Streaming](streaming.md#memory) explains the
+exceptions and how to bound pending whitespace in quoted-printable.
 
 ```mermaid
 flowchart LR

@@ -168,7 +168,7 @@ void main() {
         expect(
           () => fromCrypt(r"$argon2id$sd=o@o,3=2"),
           throwsWith<FormatException>(
-              'FormatException: Invalid params[sd]: value has invalid characters'),
+              'FormatException: Invalid params.value: value has invalid characters'),
         );
       });
       test('parameter without equal sign', () {

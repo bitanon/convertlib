@@ -50,6 +50,15 @@ where the two disagree.
     Cyrillic and mixed text, more for ASCII). Skipping the scan there made
     32 characters 1.05-1.1x faster. Re-measure the threshold if the loop
     gets faster.
+  - The hand-off calls a `const` `cvt.Utf8Decoder`'s `convert`, not
+    `cvt.utf8.decode`: `Utf8Codec.decode` is one more call the VM never
+    inlines, so `fromUtf8` paid a call more than a `dart:convert` caller.
+    ASCII at 32 B went from 23.3 to 20.8 ns (`dart:convert` 21.6); the
+    other scripts at 32 B stayed ties. Tried and lost: a `prefer-inline`
+    front over a `never-inline` rest (the try/catch kept the front out of
+    line, and Latin-1 lost 7-11%), and an ASCII scan with
+    `String.fromCharCodes` before the hand-off (+29% on ASCII at 32 B,
+    +10-17% on the other scripts).
   - `benchmark/utf8.dart` has decode groups per script (mixed, ASCII,
     Latin-1, Cyrillic, CJK); time all of them, since changes trade one
     script for another.

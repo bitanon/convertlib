@@ -49,17 +49,17 @@ text. It carries no runtime dependencies of its own.
 
 ## ✨ Highlights
 
-|     | Feature                       | What you get                                                                                                                                                  |
-| :-: | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🔡  | **Broad coverage**            | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.     |
-| ⚡  | **Fast**                      | Fastest in 140 of the 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others; only UTF-8 decoding of 32-byte input trails `dart:convert`. |
-| 🧪  | **Tested against references** | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.         |
-| 🌍  | **Runs on every platform**    | Pure Dart with zero dependencies and no FFI — runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).             |
-| 🍃  | **Tiny memory footprint**     | Importing costs nothing: your app holds only the codecs it calls, and a call keeps nothing but its output. See [memory](#-memory-footprint).                  |
-| 🎛️  | **Many alphabet variants**    | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding.    |
-| 🗂️  | **Pick a codec at run time**  | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.     |
-| 🛡️  | **Lenient**                   | Decoders accept case and alphabet variations where the encoding allows, and raise typed errors that name the position of bad input, never its content.        |
-| 🧩  | **Convenient output**         | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.      |
+|     | Feature                         | What you get                                                                                                                                               |
+| :-: | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🔡  | **Broad coverage**              | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.  |
+| ⚡  | **Fast**                        | Fastest in all 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others, though some UTF-8 decoding only ties `dart:convert`.            |
+| 🧪  | **Tested against references**   | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.      |
+| 🌍  | **Runs on every Dart platform** | Pure Dart with zero dependencies and no FFI: runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).           |
+| 🍃  | **Tiny memory footprint**       | Importing costs nothing: your app holds only the codecs it calls, and a call keeps nothing but its output. See [memory](#-memory-footprint).               |
+| 🎛️  | **Many alphabet variants**      | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding. |
+| 🗂️  | **Pick a codec at run time**    | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.  |
+| 🛡️  | **Lenient**                     | Decoders accept case and alphabet variations where the encoding allows. Errors identify fields or positions without quoting the supplied text.             |
+| 🧩  | **Convenient output**           | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.   |
 
 ## 📦 Install
 
@@ -73,8 +73,7 @@ One import brings in every codec:
 import 'package:convertlib/convertlib.dart';
 ```
 
-Full API reference:
-[convertlib library](https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html).
+The full API reference is on [pub.dev][api].
 
 ## ⚡ Quickstart
 
@@ -113,11 +112,11 @@ void main() {
 
 Every codec is also a value of the `Codecs` enum, as the last lines show:
 `Codecs.base58.encode(data)` gives what `toBase58(data)` does. Use a value
-to choose a codec at run time, by name or from a list; Codecs by name below
-lists them all.
+to choose a codec at run time, by name or from a list; the Codecs by name
+section below lists them all.
 
-This quickstart and most recipes below are also runnable programs in the
-[example](https://github.com/bitanon/convertlib/tree/main/example) folder.
+This quickstart and most recipes below are also programs you can run, in
+the [example][example-folder] folder.
 [`showcase_example.dart`][showcase-example] tours the whole library in one
 page, and [`convertlib_example.dart`][convertlib-example] prints every
 codec and variant.
@@ -126,8 +125,7 @@ codec and variant.
 
 Start with the first three, then pick the task at hand. The
 [guide index][guide-index] says what each one covers, and the
-[API reference](https://pub.dev/documentation/convertlib/latest/) groups
-every symbol under the same topics.
+[API reference][api] groups every symbol under the same topics.
 
 | Section     | Guides                                                                                                                                                                                                                                                                                       |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -136,26 +134,6 @@ every symbol under the same topics.
 | Advanced    | [Building a codec][custom-codecs] · [Performance and memory][performance-and-memory]                                                                                                                                                                                                         |
 | Contributor | [Architecture][architecture] · [Contributing][contributing] · [Testing][testing] · [Benchmarking][benchmarking]                                                                                                                                                                              |
 | Reference   | [Vocabulary][vocabulary]                                                                                                                                                                                                                                                                     |
-
-[showcase-example]: https://github.com/bitanon/convertlib/blob/main/example/showcase_example.dart
-[convertlib-example]: https://github.com/bitanon/convertlib/blob/main/example/convertlib_example.dart
-[guide-index]: https://github.com/bitanon/convertlib/blob/main/guides/README.md
-[getting-started]: https://github.com/bitanon/convertlib/blob/main/guides/getting-started.md
-[choosing-a-codec]: https://github.com/bitanon/convertlib/blob/main/guides/choosing-a-codec.md
-[errors-and-untrusted-input]: https://github.com/bitanon/convertlib/blob/main/guides/errors-and-untrusted-input.md
-[text-and-charsets]: https://github.com/bitanon/convertlib/blob/main/guides/text-and-charsets.md
-[streaming]: https://github.com/bitanon/convertlib/blob/main/guides/streaming.md
-[codecs-at-run-time]: https://github.com/bitanon/convertlib/blob/main/guides/codecs-at-run-time.md
-[addresses-and-identifiers]: https://github.com/bitanon/convertlib/blob/main/guides/addresses-and-identifiers.md
-[password-hash-strings]: https://github.com/bitanon/convertlib/blob/main/guides/password-hash-strings.md
-[bytes-and-words]: https://github.com/bitanon/convertlib/blob/main/guides/bytes-and-words.md
-[custom-codecs]: https://github.com/bitanon/convertlib/blob/main/guides/custom-codecs.md
-[performance-and-memory]: https://github.com/bitanon/convertlib/blob/main/guides/performance-and-memory.md
-[testing]: https://github.com/bitanon/convertlib/blob/main/guides/testing.md
-[benchmarking]: https://github.com/bitanon/convertlib/blob/main/guides/benchmarking.md
-[architecture]: https://github.com/bitanon/convertlib/blob/main/guides/architecture.md
-[contributing]: https://github.com/bitanon/convertlib/blob/main/guides/contributing.md
-[vocabulary]: https://github.com/bitanon/convertlib/blob/main/guides/vocabulary.md
 
 ## 🧬 Supported codecs
 
@@ -183,7 +161,7 @@ returns the ASCII codes of the text. Multibase, an enum of its own, has no
 | SegWit address ([BIP-173][bip173], [BIP-350][bip350])       | `toSegwitAddress`, `fromSegwitAddress`     | `SegwitCodec`          | `segwit`          |
 | Punycode ([RFC-3492][rfc3492], [RFC-3490][rfc3490])         | `toPunycode`, `fromPunycode`               | `PunycodeCodec`        | `punycode`        |
 | IMAP UTF-7 ([RFC-3501][rfc3501])                            | `toImapUtf7`, `fromImapUtf7`               | `ImapUtf7Codec`        | `imapUtf7`        |
-| Multibase ([spec][multibase])                               | `toMultibase`, `fromMultibase`             | `Multibase`            | —                 |
+| Multibase ([spec][multibase])                               | `toMultibase`, `fromMultibase`             | `Multibase`            |                   |
 | Percent, URL ([RFC-3986][rfc3986])                          | `toPercent`, `fromPercent`                 | `PercentCodec`         | `percent`         |
 | Quoted-Printable ([RFC-2045][rfc2045], [RFC-2047][rfc2047]) | `toQuotedPrintable`, `fromQuotedPrintable` | `QuotedPrintableCodec` | `quotedPrintable` |
 | BigInt                                                      | `toBigInt`, `fromBigInt`                   | `BigIntCodec`          | `bigInt`          |
@@ -194,34 +172,12 @@ returns the ASCII codes of the text. Multibase, an enum of its own, has no
 | ASCII ([RFC-20][rfc20])                                     | `toAscii`, `fromAscii`                     | `ASCIICodec`           | `ascii`           |
 | Modular Crypt Format ([PHC string format][phc])             | `toCrypt`, `fromCrypt`                     | `CryptFormat`          | `crypt`           |
 
-[rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
-[rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
-[rfc2781]: https://datatracker.ietf.org/doc/html/rfc2781
-[u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
-[iso8859]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
-[rfc20]: https://datatracker.ietf.org/doc/html/rfc20
-[rfc9285]: https://www.rfc-editor.org/rfc/rfc9285
-[base58]: https://datatracker.ietf.org/doc/html/draft-msporny-base58-03
-[ascii85]: https://en.wikipedia.org/wiki/Ascii85
-[z85]: https://rfc.zeromq.org/spec/32/
-[bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
-[bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
-[rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
-[rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
-[multibase]: https://github.com/multiformats/multibase
-[rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
-[rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
-[rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
-[rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
-[phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
-
 ### 🔤 Variants
 
 Each codec ships its variants as `static const` instances. Pick one with the
 flags of `to<Name>`/`from<Name>`, pass any instance as `codec:`, or use its
-`Codecs` value. The
-[API reference](https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html)
-documents the exact behavior of each.
+`Codecs` value. The [API reference][api-library] documents the exact
+behavior of each.
 
 **Alphabets** (the default is listed first):
 
@@ -273,12 +229,12 @@ with the square of the input length, so limit the length of untrusted input.
 | `PunycodeCodec`              | `standard` (`bücher` ⇄ `bcher-kva`), `domain` (`münchen.de` ⇄ `xn--mnchen-3ya.de`)                           | `punycode`, `punycodeDomain`                                                           |
 | `ImapUtf7Codec`              | `standard` (strict decoding), `lenient`                                                                      | `imapUtf7`, `imapUtf7Lenient`                                                          |
 | `PercentCodec`               | `standard` (RFC 3986), `component` (`encodeURIComponent`), `form` (space as `+`), `custom(...)`              | `percent`, `percentComponent`, `percentForm`                                           |
-| `QuotedPrintableCodec`       | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q")                                      | `quotedPrintable`, `quotedPrintableBinary`, `quotedPrintableHeader`                    |
+| `QuotedPrintableCodec`       | `standard` (text), `binary` (escapes CRLF too), `header` (RFC 2047 "Q"), `withWhitespaceLimit(maxRunLength)` | `quotedPrintable`, `quotedPrintableBinary`, `quotedPrintableHeader`                    |
 | `BigIntCodec`                | `lsbFirst`, `msbFirst`                                                                                       | `bigInt`, `bigIntMsbFirst`                                                             |
 | `UTF8Codec`                  | `standard` (throws), `lenient` (`U+FFFD`)                                                                    | `utf8`, `utf8Lenient`                                                                  |
 | `ISO8859Codec`, `ASCIICodec` | `standard` (throws), `lenient` (`U+FFFD` when decoding)                                                      | `latin1`, `latin1Lenient`, `ascii`, `asciiLenient`                                     |
 | `UTF16Codec`, `UTF32Codec`   | `bigEndian`, `littleEndian`, `standard` (byte order mark), or any combination as a `const` constructor       | `utf16be`, `utf16le`, `utf16`, `utf32be`, `utf32le`, `utf32`, each also with `Lenient` |
-| `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it | —                                                                                      |
+| `Multibase`                  | every encoding of the [multibase table][multibase] except `proquint` and `base256emoji`; the prefix names it |                                                                                        |
 
 In the functions, `m: true` picks Bech32m, `domain: true` the Punycode of a
 domain, `component: true` or `form: true` a percent variant, `binary: true`
@@ -334,23 +290,22 @@ if (charset is Charset) {
 
 Left out are multibase, an enum of its own (`Multibase`), and the codecs a
 constructor makes from your parameters (`Base64Codec.wrapped`,
-`PercentCodec.custom`, and UTF-16 or UTF-32 little-endian with a byte order
-mark). Use their classes or functions.
-
-[iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+`PercentCodec.custom`, `QuotedPrintableCodec.withWhitespaceLimit`, and
+UTF-16 or UTF-32 little-endian with a byte order mark). Use their classes
+or functions.
 
 ### 🧰 More tools
 
-- **Byte output** — the `to<Name>Bytes` encoders in the table above return the
-  encoded ASCII as a `Uint8List`, skipping the intermediate `String`.
-- **Non-throwing decoders** — the `tryFrom<Name>` decoders return `null` instead
-  of throwing a `FormatException` on invalid input.
-- **Constant-time compare** — `constantTimeEquals(a, b)` compares two byte lists
-  without exiting early on the first mismatch, for verifying MACs and digests.
-  It and `ByteCollector.isEqual` are the only constant-time code: the
-  encoders and decoders look up tables and branch on the data, so their
-  timing depends on it.
-- **Typed data**:
+- **Byte output:** the `to<Name>Bytes` encoders in the table above return
+  the encoded ASCII as a `Uint8List`, skipping the intermediate `String`.
+- **Non-throwing decoders:** the `tryFrom<Name>` decoders return `null`
+  instead of throwing a `FormatException` on invalid input.
+- **Comparing MACs and digests:** `constantTimeEquals(a, b)` checks every
+  element of equal-length lists; lengths are public. Pass decoded bytes to
+  it or to `ByteCollector.isEqual`. Parsing hex and collecting iterables can
+  take variable time, and Dart runtimes do not guarantee constant execution
+  time.
+- **Typed data:**
   - `toUint8List` copies any list of bytes into a new `Uint8List`, faster
     than `Uint8List.fromList`. `asUint8List` returns one without copying
     when its memory already holds the bytes; with `clip: false`, an element
@@ -365,40 +320,42 @@ mark). Use their classes or functions.
   - `fromNumber`/`toNumber` convert an integer to and from 1 to 8 bytes.
   - `readUint16/32/64` and `writeUint16/32/64` read and write a word at any
     offset of a byte list.
-- **Streaming** — encoders and decoders support chunked conversion, so
-  `encoder.bind(stream)` converts a stream as it arrives, with the same output
-  as converting it whole. See [Streaming](#streaming) for the exceptions.
-- **Low-level building blocks** — the generic converters `BitEncoder`/
-  `BitDecoder`, `ByteEncoder`/`ByteDecoder`, and `AlphabetEncoder`/
-  `AlphabetDecoder` are exported for building custom codecs.
+- **Streaming:** encoders and decoders support chunked conversion, so
+  `encoder.bind(stream)` converts a stream as it arrives, with the same
+  output as converting it whole. See [Streaming](#streaming) for the
+  exceptions.
+- **Low-level building blocks:** the generic converters
+  `BitEncoder`/`BitDecoder`, `ByteEncoder`/`ByteDecoder`, and
+  `AlphabetEncoder`/`AlphabetDecoder` are exported for building custom
+  codecs.
 
 ### 📥 ByteCollector
 
 `ByteCollector` is the byte container shared with `hashlib`, holding the output
 of a hash or encoding function and re-encoding it on demand:
 
-| Method / getter                     | Description                                              |
-| ----------------------------------- | -------------------------------------------------------- |
-| `bytes`                             | Raw bytes as `Uint8List`                                 |
-| `length`                            | Number of bytes                                          |
-| `buffer`                            | The backing `ByteBuffer`                                 |
-| `hex([upper])`                      | Hexadecimal string (optionally uppercase)                |
-| `binary()` / `octal()`              | Binary / octal string representation                     |
-| `base32({upper, padding, codec})`   | Base-32 encoding, in any `Base32Codec` alphabet          |
-| `base64({urlSafe, padding, codec})` | Base-64 encoding, in any `Base64Codec` alphabet          |
-| `base36({upper})`                   | Base-36 encoding                                         |
-| `base45()`                          | Base-45 encoding (RFC 9285)                              |
-| `base58({codec})`                   | Base-58 encoding (Bitcoin alphabet default)              |
-| `base62({lowerFirst})`              | Base-62 encoding                                         |
-| `base85({codec})`                   | Base-85 encoding (Ascii85 default)                       |
-| `bech32(hrp, {m, codec})`           | Bech32 / Bech32m string with the human-readable `hrp`    |
-| `multibase([base])`                 | Multibase text (`base58btc` default, as an IPFS CID)     |
-| `bigInt({endian})`                  | Interprets the bytes as a `BigInt` (big endian default)  |
-| `number([bitLength, endian])`       | Reads an unsigned integer of the given bit-length        |
-| `ascii()` / `utf8()`                | Decodes bytes as ASCII / UTF-8 (`allowMalformed`)        |
-| `utf16()` / `utf32()`               | Decodes bytes as UTF-16 / UTF-32 (endian, BOM)           |
-| `to(encoding)`                      | Decodes bytes with a given `dart:convert` `Encoding`     |
-| `isEqual(other)`                    | Constant-time compare against bytes, buffer, or hex text |
+| Method / getter                     | Description                                                         |
+| ----------------------------------- | ------------------------------------------------------------------- |
+| `bytes`                             | Raw bytes as `Uint8List`                                            |
+| `length`                            | Number of bytes                                                     |
+| `buffer`                            | The backing `ByteBuffer`                                            |
+| `hex([upper])`                      | Hexadecimal string (optionally uppercase)                           |
+| `binary()` / `octal()`              | Binary / octal string representation                                |
+| `base32({upper, padding, codec})`   | Base-32 encoding, in any `Base32Codec` alphabet                     |
+| `base64({urlSafe, padding, codec})` | Base-64 encoding, in any `Base64Codec` alphabet                     |
+| `base36({upper})`                   | Base-36 encoding                                                    |
+| `base45()`                          | Base-45 encoding (RFC 9285)                                         |
+| `base58({codec})`                   | Base-58 encoding (Bitcoin alphabet default)                         |
+| `base62({lowerFirst})`              | Base-62 encoding                                                    |
+| `base85({codec})`                   | Base-85 encoding (Ascii85 default)                                  |
+| `bech32(hrp, {m, codec})`           | Bech32 / Bech32m string with the human-readable `hrp`               |
+| `multibase([base])`                 | Multibase text (`base58btc` default, as an IPFS CID)                |
+| `bigInt({endian})`                  | Interprets the bytes as a `BigInt` (big endian default)             |
+| `number([bitLength, endian])`       | Reads an unsigned integer of the given bit-length                   |
+| `ascii()` / `utf8()`                | Decodes bytes as ASCII / UTF-8 (`allowMalformed`)                   |
+| `utf16()` / `utf32()`               | Decodes bytes as UTF-16 / UTF-32 (endian, BOM)                      |
+| `to(encoding)`                      | Decodes bytes with a given `dart:convert` `Encoding`                |
+| `isEqual(other)`                    | Compares with bytes, a buffer or hex text, via `constantTimeEquals` |
 
 ## 🍃 Memory footprint
 
@@ -435,11 +392,13 @@ UTF-8, for one, writes into a buffer of the worst-case size and returns a
 trimmed copy. Base-36, Base-58, Base-62 and `BigInt` also hold an array about
 the size of the input while they run.
 
-**A stream holds only an incomplete group.** A chunked conversion
-([Streaming](#streaming)) keeps the end of a chunk that does not make a whole
-group until the next chunk arrives. Base-8 keeps the whole input until
-`close`, and Base-36, Base-58, Base-62 and the IPv6 form of Base-85 do not
-stream.
+**Streaming memory depends on the codec.** Wrapped Base-64 buffers at most
+two pending bytes. Ascii85 keeps a small tail even across long whitespace
+runs. Quoted-printable body decoders may retain a whole run of spaces and
+tabs. Use `QuotedPrintableCodec.withWhitespaceLimit(76)` to cap each run
+at 76 characters. Base-8 holds the entire input until `close`. Base-36,
+Base-58, Base-62 and the IPv6 form of Base-85 do not stream.
+See [Streaming and large inputs][streaming] for limits on untrusted input.
 
 ## 🍳 Recipes
 
@@ -547,8 +506,8 @@ fromUtf8(fromPercent('caf%C3%A9%20%26%20cr%C3%A8me')); // 'café & crème'
 
 Decoders accept what the format allows, such as either case of Crockford
 Base-32 and its look-alike letters. Bad input either gives `null` from a
-`tryFrom<Name>` function or throws a `FormatException` that names the
-position, never the content, so a logged error cannot leak a secret:
+`tryFrom<Name>` function or throws a `FormatException`. Diagnostics can
+include positions and lengths. Keep secrets out of application logs.
 
 ```dart
 fromBase32('d1jprv3f', codec: Base32Codec.crockford); // [104, 101, 108, 108, 111]
@@ -673,16 +632,16 @@ void main() {
 
 ## 🧪 Testing and reliability
 
-Codecs are easy to get subtly wrong, and a round-trip
-(`decode(encode(x)) == x`) alone cannot tell: a codec with a dropped bit mask
-can still round-trip cleanly. So this package is tested against that failure
-mode directly:
+A round trip (`decode(encode(x)) == x`) alone cannot prove a codec right: a
+codec with a dropped bit mask can still round-trip cleanly. The tests check
+the output itself:
 
-- **Expectations come from outside the code.** Every codec is checked against
-  official vectors (RFC 4648 "foobar", RFC 3629 UTF-8 boundaries, PHC / bcrypt
-  strings) **and** differentially against independent reference implementations:
-  `dart:convert`, [`base_codecs`][base_codecs], and [`base32`][base32], so a
-  consistently-wrong codec cannot hide behind a passing round-trip.
+- **Expectations come from outside the code.** Every codec is checked
+  against official vectors (RFC 4648 "foobar", RFC 3629 UTF-8 boundaries,
+  PHC and bcrypt strings) **and** differentially against independent
+  implementations: `dart:convert`, [`base_codecs`][base_codecs], and
+  [`base32`][base32], so a codec that is wrong in both directions cannot
+  hide behind a passing round trip.
 - **Wide input coverage.**
   - Randomized round-trips at every length from 0 to 99 for each alphabet
     variant.
@@ -693,30 +652,23 @@ mode directly:
   characters, and exhaustive invalid-length sweeps all verify that a typed
   error is raised (with the exact message and position), never a silent wrong
   result.
-- **Every platform.** The suite runs on the Dart VM, Node.js (JavaScript), and
-  Chrome (WASM) in CI, with Dart SDK 3.0 and stable, on Linux, macOS, and
-  Windows. The web gets special care, as its integers behave differently.
-- **Regressions stay fixed.** Real bugs found in the past (a word-safe Base-32
-  table accidentally copied from z-base-32, a dropped `& 0x3F` mask in the
-  UTF-8 decoder, a `ByteCollector.isEqual` self-comparison) each have a
-  permanent, externally-anchored regression test, and a differential fuzz
+- **Every platform.** The suite runs on the Dart VM, Node.js (JavaScript),
+  and Chrome (WASM) in CI, with Dart SDK 3.0 and stable, on Linux, macOS,
+  and Windows. Web integers are doubles, so a codec that is right on the VM
+  can still be wrong on the web.
+- **Regressions stay fixed.** Bugs found in the past (a word-safe Base-32
+  table copied from z-base-32, a dropped `& 0x3F` mask in the UTF-8 decoder,
+  a `ByteCollector.isEqual` self-comparison) each have a regression test
+  with an expected value from outside the code, and a differential fuzz
   harness re-checks the codecs against the reference implementations.
 
-Because correctness is anchored to independent references rather than the
-package's own agreement with itself, `convertlib` is safe to rely on in
-production. If you do hit a discrepancy, please [open an issue] and include
-your input and the expected output.
+If you find output that differs from a spec or another implementation,
+please [open an issue] with your input and the expected output.
 
 [SECURITY.md] says what the package does not protect against, such as timing
 of the codecs and secrets left in memory, and how to report a vulnerability.
 
-[base32]: https://pub.dev/packages/base32
-[base_codecs]: https://pub.dev/packages/base_codecs
-[open an issue]: https://github.com/bitanon/convertlib/issues
-[SECURITY.md]: https://github.com/bitanon/convertlib/blob/main/SECURITY.md
-
 <!-- file: BENCHMARK.md -->
-
 ## 🚀 Benchmarks
 
 ### Libraries
@@ -1039,66 +991,66 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
   <tr>
     <td rowspan="4">Base-16</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>382 MB/s</b> ±2.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>447 MB/s</b> ±5.1% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>374 MB/s</b> ±34.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>376 MB/s</b> ±2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>444 MB/s</b> ±1.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>415 MB/s</b> ±1.7% &#127775;</small></td>
   </tr>
   <tr>
     <td>convert</td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>96.8 MB/s ±2.1% &#128315;3.94x</small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>187 MB/s ±1.2% &#128315;2.38x</small></td>
-    <td><code>███████░░░░░░░░░</code> <br> <small>159 MB/s ±25.3% &#128315;2.35x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>95.9 MB/s ±0.9% &#128315;3.93x</small></td>
+    <td><code>███████░░░░░░░░░</code> <br> <small>185 MB/s ±1.3% &#128315;2.4x</small></td>
+    <td><code>███████░░░░░░░░░</code> <br> <small>172 MB/s ±1.5% &#128315;2.41x</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>32.8 MB/s ±2.5% &#128315;11.63x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>42.5 MB/s ±8.3% &#128315;10.5x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>40.3 MB/s ±64.7% &#128315;9.29x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>33 MB/s ±1.1% &#128315;11.41x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>46 MB/s ±7.3% &#128315;9.64x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>46.1 MB/s ±1.4% &#128315;9.01x</small></td>
   </tr>
   <tr>
     <td>hex</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>32.7 MB/s ±5.8% &#128315;11.66x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>38.7 MB/s ±1.8% &#128315;11.55x</small></td>
-    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>36.8 MB/s ±61.1% &#128315;10.19x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>32.7 MB/s ±0.9% &#128315;11.5x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>39.8 MB/s ±4.1% &#128315;11.16x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>43.3 MB/s ±2.1% &#128315;9.58x</small></td>
   </tr>
   <tr>
     <td rowspan="3">Base-32</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>465 MB/s</b> ±50.4% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>525 MB/s</b> ±39.9% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>410 MB/s</b> ±36.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>571 MB/s</b> ±1.6% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>636 MB/s</b> ±1.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>504 MB/s</b> ±1.5% &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>23.2 MB/s ±37.2% &#128315;20.06x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>26.5 MB/s ±20% &#128315;19.82x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>28.9 MB/s ±30.1% &#128315;14.18x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>27.5 MB/s ±1.5% &#128315;20.75x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>30.9 MB/s ±3.2% &#128315;20.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>34.1 MB/s ±4.9% &#128315;14.8x</small></td>
   </tr>
   <tr>
     <td>base32</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>11.7 MB/s ±52.2% &#128315;39.77x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>16.8 MB/s ±25.3% &#128315;31.22x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>13.4 MB/s ±27.4% &#128315;30.51x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>12.6 MB/s ±1.2% &#128315;45.15x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>19.4 MB/s ±1.6% &#128315;32.77x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>16.3 MB/s ±1.9% &#128315;30.99x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-36</td>
     <td>convertlib</td>
     <td></td>
-    <td><code>████████████████</code> <br> <small><b>55.4 MB/s</b> ±29.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>220 MB/s</b> ±44% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>65.1 MB/s</b> ±2.1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>265 MB/s</b> ±1.8% &#127775;</small></td>
   </tr>
   <tr>
     <td>BigInt + pointycastle</td>
     <td></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.69 MB/s ±27.9% &#128315;20.6x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.57 MB/s ±31.5% &#128315;33.56x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>3.37 MB/s ±2% &#128315;19.32x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>8.21 MB/s ±1.1% &#128315;32.25x</small></td>
   </tr>
   <tr>
     <td>Base-45</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>469 MB/s</b> ±49.9% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>675 MB/s</b> ±4.1% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>599 MB/s</b> ±6.9% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>630 MB/s</b> ±0.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>683 MB/s</b> ±1.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>604 MB/s</b> ±1.3% &#127775;</small></td>
   </tr>
   <tr>
     <td rowspan="2">Base-58</td>
@@ -1142,28 +1094,28 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
   <tr>
     <td rowspan="2">Base-85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>695 MB/s</b> ±12.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>685 MB/s</b> ±28.9% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>480 MB/s</b> ±23.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>773 MB/s</b> ±1.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>826 MB/s</b> ±1.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>545 MB/s</b> ±0.7% &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.89 MB/s ±20.6% &#128315;141.9x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.36 MB/s ±20.9% &#128315;127.73x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.77 MB/s ±20.1% &#128315;100.54x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.27 MB/s ±0.6% &#128315;146.69x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.99 MB/s ±1.6% &#128315;137.98x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>5.27 MB/s ±0.8% &#128315;103.42x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Z85</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>664 MB/s</b> ±15.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>733 MB/s</b> ±18.9% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>587 MB/s</b> ±3.3% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>772 MB/s</b> ±1.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>830 MB/s</b> ±1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>597 MB/s</b> ±0.8% &#127775;</small></td>
   </tr>
   <tr>
     <td>base_codecs</td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.39 MB/s ±13.4% &#128315;103.93x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.43 MB/s ±13.4% &#128315;114.05x</small></td>
-    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.41 MB/s ±3.7% &#128315;91.61x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.91 MB/s ±1.8% &#128315;111.59x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.75 MB/s ±2.7% &#128315;122.97x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.44 MB/s ±1.7% &#128315;92.71x</small></td>
   </tr>
   <tr>
     <td>Bech32</td>
@@ -1209,67 +1161,67 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
   <tr>
     <td rowspan="2">UTF-8</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>171 MB/s</b> ±3.1% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>185 MB/s</b> ±2.2% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small>151 MB/s ±7.5%</small></td>
+    <td><code>████████████████</code> <br> <small><b>159 MB/s</b> ±1.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>176 MB/s</b> ±2.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>162 MB/s</b> ±1% &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>███████████████░</code> <br> <small>163 MB/s ±1.5% &#128315;1.05x</small></td>
-    <td><code>██████████████░░</code> <br> <small>167 MB/s ±1.1% &#128315;1.11x</small></td>
-    <td><code>████████████████</code> <br> <small><b>152 MB/s</b> ±8.1% &#128314;1x</small></td>
+    <td><code>████████████████</code> <br> <small>155 MB/s ±2.1% &#128315;1.03x</small></td>
+    <td><code>████████████████</code> <br> <small>176 MB/s ±0.8% &#128315;1x</small></td>
+    <td><code>████████████████</code> <br> <small>161 MB/s ±2.1% &#128315;1x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (ASCII)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small>3.22 GB/s ±16.7%</small></td>
-    <td><code>████████████████</code> <br> <small><b>12.1 GB/s</b> ±1% &#127775;</small></td>
-    <td><code>███████████████░</code> <br> <small>1.33 GB/s ±0.8%</small></td>
+    <td><code>████████████████</code> <br> <small><b>3.21 GB/s</b> ±4.6% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>12.1 GB/s</b> ±2.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>1.5 GB/s</b> ±1.4% &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████████████</code> <br> <small><b>3.26 GB/s</b> ±5.4% &#128314;1.01x</small></td>
-    <td><code>███████████████░</code> <br> <small>11 GB/s ±3.4% &#128315;1.1x</small></td>
-    <td><code>████████████████</code> <br> <small><b>1.42 GB/s</b> ±0.6% &#128314;1.07x</small></td>
+    <td><code>███████████████░</code> <br> <small>3.09 GB/s ±5% &#128315;1.04x</small></td>
+    <td><code>█████████████░░░</code> <br> <small>9.92 GB/s ±2.1% &#128315;1.22x</small></td>
+    <td><code>████████████████</code> <br> <small>1.46 GB/s ±1.7% &#128315;1.03x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (Latin-1)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>668 MB/s</b> ±5.6% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>882 MB/s</b> ±6.3% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small>408 MB/s ±1.5%</small></td>
+    <td><code>████████████████</code> <br> <small><b>623 MB/s</b> ±2.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>881 MB/s</b> ±6.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>417 MB/s</b> ±1.5% &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>██████████░░░░░░</code> <br> <small>404 MB/s ±1.1% &#128315;1.65x</small></td>
-    <td><code>████████░░░░░░░░</code> <br> <small>455 MB/s ±1.4% &#128315;1.94x</small></td>
-    <td><code>████████████████</code> <br> <small><b>412 MB/s</b> ±1% &#128314;1.01x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>414 MB/s ±3.4% &#128315;1.51x</small></td>
+    <td><code>████████░░░░░░░░</code> <br> <small>454 MB/s ±2.7% &#128315;1.94x</small></td>
+    <td><code>████████████████</code> <br> <small>412 MB/s ±1.7% &#128315;1.01x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (Cyrillic)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>243 MB/s</b> ±1.6% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>261 MB/s</b> ±6.7% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small>201 MB/s ±1.9%</small></td>
+    <td><code>████████████████</code> <br> <small><b>227 MB/s</b> ±6.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>250 MB/s</b> ±1.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>208 MB/s</b> ±1.9% &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>██████████████░░</code> <br> <small>217 MB/s ±2.3% &#128315;1.12x</small></td>
-    <td><code>██████████████░░</code> <br> <small>228 MB/s ±7.6% &#128315;1.15x</small></td>
-    <td><code>████████████████</code> <br> <small><b>203 MB/s</b> ±1.7% &#128314;1.01x</small></td>
+    <td><code>███████████████░</code> <br> <small>216 MB/s ±4% &#128315;1.05x</small></td>
+    <td><code>███████████████░</code> <br> <small>239 MB/s ±1.7% &#128315;1.05x</small></td>
+    <td><code>████████████████</code> <br> <small>206 MB/s ±1.8% &#128315;1.01x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-8 (CJK)</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>210 MB/s</b> ±0.7% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>223 MB/s</b> ±2.5% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small>140 MB/s ±2.3%</small></td>
+    <td><code>████████████████</code> <br> <small><b>203 MB/s</b> ±1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>217 MB/s</b> ±1.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>147 MB/s</b> ±2% &#127775;</small></td>
   </tr>
   <tr>
     <td>dart:convert</td>
-    <td><code>████████████░░░░</code> <br> <small>153 MB/s ±1% &#128315;1.37x</small></td>
-    <td><code>████████████░░░░</code> <br> <small>161 MB/s ±1.8% &#128315;1.38x</small></td>
-    <td><code>████████████████</code> <br> <small><b>140 MB/s</b> ±2.8% &#128314;1.01x</small></td>
+    <td><code>█████████████░░░</code> <br> <small>159 MB/s ±1.3% &#128315;1.28x</small></td>
+    <td><code>████████████░░░░</code> <br> <small>168 MB/s ±1.9% &#128315;1.29x</small></td>
+    <td><code>████████████████</code> <br> <small>147 MB/s ±2% &#128315;1x</small></td>
   </tr>
   <tr>
     <td rowspan="2">UTF-16</td>
@@ -1287,15 +1239,15 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
   <tr>
     <td rowspan="2">UTF-32</td>
     <td>convertlib</td>
-    <td><code>████████████████</code> <br> <small><b>179 MB/s</b> ±1.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>194 MB/s</b> ±28.8% &#127775;</small></td>
-    <td><code>████████████████</code> <br> <small><b>133 MB/s</b> ±9.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>164 MB/s</b> ±1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>179 MB/s</b> ±1.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>119 MB/s</b> ±1.9% &#127775;</small></td>
   </tr>
   <tr>
     <td>charset</td>
-    <td><code>███░░░░░░░░░░░░░</code> <br> <small>34.7 MB/s ±2.3% &#128315;5.16x</small></td>
-    <td><code>███░░░░░░░░░░░░░</code> <br> <small>41.7 MB/s ±11.4% &#128315;4.67x</small></td>
-    <td><code>████░░░░░░░░░░░░</code> <br> <small>37 MB/s ±7.7% &#128315;3.6x</small></td>
+    <td><code>███░░░░░░░░░░░░░</code> <br> <small>33.8 MB/s ±0.5% &#128315;4.86x</small></td>
+    <td><code>████░░░░░░░░░░░░</code> <br> <small>40.8 MB/s ±0.6% &#128315;4.38x</small></td>
+    <td><code>█████░░░░░░░░░░░</code> <br> <small>35.1 MB/s ±1% &#128315;3.38x</small></td>
   </tr>
   <tr>
     <td rowspan="2">Latin-1 / ISO-8859-1</td>
@@ -1326,9 +1278,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 </tbody>
 </table>
 
-> **Geomean vs baseline:** base_codecs 43.4x slower (14 cells) · dart:convert 2.2x slower (24 cells) · charset 6.33x slower (6 cells)
-
-> **Warning:** "Base-32 / base_codecs" varied by ±12% between batches in "32 B message": the machine was busy. Close other programs and run again.
+> **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.18x slower (24 cells) · charset 6.14x slower (6 cells)
 
 ### BigInt
 
@@ -1413,8 +1363,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 </tbody>
 </table>
 
-> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 240 MiB
-
+> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 125 MiB
 <!-- end BENCHMARK.md -->
 
 ## 📄 License
@@ -1422,3 +1371,51 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 BSD 3-Clause License. See the [LICENSE](LICENSE) file for details. Issues and
 contributions are welcome at
 [github.com/bitanon/convertlib](https://github.com/bitanon/convertlib).
+
+[api]: https://pub.dev/documentation/convertlib/latest/
+[example-folder]: https://github.com/bitanon/convertlib/tree/main/example
+[showcase-example]: https://github.com/bitanon/convertlib/blob/main/example/showcase_example.dart
+[convertlib-example]: https://github.com/bitanon/convertlib/blob/main/example/convertlib_example.dart
+[guide-index]: https://github.com/bitanon/convertlib/blob/main/guides/README.md
+[getting-started]: https://github.com/bitanon/convertlib/blob/main/guides/getting-started.md
+[text-and-charsets]: https://github.com/bitanon/convertlib/blob/main/guides/text-and-charsets.md
+[choosing-a-codec]: https://github.com/bitanon/convertlib/blob/main/guides/choosing-a-codec.md
+[errors-and-untrusted-input]: https://github.com/bitanon/convertlib/blob/main/guides/errors-and-untrusted-input.md
+[streaming]: https://github.com/bitanon/convertlib/blob/main/guides/streaming.md
+[codecs-at-run-time]: https://github.com/bitanon/convertlib/blob/main/guides/codecs-at-run-time.md
+[addresses-and-identifiers]: https://github.com/bitanon/convertlib/blob/main/guides/addresses-and-identifiers.md
+[password-hash-strings]: https://github.com/bitanon/convertlib/blob/main/guides/password-hash-strings.md
+[bytes-and-words]: https://github.com/bitanon/convertlib/blob/main/guides/bytes-and-words.md
+[custom-codecs]: https://github.com/bitanon/convertlib/blob/main/guides/custom-codecs.md
+[performance-and-memory]: https://github.com/bitanon/convertlib/blob/main/guides/performance-and-memory.md
+[architecture]: https://github.com/bitanon/convertlib/blob/main/guides/architecture.md
+[contributing]: https://github.com/bitanon/convertlib/blob/main/guides/contributing.md
+[testing]: https://github.com/bitanon/convertlib/blob/main/guides/testing.md
+[benchmarking]: https://github.com/bitanon/convertlib/blob/main/guides/benchmarking.md
+[vocabulary]: https://github.com/bitanon/convertlib/blob/main/guides/vocabulary.md
+[rfc4648]: https://datatracker.ietf.org/doc/html/rfc4648
+[rfc9285]: https://www.rfc-editor.org/rfc/rfc9285
+[base58]: https://datatracker.ietf.org/doc/html/draft-msporny-base58-03
+[ascii85]: https://en.wikipedia.org/wiki/Ascii85
+[z85]: https://rfc.zeromq.org/spec/32/
+[bip173]: https://github.com/bitcoin/bips/blob/master/bip-0173.mediawiki
+[bip350]: https://github.com/bitcoin/bips/blob/master/bip-0350.mediawiki
+[rfc3492]: https://www.rfc-editor.org/rfc/rfc3492
+[rfc3490]: https://www.rfc-editor.org/rfc/rfc3490
+[rfc3501]: https://datatracker.ietf.org/doc/html/rfc3501#section-5.1.3
+[multibase]: https://github.com/multiformats/multibase
+[rfc3986]: https://www.rfc-editor.org/rfc/rfc3986#section-2.1
+[rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
+[rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
+[rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
+[rfc2781]: https://datatracker.ietf.org/doc/html/rfc2781
+[u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
+[iso8859]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
+[rfc20]: https://datatracker.ietf.org/doc/html/rfc20
+[phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
+[api-library]: https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html
+[iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
+[base_codecs]: https://pub.dev/packages/base_codecs
+[base32]: https://pub.dev/packages/base32
+[open an issue]: https://github.com/bitanon/convertlib/issues
+[SECURITY.md]: https://github.com/bitanon/convertlib/blob/main/SECURITY.md

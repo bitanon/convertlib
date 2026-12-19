@@ -120,8 +120,10 @@ flowchart LR
   throwing.
 - **Chunked conversion**: converting a stream piece by piece, with the
   same output as converting it whole. A **sink** takes the pieces.
-- **Constant time**: taking the same time whatever the data holds.
-  Only `constantTimeEquals` and `ByteCollector.isEqual` are constant time.
+- **Constant time** means execution time is independent of secret data.
+  `constantTimeEquals` scans both equal-length lists in full. This also
+  applies to the byte comparison in `ByteCollector.isEqual`. Dart does
+  not guarantee constant execution time.
 - **View**: a typed list that shares the memory of another, as the
   `as<Type>List` functions return when they can. Writing to a view
   writes to the original.

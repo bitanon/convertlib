@@ -246,26 +246,16 @@ void main() {
           throwsWith<FormatException>('FormatException: Invalid escape at 0'));
     });
     test('custom unreserved characters', () {
-      expect(
-          () => PercentCodec.custom('%'),
-          throwsWith<ArgumentError>(
-              'Invalid argument (unreserved): Invalid character 37 at 0: "%"'));
-      expect(
-          () => PercentCodec.custom('aé'),
-          throwsWith<ArgumentError>(
-              'Invalid argument (unreserved): Invalid character 233 at 1: "aé"'));
-      expect(
-          () => PercentCodec.custom('\u0080'),
-          throwsWith<ArgumentError>(
-              'Invalid argument (unreserved): Invalid character 128 at 0: "\u0080"'));
-      expect(
-          () => PercentCodec.custom('+', spaceAsPlus: true),
-          throwsWith<ArgumentError>(
-              'Invalid argument (unreserved): Invalid character 43 at 0: "+"'));
-      expect(
-          () => PercentCodec.custom(' ', spaceAsPlus: true),
-          throwsWith<ArgumentError>(
-              'Invalid argument (unreserved): Invalid character 32 at 0: " "'));
+      expect(() => PercentCodec.custom('%'),
+          throwsRedactedArgument('unreserved', 'Invalid character at 0'));
+      expect(() => PercentCodec.custom('aé'),
+          throwsRedactedArgument('unreserved', 'Invalid character at 1'));
+      expect(() => PercentCodec.custom('\u0080'),
+          throwsRedactedArgument('unreserved', 'Invalid character at 0'));
+      expect(() => PercentCodec.custom('+', spaceAsPlus: true),
+          throwsRedactedArgument('unreserved', 'Invalid character at 0'));
+      expect(() => PercentCodec.custom(' ', spaceAsPlus: true),
+          throwsRedactedArgument('unreserved', 'Invalid character at 0'));
       expect(PercentCodec.custom('+ '), isA<PercentCodec>());
     });
   });

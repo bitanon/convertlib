@@ -89,7 +89,8 @@ Uint8List toQuotedPrintableBytes(
 /// - [codec] overrides [header] when given.
 ///
 /// Throws:
-/// - [FormatException] if the [input] has a character above U+00FF.
+/// - [FormatException] if the [input] has a character above U+00FF or
+///   exceeds the whitespace limit of [QuotedPrintableCodec.withWhitespaceLimit].
 ///
 /// [rfc2045]: https://datatracker.ietf.org/doc/html/rfc2045#section-6.7
 /// [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2

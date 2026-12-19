@@ -110,8 +110,8 @@ void main() {
       final data = CryptData('id', params: {'x': 'bad*value'});
       expect(
           () => data.validate(),
-          throwsWith<ArgumentError>(
-              'Invalid argument(s) (params[x]): value has invalid characters'));
+          throwsRedactedArgument(
+              'params.value', 'value has invalid characters'));
     });
 
     test('validate fails for invalid salt', () {

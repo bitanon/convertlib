@@ -89,12 +89,12 @@ String _checkHrp(String hrp) {
   final int n = hrp.length;
   int i, c;
   if (n == 0) {
-    throw ArgumentError.value(hrp, 'hrp', 'must not be empty');
+    throw ArgumentError('must not be empty', 'hrp');
   }
   for (i = 0; i < n; i++) {
     c = hrp.codeUnitAt(i);
     if (c < 33 || c > 126) {
-      throw ArgumentError.value(hrp, 'hrp', 'invalid character $c at $i');
+      throw ArgumentError('invalid character at $i', 'hrp');
     }
   }
   return hrp.toLowerCase();

@@ -277,8 +277,7 @@ final class PercentCodec extends IterableCodec {
       if (c > 0x7F ||
           c == _percent ||
           (spaceAsPlus && (c == _space || c == _plus))) {
-        throw ArgumentError.value(
-            unreserved, 'unreserved', 'Invalid character $c at $i');
+        throw ArgumentError('Invalid character at $i', 'unreserved');
       }
       table[c] = i;
     }

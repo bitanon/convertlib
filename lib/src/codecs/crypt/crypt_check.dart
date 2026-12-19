@@ -100,7 +100,7 @@ bool _isValue(String s, bool allowEmpty) {
       }
       if (!_isValue(v, true)) {
         return (
-          name: 'params[$k]',
+          name: 'params.value',
           message: 'value has invalid characters',
         );
       }
