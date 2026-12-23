@@ -91,6 +91,10 @@ read `plugins/dart/skills/<name>/SKILL.md` there, or in a sibling checkout at
   `example/showcase_example.dart` that the README shows too, and
   `benchmark.png`, an excerpt of BENCHMARK.md's Encoding table. Capture
   them again when that output or BENCHMARK.md changes.
+- `brand/`: the logo, its small and light-page versions, and `social.png`,
+  the preview picture of links to the repository (uploaded by hand in the
+  repository settings). `brand/README.md` says which file is for what. The
+  README shows `brand/icon.png` by its full URL, since pub.dev needs one.
 
 ## Architecture
 
