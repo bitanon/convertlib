@@ -14,6 +14,8 @@ topics:
   - base64
 
 screenshots:
+  - description: The convertlib logo, a 1 and a 0 in gold around an amber dot.
+    path: brand/icon.png
   - description: Encoding speed against other Dart packages, as GitHub shows
       BENCHMARK.md.
     path: screenshots/benchmark.png
