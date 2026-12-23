@@ -1,4 +1,7 @@
-<h1 align="center">convertlib</h1>
+<h1 align="center">
+  <img src="https://raw.githubusercontent.com/bitanon/convertlib/main/brand/icon.png" width="128" alt="The convertlib logo: a 1 and a 0 in gold, the 0 around an amber dot"><br>
+  convertlib
+</h1>
 
 <p align="center">
   <b>Fast, lenient, zero-dependency codecs for Dart.</b>
@@ -18,7 +21,13 @@
 </p>
 
 <p align="center">
-  Docs, guides, benchmarks and API reference: <a href="https://bitanon.dev/convertlib/"><b>bitanon.dev/convertlib</b></a>
+  <b>
+    <a href="https://bitanon.dev/convertlib/">Website</a> &nbsp;|&nbsp;
+    <a href="https://bitanon.dev/convertlib/guides/">Guides</a> &nbsp;|&nbsp;
+    <a href="https://bitanon.dev/convertlib/benchmarks/">Benchmarks</a> &nbsp;|&nbsp;
+    <a href="https://bitanon.dev/convertlib/api/">API</a> &nbsp;|&nbsp;
+    <a href="https://bitanon.dev/convertlib/changelog/">Changelog</a>
+  </b>
 </p>
 
 <p align="center">
@@ -36,11 +45,11 @@ Format, with many alphabet variants and optional padding.
 `convertlib` is the foundation layer of a three-package family:
 
 <p align="center">
-  <a href="https://pub.dev/packages/convertlib"><img src="https://img.shields.io/badge/convertlib-success?style=for-the-badge&amp;logo=dart" alt="convertlib"></a>
+  <a href="https://pub.dev/packages/convertlib"><img src="https://img.shields.io/badge/convertlib-b45309?style=for-the-badge&amp;logo=dart" alt="convertlib"></a>
   &rarr;
-  <a href="https://pub.dev/packages/hashlib"><img src="https://img.shields.io/badge/hashlib-blue?style=for-the-badge&amp;logo=dart" alt="hashlib"></a>
+  <a href="https://pub.dev/packages/hashlib"><img src="https://img.shields.io/badge/hashlib-15803d?style=for-the-badge&amp;logo=dart" alt="hashlib"></a>
   &rarr;
-  <a href="https://pub.dev/packages/cipherlib"><img src="https://img.shields.io/badge/cipherlib-informational?style=for-the-badge&amp;logo=dart" alt="cipherlib"></a>
+  <a href="https://pub.dev/packages/cipherlib"><img src="https://img.shields.io/badge/cipherlib-6d5ce7?style=for-the-badge&amp;logo=dart" alt="cipherlib"></a>
 </p>
 
 Both `hashlib` (hashes, MACs, KDFs) and `cipherlib` (ciphers, AEAD, ML-KEM)
