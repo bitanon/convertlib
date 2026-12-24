@@ -287,10 +287,23 @@
     <td><code>██████████░░░░░░</code> <br> <small>1.1 GB/s ±1.7% &#128315;1.62x</small></td>
     <td><code>██████████░░░░░░</code> <br> <small>866 MB/s ±1.8% &#128315;1.61x</small></td>
   </tr>
+  <tr>
+    <td rowspan="2">PEM</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>367 MB/s</b> ±1.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>430 MB/s</b> ±0.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>180 MB/s</b> ±0.7% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>dart:convert</td>
+    <td><code>███████████░░░░░</code> <br> <small>250 MB/s ±3.3% &#128315;1.47x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>304 MB/s ±1.3% &#128315;1.42x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>129 MB/s ±0.4% &#128315;1.39x</small></td>
+  </tr>
 </tbody>
 </table>
 
-> **Geomean vs baseline:** base_codecs 10.14x slower (14 cells) · dart:convert 1.73x slower (15 cells)
+> **Geomean vs baseline:** base_codecs 10.14x slower (14 cells) · dart:convert 1.67x slower (18 cells)
 
 ### Decoding
 
@@ -606,10 +619,23 @@
     <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>448 MB/s ±0.3% &#128315;13.84x</small></td>
     <td><code>████░░░░░░░░░░░░</code> <br> <small>344 MB/s ±0.8% &#128315;3.7x</small></td>
   </tr>
+  <tr>
+    <td rowspan="2">PEM</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>371 MB/s</b> ±1.3% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>422 MB/s</b> ±0.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>145 MB/s</b> ±5.6% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>dart:convert</td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>150 MB/s ±0.8% &#128315;2.48x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>167 MB/s ±0.4% &#128315;2.53x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>98.2 MB/s ±1.9% &#128315;1.48x</small></td>
+  </tr>
 </tbody>
 </table>
 
-> **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.18x slower (24 cells) · charset 6.14x slower (6 cells)
+> **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.17x slower (27 cells) · charset 6.14x slower (6 cells)
 
 ### Normalization
 
@@ -764,4 +790,4 @@
 </tbody>
 </table>
 
-> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 72.6 MiB
+> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 84.3 MiB

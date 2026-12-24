@@ -99,6 +99,7 @@ void codecsApi() {
     ..._bech32,
     Codecs.segwit,
     Codecs.crypt,
+    Codecs.pem,
   };
   check('every value listed', all.length, Codecs.values.length);
 
@@ -155,6 +156,12 @@ void codecsApi() {
   const hash = CryptData('sha256', salt: 'abc');
   final crypt = run('crypt', () => Codecs.crypt.encode(hash));
   if (crypt != null && Codecs.crypt.decode(crypt) == hash) ok++;
+  final block = PemData('DATA', data);
+  final pem = run('pem', () => Codecs.pem.encode(block));
+  if (pem != null) {
+    final back = Codecs.pem.decode(pem);
+    if (back.label == block.label && _same(back.bytes) == _same(data)) ok++;
+  }
   check('every value round trips', ok, Codecs.values.length);
   check('Codecs.hex.codec', Codecs.hex.codec, Base16Codec.lower);
   check(

@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  Binary &middot; Octal &middot; Hex &middot; Base-32 &middot; Base-36 &middot; Base-45 &middot; Base-58 &middot; Base-62 &middot; Base-64 &middot; Base-85 &middot; Bech32 &middot; Punycode &middot; IMAP UTF-7 &middot; Multibase &middot; Percent / URL &middot; Quoted-Printable &middot; BigInt &middot; UTF-8/16/32 &middot; ISO-8859-1 &middot; ASCII &middot; PHC / Modular Crypt
+  Binary &middot; Octal &middot; Hex &middot; Base-32 &middot; Base-36 &middot; Base-45 &middot; Base-58 &middot; Base-62 &middot; Base-64 &middot; Base-85 &middot; Bech32 &middot; Punycode &middot; IMAP UTF-7 &middot; Multibase &middot; Percent / URL &middot; Quoted-Printable &middot; BigInt &middot; UTF-8/16/32 &middot; ISO-8859-1 &middot; ASCII &middot; PHC / Modular Crypt &middot; PEM
 </p>
 
 <p align="center">
@@ -39,8 +39,8 @@
 A pure-Dart library of fast, lenient codecs: binary, octal, hex, Base-32,
 Base-36, Base-45, Base-58, Base-62, Base-64, Base-85, Bech32, Punycode, IMAP
 UTF-7, multibase, percent (URL) encoding, quoted-printable, BigInt, UTF-8,
-UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, and the PHC / Modular Crypt
-Format, with many alphabet variants and optional padding.
+UTF-16, UTF-32, ISO-8859-1 (Latin-1), ASCII, the PHC / Modular Crypt
+Format, and PEM, with many alphabet variants and optional padding.
 
 `convertlib` is the foundation layer of a three-package family:
 
@@ -66,7 +66,7 @@ text. It carries no runtime dependencies of its own.
 | 🌍  | **Runs on every Dart platform** | Pure Dart with zero dependencies and no FFI: runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).           |
 | 🍃  | **Tiny memory footprint**       | Importing costs nothing: your app holds only the codecs it calls, and a call keeps nothing but its output. See [memory](#-memory-footprint).               |
 | 🎛️  | **Many alphabet variants**      | RFC 4648, base32hex, Crockford, z-base-32, geohash, word-safe, URL-safe Base-64, bcrypt, IMAP, and line-wrapped MIME and PEM, with or without `=` padding. |
-| 🗂️  | **Pick a codec at run time**    | The `Codecs` enum holds 69 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.  |
+| 🗂️  | **Pick a codec at run time**    | The `Codecs` enum holds 70 variants, to pick from a list or by name, IANA charsets such as `UTF-16LE` included, typed by direction as `Charset` and more.  |
 | 🛡️  | **Lenient**                     | Decoders accept case and alphabet variations where the encoding allows. Errors identify fields or positions without quoting the supplied text.             |
 | 🧩  | **Convenient output**           | `ByteCollector`, the container shared with `hashlib`, holds hash output and re-encodes it to hex, Base-64, Base-58, Bech32, BigInt and more in one call.   |
 
@@ -180,6 +180,7 @@ returns the ASCII codes of the text. Multibase, an enum of its own, has no
 | ISO-8859-1, Latin-1 ([ISO/IEC 8859-1][iso8859])             | `toLatin1`, `fromLatin1`                   | `ISO8859Codec`         | `latin1`          |
 | ASCII ([RFC-20][rfc20])                                     | `toAscii`, `fromAscii`                     | `ASCIICodec`           | `ascii`           |
 | Modular Crypt Format ([PHC string format][phc])             | `toCrypt`, `fromCrypt`                     | `CryptFormat`          | `crypt`           |
+| PEM ([RFC-7468][rfc7468])                                   | `toPem`, `fromPem`                         | `PemCodec`             | `pem`             |
 
 ### 🔤 Variants
 
@@ -255,7 +256,7 @@ mark of UTF-16 and UTF-32, and `bases:` limits what `fromMultibase` accepts.
 
 ### 🗂️ Codecs by name
 
-The `Codecs` enum holds every variant above as a value, 69 in all, named in
+The `Codecs` enum holds every variant above as a value, 70 in all, named in
 the `Codecs` columns of the tables: `hex`, `base32Crockford`, `z85`,
 `utf16le`, `utf8Lenient` and the rest. A value does what the functions do, so
 `Codecs.base32Crockford.encode(bytes)` gives what
@@ -272,6 +273,7 @@ direction of the codec, and the type arguments say which:
 | Bech32                                   | a `Bech32Data` to text    | `Codecs<Bech32Data, String>`    |                |
 | SegWit address                           | a `SegwitAddress` to text | `Codecs<SegwitAddress, String>` |                |
 | Modular Crypt Format                     | a `CryptData` to text     | `Codecs<CryptData, String>`     |                |
+| PEM                                      | a `PemData` to text       | `Codecs<PemData, String>`       |                |
 
 The aliases name the three types that hold many values, for a parameter or a
 variable that takes one of them, as in `Charset charset = Codecs.utf8`.
@@ -670,6 +672,37 @@ void main() {
   print('hash    : ${toHex(parsed.hashBytes()!)}');
 }
 ```
+### PEM
+
+Keys and certificates travel as PEM text: a label, and the bytes in Base-64
+between a `BEGIN` and an `END` line. `toPem` writes one block from a
+`PemData`, and `fromPem` reads exactly one block back, checking that the
+two labels match:
+
+<!-- file: example/pem_example.dart -->
+
+```dart
+import 'package:convertlib/convertlib.dart';
+
+void main() {
+  // The bytes of a key or a certificate, as another library gives them.
+  // These are an Ed25519 public key in DER.
+  final der = fromHex('302a300506032b6570032100'
+      '19bf44096984cdfe8541bac167dc3b96c85086aa30b6b6cb0c5c38ad703166e1');
+
+  // One block of PEM text: the label names what the bytes are.
+  final text = toPem(PemData('PUBLIC KEY', der));
+  print(text);
+
+  // Back to the label and the bytes. Exactly one block is taken.
+  final block = fromPem(text);
+  print('label : ${block.label}');
+  print('bytes : ${block.bytes.length}');
+
+  // Anything else is refused, with a position and not the text.
+  print('other : ${tryFromPem('not a block')}');
+}
+```
 
 ## 🧪 Testing and reliability
 
@@ -999,10 +1032,23 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
     <td><code>██████████░░░░░░</code> <br> <small>1.1 GB/s ±1.7% &#128315;1.62x</small></td>
     <td><code>██████████░░░░░░</code> <br> <small>866 MB/s ±1.8% &#128315;1.61x</small></td>
   </tr>
+  <tr>
+    <td rowspan="2">PEM</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>367 MB/s</b> ±1.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>430 MB/s</b> ±0.8% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>180 MB/s</b> ±0.7% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>dart:convert</td>
+    <td><code>███████████░░░░░</code> <br> <small>250 MB/s ±3.3% &#128315;1.47x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>304 MB/s ±1.3% &#128315;1.42x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>129 MB/s ±0.4% &#128315;1.39x</small></td>
+  </tr>
 </tbody>
 </table>
 
-> **Geomean vs baseline:** base_codecs 10.14x slower (14 cells) · dart:convert 1.73x slower (15 cells)
+> **Geomean vs baseline:** base_codecs 10.14x slower (14 cells) · dart:convert 1.67x slower (18 cells)
 
 ### Decoding
 
@@ -1318,10 +1364,23 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
     <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>448 MB/s ±0.3% &#128315;13.84x</small></td>
     <td><code>████░░░░░░░░░░░░</code> <br> <small>344 MB/s ±0.8% &#128315;3.7x</small></td>
   </tr>
+  <tr>
+    <td rowspan="2">PEM</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>371 MB/s</b> ±1.3% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>422 MB/s</b> ±0.5% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>145 MB/s</b> ±5.6% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>dart:convert</td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>150 MB/s ±0.8% &#128315;2.48x</small></td>
+    <td><code>██████░░░░░░░░░░</code> <br> <small>167 MB/s ±0.4% &#128315;2.53x</small></td>
+    <td><code>███████████░░░░░</code> <br> <small>98.2 MB/s ±1.9% &#128315;1.48x</small></td>
+  </tr>
 </tbody>
 </table>
 
-> **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.18x slower (24 cells) · charset 6.14x slower (6 cells)
+> **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.17x slower (27 cells) · charset 6.14x slower (6 cells)
 
 ### Normalization
 
@@ -1476,7 +1535,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 </tbody>
 </table>
 
-> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 72.6 MiB
+> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 84.3 MiB
 <!-- end BENCHMARK.md -->
 
 ## 📄 License
@@ -1527,6 +1586,7 @@ contributions are welcome at
 [iso8859]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
 [rfc20]: https://datatracker.ietf.org/doc/html/rfc20
 [phc]: https://github.com/C2SP/C2SP/blob/main/phc-strings.md
+[rfc7468]: https://www.rfc-editor.org/rfc/rfc7468
 [api-library]: https://pub.dev/documentation/convertlib/latest/convertlib/convertlib-library.html
 [iana-charsets]: https://www.iana.org/assignments/character-sets/character-sets.xhtml
 [base_codecs]: https://pub.dev/packages/base_codecs

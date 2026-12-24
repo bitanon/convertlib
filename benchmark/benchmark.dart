@@ -21,6 +21,7 @@ import 'crypt.dart' as crypt;
 import 'imap_utf7.dart' as imap;
 import 'latin1.dart' as latin1;
 import 'nfc.dart' as nfc;
+import 'pem.dart' as pem;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -102,6 +103,10 @@ final encoders = <String, List<Benchmark> Function(int size)>{
   'ASCII': (size) => [
         latin1.ConvertlibAsciiEncode(size),
         latin1.DartAsciiEncode(size),
+      ],
+  'PEM': (size) => [
+        pem.ConvertlibPemEncode(size),
+        pem.ConvertPemEncode(size),
       ],
 };
 
@@ -188,6 +193,10 @@ final decoders = <String, List<Benchmark> Function(int size)>{
   'ASCII': (size) => [
         latin1.ConvertlibAsciiDecode(size),
         latin1.DartAsciiDecode(size),
+      ],
+  'PEM': (size) => [
+        pem.ConvertlibPemDecode(size),
+        pem.ConvertPemDecode(size),
       ],
 };
 

@@ -110,7 +110,7 @@ classDiagram
 Hot codecs replace the generic loops with converters of their own, such as
 `Base16Encoder`. The codec classes whose input or output is not a list of
 integers extend `Codec` directly: `PunycodeCodec`, `BigIntCodec`,
-`SegwitCodec` and `CryptFormat`.
+`SegwitCodec`, `CryptFormat` and `PemCodec`.
 
 ## From a call to a converter
 

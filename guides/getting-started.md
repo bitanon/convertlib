@@ -58,7 +58,7 @@ go in as any `List<int>` and come out as a `Uint8List`.
 
 ## The `Codecs` enum
 
-Every variant of every codec is also a value of the `Codecs` enum, 69 in
+Every variant of every codec is also a value of the `Codecs` enum, 70 in
 all, such as `Codecs.hex`, `Codecs.base64UrlSafe` and `Codecs.utf8Lenient`.
 A value does what the functions do:
 
@@ -98,6 +98,7 @@ if (codec is Charset) {
 | Bech32                                | a `Bech32Data`    | `String`         | `Codecs<Bech32Data, String>`    |
 | SegWit address                        | a `SegwitAddress` | `String`         | `Codecs<SegwitAddress, String>` |
 | Modular Crypt Format                  | a `CryptData`     | `String`         | `Codecs<CryptData, String>`     |
+| PEM                                   | a `PemData`       | `String`         | `Codecs<PemData, String>`       |
 
 The first three types have short names, for a parameter or a variable that
 takes one of their values: `ByteEncoding`, `Charset` and `Transcoder`. The

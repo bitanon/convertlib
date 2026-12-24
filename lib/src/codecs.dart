@@ -20,6 +20,7 @@ import 'codecs/crypt/crypt_codec.dart';
 import 'codecs/crypt/crypt_data.dart';
 import 'codecs/imap_utf7.dart';
 import 'codecs/latin1.dart';
+import 'codecs/pem.dart';
 import 'codecs/percent.dart';
 import 'codecs/punycode.dart';
 import 'codecs/quoted_printable.dart';
@@ -30,7 +31,7 @@ import 'codecs/utf8/utf8.dart';
 /// The codecs of this library by name: every variant of the Base-N family,
 /// Bech32 and SegWit addresses, Punycode, IMAP UTF-7, percent and
 /// quoted-printable encoding, `BigInt`, the UTF-8, UTF-16, UTF-32,
-/// ISO-8859-1 and ASCII character encodings, and the crypt format.
+/// ISO-8859-1 and ASCII character encodings, the crypt format, and PEM.
 ///
 /// Each value converts in the direction of its [codec], as its `to<Name>`
 /// and `from<Name>` functions do, and the type arguments say which: [encode]
@@ -46,7 +47,8 @@ import 'codecs/utf8/utf8.dart';
 /// - The `BigInt` values take bytes and return a number, as `toBigInt`
 ///   does: `Codecs<List<int>, BigInt>`.
 /// - The Bech32 values take a [Bech32Data], the SegWit value a
-///   [SegwitAddress], and the crypt value a [CryptData], and return text.
+///   [SegwitAddress], the crypt value a [CryptData], and the PEM value a
+///   [PemData], and return text.
 ///
 /// Every byte output is a `Uint8List`.
 ///
@@ -351,7 +353,11 @@ enum Codecs<I, O> {
 
   /// The PHC string and Modular Crypt Format, with [CryptFormat], the
   /// `crypt` constant: a [CryptData] to text.
-  crypt<CryptData, String>(CryptFormat());
+  crypt<CryptData, String>(CryptFormat()),
+
+  /// One block of PEM text, with [PemCodec], the `pem` constant: a
+  /// [PemData] to text.
+  pem<PemData, String>(PemCodec());
 
   const Codecs(
     this.codec, [
@@ -406,8 +412,8 @@ enum Codecs<I, O> {
   ///   character above `U+007F` for [ascii], other than 16 bytes for
   ///   [base85Ipv6], or no bytes for [bigInt].
   /// - [ArgumentError] if a [Bech32Data] word is above 5 bits, a
-  ///   [SegwitAddress] program has the wrong length for its version, or a
-  ///   [CryptData] is invalid.
+  ///   [SegwitAddress] program has the wrong length for its version, a
+  ///   [CryptData] is invalid, or the label of a [PemData] is.
   @pragma('vm:prefer-inline')
   O encode(I input) {
     final Object out = switch (codec) {
@@ -445,6 +451,7 @@ enum Codecs<I, O> {
       Bech32Codec c => c.encoder.convert(input as Bech32Data),
       SegwitCodec c => c.encoder.convert(input as SegwitAddress),
       BigIntCodec c => c.encoder.convert(input as List<int>),
+      PemCodec c => c.encoder.convert(input as PemData),
       _ => (codec as CryptFormat).encoder.convert(input as CryptData),
     };
     return _encoded(out);
@@ -481,6 +488,7 @@ enum Codecs<I, O> {
       Bech32Codec c => c.decoder.convert(encoded as String),
       SegwitCodec c => c.decoder.convert(encoded as String),
       BigIntCodec c => c.decoder.convert(encoded as BigInt),
+      PemCodec c => c.decoder.convert(encoded as String),
       _ => (codec as CryptFormat).decoder.convert(encoded as String),
     };
     return _decoded(out);

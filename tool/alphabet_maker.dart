@@ -237,4 +237,20 @@ void main() {
   // decoding("_base8Decoding", [octal]);
   // encoding("_base10Encoding", decimal);
   // decoding("_base10Decoding", [decimal]);
+
+  // RFC 7468: the Base-64 of a PEM block in the alphabet of RFC 4648, with
+  // values of 64 and more for what the decoder acts on: 64 for white space
+  // (HT, LF, VT, FF, CR, SP), 65 for `=` and 66 for `-`. It has 128 entries
+  // so that one `(a | b | c | d) < 0x80` check bounds four lookups.
+  // const pem =
+  //     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+  // decoding(
+  //   "_pemDecoding",
+  //   [pem],
+  //   {
+  //     "\t": 64, "\n": 64, "\v": 64, "\f": 64, "\r": 64, " ": 64, //
+  //     "=": 65, "-": 66,
+  //   },
+  //   128,
+  // );
 }

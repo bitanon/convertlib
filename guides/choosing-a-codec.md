@@ -61,7 +61,7 @@ as keys, addresses and identifiers.
 | ------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | A token in a URL, a cookie or a JWT         | `toBase64(bytes, url: true, padding: false)`    | No `+`, `/` or `=`, so nothing needs escaping.                                                      |
 | Bytes in JSON, XML or a text column         | `toBase64(bytes)`                               | The format every platform reads; 4 characters per 3 bytes.                                          |
-| A PEM key or certificate                    | `toBase64(bytes, codec: Base64Codec.pem)`       | Lines of 64 characters, ending in LF.                                                               |
+| The Base-64 lines of a PEM block            | `toBase64(bytes, codec: Base64Codec.pem)`       | Lines of 64 characters, ending in LF. `toPem` adds the `BEGIN` and `END` lines.                     |
 | An email attachment                         | `toBase64(bytes, codec: Base64Codec.mime)`      | Lines of 76 characters, ending in CRLF (RFC 2045).                                                  |
 | Email text that is mostly ASCII             | `toQuotedPrintable(bytes)`                      | ASCII stays readable; other bytes become `=XX`.                                                     |
 | A word in an email header                   | `toQuotedPrintable(bytes, header: true)`        | The "Q" encoding of RFC 2047.                                                                       |
@@ -89,6 +89,7 @@ Some formats take or give more than one list of bytes or one string:
 | Self-describing text, such as IPFS uses | `toMultibase(bytes, Multibase.base58Btc)`, `fromMultibase` |
 | An integer from bytes, and back         | `toBigInt`, `fromBigInt`                                   |
 | A password hash string                  | `CryptData.builder`, `toCrypt`, `fromCrypt`                |
+| A PEM key or certificate                | `toPem(PemData(label, bytes))`, `fromPem`                  |
 
 All of them but multibase, which is an enum of its own, have `Codecs`
 values too.

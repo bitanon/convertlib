@@ -4,6 +4,7 @@ import 'src/crypt.dart';
 import 'src/extending.dart';
 import 'src/harness.dart';
 import 'src/identifiers.dart';
+import 'src/pem.dart';
 import 'src/scenarios.dart';
 import 'src/text.dart';
 import 'src/typed_data.dart';
@@ -27,6 +28,7 @@ Future<void> main() async {
   bech32Api();
   multibaseApi();
   cryptApi();
+  pemApi();
   codecsApi();
   typedDataApi();
 

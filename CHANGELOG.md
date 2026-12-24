@@ -1,12 +1,18 @@
 # _next_
 
-`toNfc` brings text that can be written in several ways into one form.
+`toNfc` brings text that can be written in several ways into one form, and
+`toPem` and `fromPem` write and read PEM text.
 
 - ✨ **New**
   - `toNfc(text)` converts a `String` to Unicode Normalization Form C, with
     the data of Unicode 18.0. An `é` typed as one character and one typed as
     `e` with an accent then compare, encode and hash the same. Normalize a
     password before you hash it, so that it works from every keyboard.
+  - Add the PEM codec of RFC 7468 (`PemCodec`, `PemData`, `toPem`,
+    `fromPem`, `tryFromPem`, `Codecs.pem`). `toPem` writes a label and bytes
+    as one block, with Base-64 lines of 64 characters. `fromPem` reads
+    exactly one block: the two labels must match, the Base-64 must be padded
+    and in the standard alphabet, and white space may stand anywhere in it.
 - 📝 **Documentation**
   - The guide on text and character encodings explains when to normalize.
 

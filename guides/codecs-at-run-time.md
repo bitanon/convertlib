@@ -3,7 +3,7 @@
 When the code knows its codec, a function such as `toBase64` is the
 simplest call. When the codec comes from a setting, a list in a menu, a
 command-line flag or a name in the data itself, use the `Codecs` enum: one
-value for each variant of each codec, 69 in all. This guide covers how to
+value for each variant of each codec, 70 in all. This guide covers how to
 find a value, how its types tell you what it converts, and how to write
 code that takes any codec of a kind.
 
@@ -59,6 +59,7 @@ pairs have short names:
 | Bech32                                   | `Codecs<Bech32Data, String>`    |                |
 | SegWit address                           | `Codecs<SegwitAddress, String>` |                |
 | Modular Crypt Format                     | `Codecs<CryptData, String>`     |                |
+| PEM                                      | `Codecs<PemData, String>`       |                |
 
 `getByName` returns `Codecs<Object?, Object?>?`, so check the kind you
 need before calling it. An `is` check both tests and narrows:

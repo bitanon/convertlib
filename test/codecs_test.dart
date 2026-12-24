@@ -80,6 +80,7 @@ const Map<Codecs<Object?, Object?>, Object> _codecOf = {
   Codecs.ascii: ASCIICodec.standard,
   Codecs.asciiLenient: ASCIICodec.lenient,
   Codecs.crypt: CryptFormat(),
+  Codecs.pem: PemCodec(),
 };
 
 /// Every name in the IANA charset registry of the character encodings,
@@ -175,6 +176,9 @@ Object _input(Codecs<Object?, Object?> value, int n) {
     return SegwitAddress(n.isEven ? 'bc' : 'tb', version, randomBytes(length));
   }
   if (value == Codecs.crypt) return _crypts[n % _crypts.length];
+  if (value == Codecs.pem) {
+    return PemData(n.isEven ? 'PUBLIC KEY' : 'X509 CRL', randomBytes(n));
+  }
   if (value == Codecs.punycodeDomain) return _domains[n % _domains.length];
   if (value == Codecs.ascii || value == Codecs.asciiLenient) {
     return String.fromCharCodes(randomBytes(n).map((b) => b & 0x7F));
@@ -186,10 +190,11 @@ Object _input(Codecs<Object?, Object?> value, int n) {
 }
 
 /// [x] in a form `expect` compares by value: the fields of a [Bech32Data]
-/// or a [SegwitAddress], which have no `==` of their own.
+/// a [SegwitAddress] or a [PemData], which have no `==` of their own.
 Object? _plain(Object? x) => switch (x) {
       Bech32Data d => [d.hrp, d.words],
       SegwitAddress a => [a.hrp, a.version, a.program],
+      PemData d => [d.label, d.bytes],
       _ => x,
     };
 
@@ -293,6 +298,11 @@ void main() {
       const data = CryptData('sha256', salt: 'abc');
       expect(Codecs.crypt.encode(data), r'$sha256$abc');
       expect(Codecs.crypt.decode(r'$sha256$abc'), data);
+      // RFC 4648: the Base-64 of 'foobar'
+      const block = '-----BEGIN DATA-----\nZm9vYmFy\n-----END DATA-----\n';
+      final bytes = Uint8List.fromList('foobar'.codeUnits);
+      expect(Codecs.pem.encode(PemData('DATA', bytes)), block);
+      expect(_plain(Codecs.pem.decode(block)), ['DATA', bytes]);
     });
 
     test('the type arguments are the direction of the codec', () {
@@ -309,6 +319,8 @@ void main() {
               reason: value.name);
         } else if (codec is CryptFormat) {
           expect(value, isA<Codecs<CryptData, String>>(), reason: value.name);
+        } else if (codec is PemCodec) {
+          expect(value, isA<Codecs<PemData, String>>(), reason: value.name);
         } else if (codec is UTF8Codec ||
             codec is UTF16Codec ||
             codec is UTF32Codec ||
@@ -341,7 +353,8 @@ void main() {
             codec is! BigIntCodec &&
             codec is! Bech32Codec &&
             codec is! SegwitCodec &&
-            codec is! CryptFormat;
+            codec is! CryptFormat &&
+            codec is! PemCodec;
       }
 
       final charsets = Codecs.values.whereType<Charset>();
