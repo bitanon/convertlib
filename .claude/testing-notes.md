@@ -30,7 +30,7 @@ test/
 
 - **References,** in this order: the spec linked in the codec's dartdoc,
   `dart:convert`, then the dev dependencies (`base_codecs`, `base32`,
-  `base_x`, `convert`, `hex`, `multibase`, `pointycastle`), then the
+  `base_x`, `convert`, `hex`, `multibase`, `pointycastle`, `unorm_dart`), then the
   existing known-answer tests and the CHANGELOG history (Base-8 changed on
   purpose in 2.6.0).
 - **Alphabets:** encode each of the 32 or 64 values and compare with the

@@ -30,6 +30,11 @@ where the two disagree.
   the `dart:convert` row moved with it. Builds made with
   `--extra-gen-snapshot-options=--align-all-loops` on both sides confirmed
   it; the 8-wide loop held its speed in every layout tried.
+- **NFC** (`lib/src/codecs/nfc/nfc.dart`): the scan reads a unit once and
+  calls `_codePoint` only for a surrogate, 25% faster on Cyrillic and
+  Chinese than reading each unit twice. `vm:unsafe:no-bounds-checks` on it
+  made those 11-18% slower. The tables are strings: as `const` lists they
+  took 156 KiB more memory, and most text took 1-8% longer.
 - **UTF-8 decoding** (`lib/src/codecs/utf8/utf8.dart`):
   - The fast loop has four lead classes. Bad leads fail their class's
     check: `x < 0xC2` in the 2-byte branch, and `x - 0xF0` makes

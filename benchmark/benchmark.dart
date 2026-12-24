@@ -20,6 +20,7 @@ import 'bigint.dart' as bigint;
 import 'crypt.dart' as crypt;
 import 'imap_utf7.dart' as imap;
 import 'latin1.dart' as latin1;
+import 'nfc.dart' as nfc;
 import 'percent.dart' as percent;
 import 'punycode.dart' as punycode;
 import 'quoted_printable.dart' as qp;
@@ -237,11 +238,13 @@ void writeHeaders(StringSink out) {
   out.writeln("- **Convert** : https://pub.dev/packages/convert");
   out.writeln("- **Hex** : https://pub.dev/packages/hex");
   out.writeln("- **PointyCastle** : https://pub.dev/packages/pointycastle");
+  out.writeln("- **Unorm Dart** : https://pub.dev/packages/unorm_dart");
   out.writeln(
       "- **Dart Convert** : https://api.dart.dev/stable/dart-convert/dart-convert-library.html");
   out.writeln();
   out.writeln(
       "> UTF-8 throughput is measured per source code point, not per byte.");
+  out.writeln("> Normalization throughput is measured per UTF-16 unit.");
   out.writeln(
       "> Crypt throughput is measured per character of the hash string.");
   out.writeln(
@@ -258,6 +261,7 @@ Future<void> main(List<String> args) => microbench(args, () async {
       writeHeaders(RunSettings.current.out!);
       await measureSizes('Encoding', encoders);
       await measureSizes('Decoding', decoders);
+      await measureSizes('Normalization', nfc.suites, suiteHeader: 'Text');
       await measureSizes('BigInt', bigints, sizes: bigintSizes);
       await measureTable(
         'Crypt',

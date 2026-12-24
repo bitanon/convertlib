@@ -61,7 +61,7 @@ text. It carries no runtime dependencies of its own.
 |     | Feature                         | What you get                                                                                                                                               |
 | :-: | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🔡  | **Broad coverage**              | Base-2/8/16/32/36/45/58/62/64/85, Bech32, multibase, Punycode, percent, quoted-printable, UTF-8/16/32, IMAP UTF-7, ASCII, Latin-1, BigInt, and PHC / MCF.  |
-| ⚡  | **Fast**                        | Fastest in all 145 benchmarks against `dart:convert`, `convert`, `base_codecs` and others, though some UTF-8 decoding only ties `dart:convert`.            |
+| ⚡  | **Fast**                        | Fastest in all 157 benchmarks against `dart:convert`, `convert`, `base_codecs` and others, though some UTF-8 decoding only ties `dart:convert`.            |
 | 🧪  | **Tested against references**   | Codecs are checked against official test vectors and other libraries' output, with fuzzing, on the VM, Node.js and Wasm, on Linux, macOS and Windows.      |
 | 🌍  | **Runs on every Dart platform** | Pure Dart with zero dependencies and no FFI: runs on the VM, Flutter (Android, iOS, Windows, macOS, Linux), and the web (dart2js and dart2wasm).           |
 | 🍃  | **Tiny memory footprint**       | Importing costs nothing: your app holds only the codecs it calls, and a call keeps nothing but its output. See [memory](#-memory-footprint).               |
@@ -309,6 +309,9 @@ or functions.
   the encoded ASCII as a `Uint8List`, skipping the intermediate `String`.
 - **Non-throwing decoders:** the `tryFrom<Name>` decoders return `null`
   instead of throwing a `FormatException` on invalid input.
+- **Unicode normalization:** `toNfc` brings text that can be written in
+  several ways into one form (NFC, [UAX #15][uax15], Unicode 18.0), so that
+  the same text has the same bytes.
 - **Comparing MACs and digests:** `constantTimeEquals(a, b)` checks every
   element of equal-length lists; lengths are public. Pass decoded bytes to
   it or to `ByteCollector.isEqual`. Parsing hex and collecting iterables can
@@ -389,6 +392,7 @@ lookup tables are small, and they load when your app starts:
 | `toCrypt`                                                   |         +38 KiB |           +28 KiB |
 | `toMultibase`, `fromMultibase`                              |         +38 KiB |          +104 KiB |
 | `Codecs.getByName`, or any `Codecs` value                   |         +55 KiB |          +132 KiB |
+| `toNfc`                                                     |         +67 KiB |           +60 KiB |
 | every codec in convertlib                                   |        +214 KiB |          +324 KiB |
 
 Each row includes the matching `from` function, such as `fromHex`. `Multibase`
@@ -399,7 +403,8 @@ state outside the objects you create. Besides its output, a call allocates
 scratch space of at most 4 bytes per input element, freed when it returns:
 UTF-8, for one, writes into a buffer of the worst-case size and returns a
 trimmed copy. Base-36, Base-58, Base-62 and `BigInt` also hold an array about
-the size of the input while they run.
+the size of the input while they run. `toNfc` takes more only for a long run
+of accents on one letter.
 
 **Streaming memory depends on the codec.** Wrapped Base-64 buffers at most
 two pending bytes. Ascii85 keeps a small tail even across long whitespace
@@ -509,6 +514,33 @@ toPercent(toUtf8('café & crème'), component: true);
 // 'caf%C3%A9%20%26%20cr%C3%A8me'
 toPercent(toUtf8('q=a b'), form: true); // 'q%3Da+b'
 fromUtf8(fromPercent('caf%C3%A9%20%26%20cr%C3%A8me')); // 'café & crème'
+```
+
+### Text typed in two forms
+
+`é` can be one character, or an `e` and an accent that joins it. Normalize
+text that a person typed before you compare or hash it, a password above
+all:
+
+<!-- file: example/nfc_example.dart -->
+
+```dart
+import 'package:convertlib/convertlib.dart';
+
+void main() {
+  // Two keyboards can write the same word in two ways
+  const one = 'caf\u00E9'; // one character for the last letter
+  const two = 'cafe\u0301'; // an "e", then an accent that joins it
+
+  print('they look alike : $one $two');
+  print('but are equal   : ${one == two}');
+  print('bytes of one    : ${toHex(toUtf8(one))}');
+  print('bytes of two    : ${toHex(toUtf8(two))}');
+
+  // In Normalization Form C, both are the same text
+  print('after toNfc     : ${toNfc(one) == toNfc(two)}');
+  print('bytes of both   : ${toHex(toUtf8(toNfc(two)))}');
+}
 ```
 
 ### Untrusted input
@@ -690,9 +722,11 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 - **Convert** : https://pub.dev/packages/convert
 - **Hex** : https://pub.dev/packages/hex
 - **PointyCastle** : https://pub.dev/packages/pointycastle
+- **Unorm Dart** : https://pub.dev/packages/unorm_dart
 - **Dart Convert** : https://api.dart.dev/stable/dart-convert/dart-convert-library.html
 
 > UTF-8 throughput is measured per source code point, not per byte.
+> Normalization throughput is measured per UTF-16 unit.
 > Crypt throughput is measured per character of the hash string.
 > Base-36, Base-58 and Base-62 are quadratic in the input size, so they are measured only up to 1 KiB; larger cells are left empty.
 
@@ -1289,6 +1323,76 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 
 > **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.18x slower (24 cells) · charset 6.14x slower (6 cells)
 
+### Normalization
+
+<table>
+<thead>
+  <tr>
+    <th>Text</th>
+    <th>Library</th>
+    <th>1 MiB message</th>
+    <th>1 KiB message</th>
+    <th>32 B message</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="2">Vietnamese, in NFC</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>798 MB/s</b> ±0.6% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>801 MB/s</b> ±0.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>716 MB/s</b> ±0.5% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.59 MB/s ±0.3% &#128315;173.93x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.68 MB/s ±0.6% &#128315;171.1x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.53 MB/s ±0.4% &#128315;158.05x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Vietnamese, marks apart</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>97.6 MB/s</b> ±1.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>103 MB/s</b> ±0.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>77.2 MB/s</b> ±0.4% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.25 MB/s ±0.8% &#128315;15.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.38 MB/s ±0.4% &#128315;16.11x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.14 MB/s ±0.3% &#128315;12.56x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Korean, in NFC</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>409 MB/s</b> ±0.1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>408 MB/s</b> ±0.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>356 MB/s</b> ±2.9% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.25 MB/s ±0.7% &#128315;181.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.28 MB/s ±0.7% &#128315;179.14x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.14 MB/s ±2.3% &#128315;165.89x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Korean, in parts</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>59.5 MB/s</b> ±0.9% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>60.9 MB/s</b> ±0.1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>52.1 MB/s</b> ±0.3% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.22 MB/s ±0.8% &#128315;9.56x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.3 MB/s ±1% &#128315;9.67x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.08 MB/s ±1% &#128315;8.57x</small></td>
+  </tr>
+</tbody>
+</table>
+
+> **Geomean vs baseline:** unorm_dart 44.7x slower (12 cells)
+
 ### BigInt
 
 <table>
@@ -1372,7 +1476,7 @@ of the codecs and secrets left in memory, and how to report a vulnerability.
 </tbody>
 </table>
 
-> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 125 MiB
+> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 72.6 MiB
 <!-- end BENCHMARK.md -->
 
 ## 📄 License
@@ -1418,6 +1522,7 @@ contributions are welcome at
 [rfc2047]: https://datatracker.ietf.org/doc/html/rfc2047#section-4.2
 [rfc3629]: https://datatracker.ietf.org/doc/html/rfc3629
 [rfc2781]: https://datatracker.ietf.org/doc/html/rfc2781
+[uax15]: https://www.unicode.org/reports/tr15/
 [u39]: https://www.unicode.org/versions/Unicode15.0.0/ch03.pdf
 [iso8859]: https://en.wikipedia.org/wiki/ISO/IEC_8859-1
 [rfc20]: https://datatracker.ietf.org/doc/html/rfc20

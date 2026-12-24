@@ -49,6 +49,7 @@ dev_dependencies:
   microbench: ^0.10.4
   multibase: ^1.0.0
   charset: ^2.0.1
+  unorm_dart: ^0.3.4
 
 funding:
   - https://paypal.me/bitan0n

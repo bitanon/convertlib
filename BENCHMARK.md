@@ -10,9 +10,11 @@
 - **Convert** : https://pub.dev/packages/convert
 - **Hex** : https://pub.dev/packages/hex
 - **PointyCastle** : https://pub.dev/packages/pointycastle
+- **Unorm Dart** : https://pub.dev/packages/unorm_dart
 - **Dart Convert** : https://api.dart.dev/stable/dart-convert/dart-convert-library.html
 
 > UTF-8 throughput is measured per source code point, not per byte.
+> Normalization throughput is measured per UTF-16 unit.
 > Crypt throughput is measured per character of the hash string.
 > Base-36, Base-58 and Base-62 are quadratic in the input size, so they are measured only up to 1 KiB; larger cells are left empty.
 
@@ -609,6 +611,76 @@
 
 > **Geomean vs baseline:** base_codecs 44.27x slower (14 cells) · dart:convert 2.18x slower (24 cells) · charset 6.14x slower (6 cells)
 
+### Normalization
+
+<table>
+<thead>
+  <tr>
+    <th>Text</th>
+    <th>Library</th>
+    <th>1 MiB message</th>
+    <th>1 KiB message</th>
+    <th>32 B message</th>
+  </tr>
+</thead>
+<tbody>
+  <tr>
+    <td rowspan="2">Vietnamese, in NFC</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>798 MB/s</b> ±0.6% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>801 MB/s</b> ±0.7% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>716 MB/s</b> ±0.5% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.59 MB/s ±0.3% &#128315;173.93x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.68 MB/s ±0.6% &#128315;171.1x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>4.53 MB/s ±0.4% &#128315;158.05x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Vietnamese, marks apart</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>97.6 MB/s</b> ±1.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>103 MB/s</b> ±0.4% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>77.2 MB/s</b> ±0.4% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.25 MB/s ±0.8% &#128315;15.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.38 MB/s ±0.4% &#128315;16.11x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>6.14 MB/s ±0.3% &#128315;12.56x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Korean, in NFC</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>409 MB/s</b> ±0.1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>408 MB/s</b> ±0.2% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>356 MB/s</b> ±2.9% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.25 MB/s ±0.7% &#128315;181.62x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.28 MB/s ±0.7% &#128315;179.14x</small></td>
+    <td><code>█░░░░░░░░░░░░░░░</code> <br> <small>2.14 MB/s ±2.3% &#128315;165.89x</small></td>
+  </tr>
+  <tr>
+    <td rowspan="2">Korean, in parts</td>
+    <td>convertlib</td>
+    <td><code>████████████████</code> <br> <small><b>59.5 MB/s</b> ±0.9% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>60.9 MB/s</b> ±0.1% &#127775;</small></td>
+    <td><code>████████████████</code> <br> <small><b>52.1 MB/s</b> ±0.3% &#127775;</small></td>
+  </tr>
+  <tr>
+    <td>unorm_dart</td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.22 MB/s ±0.8% &#128315;9.56x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.3 MB/s ±1% &#128315;9.67x</small></td>
+    <td><code>██░░░░░░░░░░░░░░</code> <br> <small>6.08 MB/s ±1% &#128315;8.57x</small></td>
+  </tr>
+</tbody>
+</table>
+
+> **Geomean vs baseline:** unorm_dart 44.7x slower (12 cells)
+
 ### BigInt
 
 <table>
@@ -692,4 +764,4 @@
 </tbody>
 </table>
 
-> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 125 MiB
+> Measured on 16 logical processors; windows "Windows 10 Pro for Workstations" 10.0 (Build 19045); Dart 3.14.3 (stable) (Tue Dec 8 00:01:08 2026 -0800) on "windows_x64", AOT; peak memory 72.6 MiB

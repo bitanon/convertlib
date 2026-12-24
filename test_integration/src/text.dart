@@ -189,6 +189,12 @@ Future<void> textCodecs() async {
   stringCodecApi('ImapUtf7Codec.standard', ImapUtf7Codec.standard, mailbox);
   stringCodecApi('ImapUtf7Codec.lenient', ImapUtf7Codec.lenient, mailbox);
 
+  section('Normalization');
+  check('toNfc', toNfc('Gru\u0308\u00DFe'), 'Gr\u00FC\u00DFe');
+  check('toNfc of NFC', toNfc(unicode), unicode);
+  check('toNfc, then UTF-8', toUtf8(toNfc('e\u0301')).join(),
+      toUtf8('\u00E9').join());
+
   section('Percent and quoted-printable');
   final bytes = toUtf8('a b/é?x=1&y=+~');
   functionsApi('percent',

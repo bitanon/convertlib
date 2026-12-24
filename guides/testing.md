@@ -50,9 +50,9 @@ as `'Base-32 rejection'`:
 
 `test/compare/<codec>_test.dart` checks each codec against another
 implementation over random input: `dart:convert`, or a dev dependency
-such as `base_codecs`, `base32`, `base_x`, `convert`, `hex`, `multibase`
-or `pointycastle`. Where no package implements a format, the test writes
-the spec's algorithm out in the test itself.
+such as `base_codecs`, `base32`, `base_x`, `convert`, `hex`, `multibase`,
+`pointycastle` or `unorm_dart`. Where no package implements a format, the
+test writes the spec's algorithm out in the test itself.
 
 Pick references in this order: the spec linked in the codec's dartdoc,
 `dart:convert`, the dev dependencies, then the known answers already in

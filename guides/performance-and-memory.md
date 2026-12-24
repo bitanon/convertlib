@@ -60,6 +60,7 @@ tables:
 | `toPunycode`                                          |         +19 KiB |
 | `toMultibase`, `fromMultibase`                        |         +38 KiB |
 | `Codecs.getByName`, or any `Codecs` value             |         +55 KiB |
+| `toNfc`                                               |         +67 KiB |
 | every codec in convertlib                             |        +214 KiB |
 
 `Multibase` and `Codecs` name every codec they can pick, so they link all
@@ -71,7 +72,8 @@ and how it was measured.
 - **A call keeps nothing but its output.** There are no caches and no
   global state. A call allocates scratch space of at most 4 bytes per
   input element, freed when it returns: UTF-8, for one, writes into a
-  buffer of the worst-case size and returns a trimmed copy.
+  buffer of the worst-case size and returns a trimmed copy. `toNfc` takes
+  more only for a long run of accents on one letter.
 - **The radix codecs** also hold an array about the size of the input
   while they run.
 - **Streams** usually keep a partial group. Octal holds the whole input.

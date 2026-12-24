@@ -48,6 +48,7 @@ export 'crypt.dart';
 export 'imap_utf7.dart';
 export 'latin1.dart';
 export 'multibase.dart';
+export 'nfc.dart';
 export 'percent.dart';
 export 'punycode.dart';
 export 'quoted_printable.dart';

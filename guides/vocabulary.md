@@ -81,6 +81,9 @@ flowchart LR
   `le`).
 - **Byte order mark (BOM)**: a code point, `U+FEFF`, written first to tell
   the byte order. `Codecs.utf16` and `Codecs.utf32` write one.
+- **Normalization**: giving text that can be written in several ways one
+  form, so that equal text has equal bytes. In **NFC**, the form of `toNfc`,
+  a letter and its accents are one code point where Unicode has one.
 - **Malformed input**: bytes that are not valid in a character encoding,
   such as `0xFF` in UTF-8.
 - **Replacement character**: `U+FFFD` (�), which a **lenient** decoder

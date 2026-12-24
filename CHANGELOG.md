@@ -1,3 +1,15 @@
+# _next_
+
+`toNfc` brings text that can be written in several ways into one form.
+
+- ✨ **New**
+  - `toNfc(text)` converts a `String` to Unicode Normalization Form C, with
+    the data of Unicode 18.0. An `é` typed as one character and one typed as
+    `e` with an accent then compare, encode and hash the same. Normalize a
+    password before you hash it, so that it works from every keyboard.
+- 📝 **Documentation**
+  - The guide on text and character encodings explains when to normalize.
+
 # 4.4.3
 
 Streaming codecs keep less input between chunks, and errors omit more caller-supplied text.

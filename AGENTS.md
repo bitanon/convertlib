@@ -35,6 +35,7 @@ sh scripts/benchmark.sh            # regenerate BENCHMARK.md + README (see below
 dart run tool/sync_benchmark_readme.dart  # re-splice BENCHMARK.md into README
 dart run benchmark/benchmark.dart --quick --filter='Base-64 /'  # one suite row, fast
 dart run tool/alphabet_maker.dart  # alphabet tables (edit main(), run, paste)
+dart run tool/nfc_tables.dart <folder>  # Unicode tables and test vectors of toNfc
 ```
 
 No build step. `main` is the only branch. Every `scripts/*.sh` has a `.bat`

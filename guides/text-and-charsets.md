@@ -125,6 +125,37 @@ if (charset is Charset) {
 [Codecs at run time](codecs-at-run-time.md) covers the `Codecs` enum in
 full.
 
+## The same text in two forms
+
+Unicode can write one letter in several ways. `é` is one code point, or an
+`e` followed by an accent that joins it. Both look the same on the screen,
+and a keyboard, a file name or another app can give you either one. Their
+code units and bytes differ:
+
+```dart
+const one = 'caf\u00E9', two = 'cafe\u0301';
+
+one == two; // false
+toUtf8(one); // [99, 97, 102, 195, 169]
+toUtf8(two); // [99, 97, 102, 101, 204, 129]
+```
+
+`toNfc` brings text into one form, Normalization Form C, which has the
+combined letter where Unicode has one:
+
+```dart
+toNfc(one) == toNfc(two); // true
+toUtf8(toNfc(two)); // [99, 97, 102, 195, 169]
+```
+
+Normalize text that a person typed before you compare it, look it up, sign
+it or hash it. A password is the case to remember: without this, the right
+password typed on another keyboard can fail.
+
+It merges only forms of the same character. Upper and lower case, the
+ligature `ﬁ` and the letters `fi`, and a Latin and a Cyrillic `a` stay
+different.
+
 ## Text to other text
 
 Two formats turn Unicode text into ASCII text, for places that allow only
